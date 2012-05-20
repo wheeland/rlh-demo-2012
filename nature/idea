@@ -1,0 +1,65 @@
+* rendering von landschaft bäumen, bergen, wasser
+* möglichkeit der on-the-fly generierung und veränderung des surfaces, sowie
+  platzierung von bäumen und wasserflächen (ala s2 editor)
+* szenario: autogenerierung insel
+* cooles wassershading
+* wind
+* detailtexturen, noise für oberfläche
+
+autotexturierung: flache flächen gras, steile flächen fels, hohe bereiche schnee etc.
+
+technische requirements:
+- LOD-rendering ohne zu viel preprocessing
+- dynamische generierung von vertices. möglichkeit dass die immer gleich sind:
+  jede tree-node im quadtree besitzt einen random seed-int. dieser wird
+  verwendet um sub-seeds für die subbäume zu generieren. wenn ein tree-node vertices
+  braucht, verwendet er ein deterministisches auf dem seed basierendes noise-
+  verfahren. evtl. wird das groblayout dabei vom top-node vorgegeben, die sub-nodes
+  verfeinern nur.
+- noise-funktion, 
+
+- jeder treenode kann eine generation policy haben: verschiedene noise formen,
+  parametisierter hügel oder ellipse. 
+- für die top-level nodes sind die policies hardgecoded, für weiter untere
+  wird standardnoise verwendet
+- jede node hat einen deterministischen seed -> node-data kann gelöscht und später
+  neu generiert werden -> gleiches ergebnis
+- node-heightfield ergibt sich aus 1/4 des parent-heightfield + displacement
+- chunknodes
+
+
+
+terrain editor bzw. terrain änderung zur laufzeit:
+wenn terrain "fest" wird, kann es zu chunks zusammengefasst werden
+solange terrain geändert wird, muss es vertex pro vertex gerendert werden.
+ist aber kein problem, weil muss nicht so genau sein (bewegt sich, nicht schlimm wenn nur 1000 polys)
+
+änderung des terrain: 3d noise, x/y/zeit
+
+
+
+
+idee:
+diamond-square-insel wird generiert mit z.b. 1025x1025 heightmap. diese heightmap
+als grundlage für quadtree-basiertes rendering, welches zusätzlich noise
+hinzufügen kann, um low-level-detailgrad zu erhöhen.
+jede insel hat parameter wie größe, ruggedness, oberfläche, bewuchs, etc. 
+diese parameter spielen in die heightmap-generieren mit ein, sowie in evtl.
+nachbearbeitung der heightmap (smoothing, erosion, ..)
+evtl.: einzelne "features" (fluss, wasserfall, stadt, vulkan) konkret angeben
+zusätzlich hat jede insel start-seed
+
+weitere idee:
+zusätzlich zu der generierten heightmap werden andere maps generiert, die z.b.
+vegetation, oberfläche, etc. bestimmten. diese ganzen maps werden von den chunks
+beim tesselieren dann benutzt
+
+
+zusätzliche idee:
+TerrainData (chunks mit vertex/index/normal listen) in zwei globalen listen
+verwalten: aktuelle benutzt und nicht-benutzt. nach jedem renderschritt schauen
+treenodes, ob sie chunks entlassen können bzw. neue chunks anfordern müssen.
+eventuell ist der gesuchte chunk noch in der unused-liste vorhanden und muss nicht
+neu generiert werden. neu generieren kann in einem extra thread geschehen, 
+so dass die nodes nach ein paar frames schauen müssen, ob die chunks fertig sind. 
+regelmäßig werden die LRU chunks gefreed.

@@ -1,0 +1,39 @@
+#ifndef __CHUNKDATA_H__
+#define __CHUNKDATA_H__
+
+
+class ChunkData;
+
+
+#include "heightmap.h"
+#include "noise.h"
+#include "vec3.h"
+
+#include <vector>
+
+
+class ChunkData {
+public:
+	static const int CHUNK_SIZE = 16;
+
+	int x;
+	int y;
+	int level;
+	int lastUsed;
+	
+	std::vector<float> vertices;
+	std::vector<float> normals;
+	std::vector<unsigned short> wireframeIndices;
+	std::vector<unsigned short> terrainIndices;
+	std::vector<unsigned short> ribbonIndices;
+	
+	ChunkData(HeightMap *map, int x, int y, int level, float scale = 1.0f);
+	
+private:
+	void addToVector(std::vector<float> &vec, float x, float y, float z);
+	static Vec3 getVertToVertNormal(HeightMap *map, int x1, int y1, int x2, int y2);
+};
+
+
+#endif /* __CHUNKDATA_H__ */
+

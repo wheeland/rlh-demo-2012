@@ -1,0 +1,145 @@
+#include "terrainnode.h"
+#include "random.h"
+#include "util.h"
+
+#include <cstdio>
+#include <cmath>
+#include <GL/gl.h>
+
+
+
+TerrainNode::TerrainNode(Terrain *t) {
+	terrain = t;
+	parent = 0;
+	x = 0;
+	y = 0;
+	chunkData = 0;
+	children = 0;
+	level = 0;
+	while ((ChunkData::CHUNK_SIZE << level) < t->getSize())
+		level++;
+}
+
+	
+TerrainNode::TerrainNode(TerrainNode *parent, Noise *noise, int x, int y)
+		: parent(parent), x(x), y(y) {
+	level = parent->level-1;
+	terrain = parent->terrain;
+	chunkData = 0;
+	children = 0;
+}
+
+
+int TerrainNode::getSizeForLevel(int level) {
+	return (level >= 0)
+		? (ChunkData::CHUNK_SIZE << level)
+		: (ChunkData::CHUNK_SIZE >> (-level));	
+}
+
+
+float TerrainNode::getDistance(Vec3 &pos) {
+	int size = getSizeForLevel(level);
+	float nearx = fbound(x, pos.x, x+size);
+	float neary = fbound(y, pos.y, y+size);
+	float nearz = terrain->heightAt(nearx, neary);
+	return (Vec3(nearx, neary, nearz) - pos).length();
+}
+
+
+int TerrainNode::render(TerrainRenderOptions *options) {
+	float dist = getDistance(options->eyePos);
+	
+	if ((level != 0) && ((dist == 0.0f) || ((1 << level) / dist > options->threshold))) {
+		createChildren();
+		int count = 0;
+		for (int i = 0; i < 4; i++)
+			count += children[i]->render(options);
+		return count;
+	} else {
+		assertChunkData();
+		renderChunkData(options);
+		return 32*32*2;
+	}
+}
+
+
+void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
+	glPushMatrix();
+	glTranslatef(x, y, 0);
+	glScalef(1 << level, 1 << level, 1);
+	
+#if TERRAIN_USE_TEXTURES
+	// enable tex coord generation
+	float factor = pow(2, level);
+	float totalfac = 0.005;
+	float planeX[] = {factor*totalfac, 0, 0, x*totalfac};
+	float planeY[] = {0, factor*totalfac, 0, y*totalfac};
+	glEnable(GL_TEXTURE_2D);
+	glEnable(GL_TEXTURE_GEN_S);
+	glEnable(GL_TEXTURE_GEN_T);
+	glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
+	glTexGenfv(GL_S, GL_OBJECT_PLANE, planeX);
+	glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
+	glTexGenfv(GL_T, GL_OBJECT_PLANE, planeY);
+#else
+	float color[] = {1.0f, 1.0f, 1.0f, 1.0f};
+	glColor3f(1, 1, 1);
+	glDisable(GL_TEXTURE_2D);
+	glEnable(GL_LIGHTING);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, color);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, color);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, color);
+#endif
+
+	glEnableClientState(GL_VERTEX_ARRAY);
+//	glEnableClientState(GL_NORMAL_ARRAY);
+	glVertexPointer(3, GL_FLOAT, 0, &chunkData->vertices[0]);
+//	glNormalPointer(GL_FLOAT, 0, &chunkData->normals[0]);
+	
+	glDrawElements(GL_TRIANGLE_STRIP, chunkData->terrainIndices.size(), 
+			GL_UNSIGNED_SHORT, &chunkData->terrainIndices[0]);
+	glDrawElements(GL_TRIANGLE_STRIP, chunkData->ribbonIndices.size(),
+			GL_UNSIGNED_SHORT, &chunkData->ribbonIndices[0]);
+	
+	if (options->showWireframe) {
+		glDisable(GL_TEXTURE_2D);
+		glDisable(GL_LIGHTING);
+		glColor3f(0, 0, 0);
+		glLineWidth(options->wireframeThickness);
+		glDrawElements(GL_LINE_STRIP, chunkData->wireframeIndices.size(), 
+				GL_UNSIGNED_SHORT, &chunkData->wireframeIndices[0]);
+	}
+	
+	glDisableClientState(GL_VERTEX_ARRAY);
+	glPopMatrix();
+	
+	chunkData->lastUsed = options->frame;
+}
+
+
+/**
+ * Generates the vertex array for all terrain vertices, as well as index arrays
+ * for rendering the terrain and a ribbon next to the terrain
+ */
+void TerrainNode::assertChunkData() {
+	if (chunkData != 0)
+		return;
+	
+	chunkData = terrain->getChunkData(x, y, level);
+}
+
+
+void TerrainNode::createChildren() {
+	if (children != 0)
+		return;
+	
+	children = new TerrainNode*[4];
+	int subSize = getSizeForLevel(level-1);
+			
+	children[0] = new TerrainNode(this, 0, x, y);
+	children[1] = new TerrainNode(this, 0, x+subSize, y);
+	children[2] = new TerrainNode(this, 0, x, y+subSize);
+	children[3] = new TerrainNode(this, 0, x+subSize, y+subSize);
+}
+
+
