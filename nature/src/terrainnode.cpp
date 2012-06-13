@@ -8,25 +8,30 @@
 
 
 
-TerrainNode::TerrainNode(Terrain *t) {
-	terrain = t;
-	parent = 0;
-	x = 0;
-	y = 0;
-	chunkData = 0;
-	children = 0;
-	level = 0;
+TerrainNode::TerrainNode(Terrain *t) 
+	: parent(0), terrain(t), level(0), x(0), y(0), chunkData(0), children(0),
+	  hasChunkData(false)
+{
 	while ((ChunkData::CHUNK_SIZE << level) < t->getSize())
 		level++;
 }
 
 	
 TerrainNode::TerrainNode(TerrainNode *parent, Noise *noise, int x, int y)
-		: parent(parent), x(x), y(y) {
-	level = parent->level-1;
-	terrain = parent->terrain;
-	chunkData = 0;
-	children = 0;
+	: parent(parent), terrain(parent->terrain), level(parent->level-1), x(x), y(y),
+	  chunkData(0), children(0), hasChunkData(false)
+{
+}
+
+
+TerrainNode::~TerrainNode() {
+	releaseChunkData();
+	
+	if (children) {
+		for (int i = 0; i < 4; i++)
+			delete children[i];
+		delete[] children;
+	}
 }
 
 
@@ -49,15 +54,38 @@ float TerrainNode::getDistance(Vec3 &pos) {
 int TerrainNode::render(TerrainRenderOptions *options) {
 	float dist = getDistance(options->eyePos);
 	
+	// every call to render() will result in this node or some of its descendants
+	// to have ChunkData
+	hasChunkData = true;
+	
 	if ((level != 0) && ((dist == 0.0f) || ((1 << level) / dist > options->threshold))) {
 		createChildren();
+		
+		// release chunk data associated with this terrain node
+		if (chunkData) {
+			terrain->releaseChunkData(chunkData);
+			chunkData = 0;
+		}
+		
+		// render children
 		int count = 0;
 		for (int i = 0; i < 4; i++)
 			count += children[i]->render(options);
+			
 		return count;
 	} else {
+		// render chunk
 		assertChunkData();
 		renderChunkData(options);
+		
+		// if we have children, release their chunks and the chunks of their
+		// descendants
+		if (children) {
+			for (int i = 0; i < 4; i++) {
+				children[i]->releaseChunkData();
+			}
+		}
+		
 		return 32*32*2;
 	}
 }
@@ -140,6 +168,25 @@ void TerrainNode::assertChunkData() {
 		return;
 	
 	chunkData = terrain->getChunkData(x, y, level);
+}
+
+
+void TerrainNode::releaseChunkData() {
+	if (!hasChunkData)
+		return;
+	
+	if (children) {
+		for (int i = 0; i < 4; i++) {
+			children[i]->releaseChunkData();
+		}
+	}
+	
+	if (chunkData) {
+		terrain->releaseChunkData(chunkData);
+	}
+	chunkData = 0;
+	
+	hasChunkData = false;
 }
 
 

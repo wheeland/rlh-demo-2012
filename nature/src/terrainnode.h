@@ -17,12 +17,16 @@ class TerrainNode;
 class TerrainNode {
 public:
 	TerrainNode(Terrain *t);
+	~TerrainNode();
 	int render(TerrainRenderOptions *options);
 	
 private:
 	TerrainNode(TerrainNode *parent, Noise *noise, int x, int y);
+	
 	void assertChunkData();
+	void releaseChunkData();
 	void renderChunkData(TerrainRenderOptions *options);
+	
 	void createChildren();
 	float getDistance(Vec3 &pos);
 	static int getSizeForLevel(int level);
@@ -36,6 +40,9 @@ private:
 	// either one of those two must be non-null
 	ChunkData *chunkData;
 	TerrainNode **children;
+	
+	// does this node or any of its descendants still have ChunkData?
+	bool hasChunkData;
 };
 
 

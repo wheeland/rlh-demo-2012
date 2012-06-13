@@ -53,10 +53,11 @@ ChunkData *Terrain::getChunkData(int x, int y, int level) {
 	
 	// if its in the cached chunks map, move it to the active chunks map
 	if ((it = cachedChunkData.find(key)) != cachedChunkData.end()) {
+		ChunkData *data = it->second;
 		cachedChunkData.erase(it);
-		activeChunkData[key] = it->second;
+		activeChunkData[key] = data;
 		printf("can use cached chunk (%d %d %d)\n", x, y, level);
-		return it->second;
+		return data;
 	}
 	
 	// if its not available, we have to generate the chunk data
@@ -78,7 +79,6 @@ void Terrain::releaseChunkData(ChunkData *data) {
 	if ((it = activeChunkData.find(key)) != activeChunkData.end()) {
 		activeChunkData.erase(it);
 		cachedChunkData[key] = data;
-		data->lastUsed = renderStep;
 	}
 }
 

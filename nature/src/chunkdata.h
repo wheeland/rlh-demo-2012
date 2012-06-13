@@ -28,6 +28,7 @@ public:
 	std::vector<unsigned short> ribbonIndices;
 	
 	ChunkData(HeightMap *map, int x, int y, int level, float scale = 1.0f);
+	~ChunkData() {};
 	
 private:
 	void addToVector(std::vector<float> &vec, float x, float y, float z);
