@@ -93,6 +93,7 @@ void Terrain::render(Vec3 eyePos) {
 	tro.wireframeThickness = wireframeThickness;
 	tro.threshold = detailThreshold;
 	tro.frame = renderStep;
+	tro.showNormals = false;
 	
 	rootNode->render(&tro);
 }

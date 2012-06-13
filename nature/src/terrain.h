@@ -19,6 +19,7 @@ struct TerrainRenderOptions;
 struct TerrainRenderOptions {
 	Vec3 eyePos;
 	bool showWireframe;
+	bool showNormals;
 	float wireframeThickness;
 	float threshold;
 	int frame;

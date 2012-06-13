@@ -92,9 +92,9 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 #endif
 
 	glEnableClientState(GL_VERTEX_ARRAY);
-//	glEnableClientState(GL_NORMAL_ARRAY);
+	glEnableClientState(GL_NORMAL_ARRAY);
 	glVertexPointer(3, GL_FLOAT, 0, &chunkData->vertices[0]);
-//	glNormalPointer(GL_FLOAT, 0, &chunkData->normals[0]);
+	glNormalPointer(GL_FLOAT, 0, &chunkData->normals[0]);
 	
 	glDrawElements(GL_TRIANGLE_STRIP, chunkData->terrainIndices.size(), 
 			GL_UNSIGNED_SHORT, &chunkData->terrainIndices[0]);
@@ -108,6 +108,20 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 		glLineWidth(options->wireframeThickness);
 		glDrawElements(GL_LINE_STRIP, chunkData->wireframeIndices.size(), 
 				GL_UNSIGNED_SHORT, &chunkData->wireframeIndices[0]);
+	}
+	
+	if (options->showNormals) {
+		glDisable(GL_LIGHTING);
+		glDisable(GL_TEXTURE_2D);
+		glColor3f(1, 0, 0);
+		glBegin(GL_LINES);
+		for (int i = 0; i < (ChunkData::CHUNK_SIZE+1)*(ChunkData::CHUNK_SIZE+1); i++) {
+			float *start = &chunkData->vertices[3*i];
+			float *normal = &chunkData->normals[3*i];
+			glVertex3fv(start);
+			glVertex3f(start[0]+normal[0], start[1]+normal[1], start[2]+normal[2]*(1 << level));
+		}
+		glEnd();
 	}
 	
 	glDisableClientState(GL_VERTEX_ARRAY);

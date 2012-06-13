@@ -22,7 +22,6 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale) {
 	// create terrain vertices
 	float lowest = FLT_MAX;		// lowest terrain height
 	float highest = -FLT_MAX;		// highest terrain height
-	int step = 1 << level;
 	for (int j = 0; j <= CHUNK_SIZE; j++) {
 		for (int i = 0; i <= CHUNK_SIZE; i++) {
 			int posX = x + (i << level);
@@ -34,18 +33,10 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale) {
 			if (highest < height)
 				highest = height;
 			
-			addToVector(vertices, i, j, height);
-
-/*			
-			Vec3 normal;
-			normal += getVertToVertNormal(map, posX, posY, posX+step, posY);
-			normal += getVertToVertNormal(map, posX, posY, posX, posY+step);
-			normal += getVertToVertNormal(map, posX, posY, posX-step, posY);
-			normal += getVertToVertNormal(map, posX, posY, posX, posY-step);
-//			normal = Vec3(random.getFloat(0, 1), random.getFloat(0, 1), 0.5f);
-			normal.normalize();
+			addToVector(vertices, i, j, height);	
+				
+			Vec3 &normal = map->normalAt(posX, posY);
 			addToVector(normals, normal.x, normal.y, normal.z);
-*/
 		}
 	}
 	
@@ -56,6 +47,10 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale) {
 		addToVector(vertices, CHUNK_SIZE, i, lowHeight);
 		addToVector(vertices, CHUNK_SIZE-i, CHUNK_SIZE, lowHeight);
 		addToVector(vertices, 0, CHUNK_SIZE-i, lowHeight);
+		addToVector(normals, 0, 0, 1);
+		addToVector(normals, 0, 0, 1);
+		addToVector(normals, 0, 0, 1);
+		addToVector(normals, 0, 0, 1);
 	}
 	
 	// create index array for the terrain

@@ -60,6 +60,12 @@ bool HeightMap::coordValid(int x, int y) {
 }
 
 
+HeightMap::~HeightMap() {
+	delete[] data;
+	delete[] normals;
+}
+
+
 HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightScale, float h) {
 	Random random(seed);
 	int	i, j;
@@ -76,7 +82,7 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 
 	subSize = size;
 	size++;
-	fa = new float[size*size*sizeof(float)];
+	fa = new float[size*size];
 
 	ratio = (float) pow (2.,-h);
 	scale = heightScale * ratio;
@@ -124,6 +130,7 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 	result->width = subSize;
 	result->height = subSize;
 	result->data = fa;
+	result->normals = 0;
 	
 	return result;
 }
@@ -164,3 +171,49 @@ void HeightMap::scale(float low, float high) {
 	}
 }
 
+
+void HeightMap::computeNormals() {
+	Vec3 *avgSquareNormals = new Vec3[width*height];
+	
+	for (int i = 0; i < width; i++) {
+		for (int j = 0; j < height; j++) {
+			Vec3 right(1, 0, at(i+1, j) - at(i, j));
+			Vec3 up(0, 1, at(i, j+1) - at(i, j));
+			Vec3 normal1 = right ^ up;
+			
+			Vec3 left(-1, 0, at(i, j+1) - at(i+1, j+1));
+			Vec3 down(0, -1, at(i+1, j) - at(i+1, j+1));
+			Vec3 normal2 = left ^ down;
+			
+			avgSquareNormals[j*width + i] = (normal1 + normal2).normalized();
+		}
+	}
+
+	if (normals)
+		delete[] normals;
+	
+	normals = new Vec3[(width+1) * (height+1)];
+	for (int i = 0; i <= width; i++) {
+		for (int j = 0; j <= height; j++) {
+			Vec3 normal(0, 0, 0);
+			
+			if (i > 0 && j > 0)
+				normal += avgSquareNormals[(j-1)*width + (i-1)];
+			if (i > 0 && j < height)
+				normal += avgSquareNormals[j*width + (i-1)];
+			if (i < width && j > 0)
+				normal += avgSquareNormals[(j-1)*width + i];
+			if (i < width && j < height)
+				normal += avgSquareNormals[j*width + i];
+			
+			normals[j*(width+1) + i] = normal.normalized();
+		}
+	}
+	
+	delete[] avgSquareNormals;
+}
+
+
+void HeightMap::generateShadowMap(unsigned char *out, int size, Vec3 lightPos, Vec3 ambientColor, Vec3 diffuseColor) {
+	
+}

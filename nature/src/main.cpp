@@ -48,23 +48,25 @@ public:
 			delete heightMap;
 		if (terrain)
 			delete terrain;
-			
-		heightMap = HeightMap::diamondSquare(1024, SDL_GetTicks(), 600, 1.2);
+		
+		unsigned int seed = SDL_GetTicks();
+		printf("generating diamondSquare(1024, %d, 600, 1.2)\n", seed);
+		heightMap = HeightMap::diamondSquare(1024, seed, 600, 1.2);
 		heightMap->scale(0, 1);
 		heightMap->addElevation(400, 400, 600, 500, 200, 1);
 		heightMap->scale(0, 300);
 		terrain = new Terrain(heightMap);
-		terrain->showWireframe = true;
-		terrain->detailThreshold /= 2;
+		terrain->showWireframe = false;
+		terrain->detailThreshold *= 0.5f;
 	}
 	
 	virtual void renderScene() {
 		glEnable(GL_LIGHTING);
 		glEnable(GL_LIGHT1);
-		float ambient[] = {0.3f, 0.3f, 0.3f, 1.0f};
-		float diffuse[] = {0.5f, 0.5f, 0.5f, 1.0f};
+		float ambient[] = {0.2f, 0.2f, 0.2f, 1.0f};
+		float diffuse[] = {0.5f, 0.5f, 0.4f, 1.0f};
 		float specular[] = {0.2f, 0.2f, 0.1f, 1.0f};
-		float lightPos[] = {200,200,4000,1};
+		float lightPos[] = {2000,2000,4000,1};
 		glLightfv(GL_LIGHT1, GL_AMBIENT, ambient);
 		glLightfv(GL_LIGHT1, GL_DIFFUSE, diffuse);
 		glLightfv(GL_LIGHT1, GL_SPECULAR, specular);
@@ -79,6 +81,7 @@ public:
 				glVertex3f(10000,10000, waterHeight);
 				glVertex3f(-10000,10000, waterHeight);
 			glEnd();
+			glEnable(GL_LIGHTING);
 		}
 		
 		terrain->render(getPosition());
