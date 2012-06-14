@@ -8,7 +8,6 @@ set(target nature)
 # Include QT4 libraries
 #find_package(Qt4 COMPONENTS QtCore QtGui QtOpenGL REQUIRED)
 find_package(OpenGL REQUIRED)
-find_package(GLU REQUIRED)
 find_package(SDL REQUIRED)
 find_package(SDL_image REQUIRED)
 find_package(SDL_ttf REQUIRED)
@@ -39,7 +38,10 @@ set(sources
 # Create executable
 add_executable(${target} ${sources})
 target_link_libraries(${target}
-    ${OpenGL_LIBRARIES}
+    ${OPENGL_LIBRARIES}
+    ${SDL_LIBRARY}
+    ${SDLIMAGE_LIBRARY}
+    ${SDLTTF_LIBRARY}
 )
 
 
