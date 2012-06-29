@@ -33,13 +33,14 @@ public:
 	
 	ChunkData *getChunkData(int x, int y, int level);
 	void releaseChunkData(ChunkData *data);
+	void cleanupCachedChunks();
+	
+	void setWireframeMode(bool enabled, float thickness = 1.0f);
 	
 	void render(Vec3 eyePos);
 	int getSize() { return size; };
 	float heightAt(float x, float y);
 	
-	bool showWireframe;
-	float wireframeThickness;
 	float detailThreshold;
 
 protected:
@@ -50,21 +51,25 @@ protected:
 	int size;
 
 private:
+	// render options
 	int renderStep;
+	bool showWireframe;
+	float wireframeThickness;
 	
+	// chunks are organized in a map, indexed by these keys:
 	struct ChunkKey {
+		ChunkKey(int _x, int _y, int _l) : x(_x), y(_y), level(_l) {};
+		ChunkKey(ChunkData *cd) : x(cd->x), y(cd->y), level(cd->level) {};
+		ChunkKey() {};
+	
 		int x;
 		int y;
 		int level;
 		
-		bool operator()(const ChunkKey &lhs, const ChunkKey &rhs) const {
-			if (lhs.x == rhs.x)
-				if (lhs.y == rhs.y)
-					return (lhs.level < rhs.level);
-				else
-					return (lhs.y < rhs.y);
-			else
-				return (lhs.x < rhs.x);
+		bool operator()(const ChunkKey &l, const ChunkKey &r) const {
+			return (l.x != r.x)
+				? (l.x < r.x)
+				: ((l.y != r.y) ? (l.y < r.y) : (l.level < r.level));
 		}
 		
 		bool operator==(const ChunkKey &rhs) const {
@@ -76,6 +81,8 @@ private:
 	
 	void clearChunks(ChunkMap &map);
 	
+	int bytesPerChunk;
+	int maxCachedChunkBytes;
 	ChunkMap activeChunkData;
 	ChunkMap cachedChunkData;
 };

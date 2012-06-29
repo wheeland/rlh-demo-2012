@@ -32,6 +32,7 @@ public:
 	float waterHeight;
 	bool water;
 	HeightMap *heightMap;
+	int cleantime;
 	
 	MyScene()
 			: FlyView(Vec3(500, 500, 500)) {
@@ -40,7 +41,17 @@ public:
 		speed = 200;
 		water = false;
 		waterHeight = 0;
+		cleantime = 0;
 		generateNewTerrain();
+	}
+	
+	virtual View *time(int t) {
+		cleantime += t;
+		if (cleantime > 4000) {
+			terrain->cleanupCachedChunks();
+			cleantime %= 4000;
+		}
+		return FlyView::time(t);
 	}
 	
 	void generateNewTerrain() {
@@ -56,7 +67,7 @@ public:
 		heightMap->addElevation(400, 400, 600, 500, 200, 1);
 		heightMap->scale(0, 300);
 		terrain = new Terrain(heightMap);
-		terrain->showWireframe = false;
+		terrain->showWireframe = true;
 		terrain->detailThreshold *= 0.5f;
 	}
 	
@@ -98,7 +109,7 @@ public:
 			if (code == SDLK_n)
 				generateNewTerrain();
 		}
-		return FlyView::key(code, down);;
+		return FlyView::key(code, down);
 	}
 };
 

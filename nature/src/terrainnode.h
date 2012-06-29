@@ -25,6 +25,7 @@ private:
 	
 	void assertChunkData();
 	void releaseChunkData();
+	void releaseChildrenChunkData();
 	void renderChunkData(TerrainRenderOptions *options);
 	
 	void createChildren();

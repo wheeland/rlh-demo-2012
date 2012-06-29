@@ -58,7 +58,7 @@ int TerrainNode::render(TerrainRenderOptions *options) {
 	// to have ChunkData
 	hasChunkData = true;
 	
-	if ((level != 0) && ((dist == 0.0f) || ((1 << level) / dist > options->threshold))) {
+	if ((level != 0) && ((1 << level) > options->threshold * dist)) {
 		createChildren();
 		
 		// release chunk data associated with this terrain node
@@ -80,11 +80,7 @@ int TerrainNode::render(TerrainRenderOptions *options) {
 		
 		// if we have children, release their chunks and the chunks of their
 		// descendants
-		if (children) {
-			for (int i = 0; i < 4; i++) {
-				children[i]->releaseChunkData();
-			}
-		}
+		releaseChildrenChunkData();
 		
 		return 32*32*2;
 	}
@@ -171,15 +167,20 @@ void TerrainNode::assertChunkData() {
 }
 
 
-void TerrainNode::releaseChunkData() {
-	if (!hasChunkData)
-		return;
-	
+void TerrainNode::releaseChildrenChunkData() {
 	if (children) {
 		for (int i = 0; i < 4; i++) {
 			children[i]->releaseChunkData();
 		}
 	}
+}
+
+
+void TerrainNode::releaseChunkData() {
+	if (!hasChunkData)
+		return;
+	
+	releaseChildrenChunkData();
 	
 	if (chunkData) {
 		terrain->releaseChunkData(chunkData);

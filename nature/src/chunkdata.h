@@ -15,7 +15,7 @@ class ChunkData;
 class ChunkData {
 public:
 	static const int CHUNK_SIZE = 16;
-
+	
 	int x;
 	int y;
 	int level;
@@ -29,6 +29,9 @@ public:
 	
 	ChunkData(HeightMap *map, int x, int y, int level, float scale = 1.0f);
 	~ChunkData() {};
+	
+	static bool prevUsed(const ChunkData *d1, const ChunkData *d2);
+	static int bytesPerChunk();
 	
 private:
 	void addToVector(std::vector<float> &vec, float x, float y, float z);

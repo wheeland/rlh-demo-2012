@@ -6,6 +6,24 @@
 #include <cfloat>
 
 
+int ChunkData::bytesPerChunk() {
+	int size = 0;
+	
+	size += (CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3 * sizeof(float);
+	size += (CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3 * sizeof(float);
+	size += (CHUNK_SIZE+1) * (CHUNK_SIZE+1) * 2 * sizeof(short);
+	size += (CHUNK_SIZE+1) * CHUNK_SIZE * 2 * sizeof(short);
+	size += 8*CHUNK_SIZE + 2 * sizeof(short);
+	
+	return size + sizeof(ChunkData);
+}
+
+
+bool ChunkData::prevUsed(const ChunkData *d1, const ChunkData *d2) {
+	return d1->lastUsed < d2->lastUsed;
+}
+
+
 ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale) {
 	this->x = x;
 	this->y = y;
@@ -14,6 +32,7 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale) {
 	
 	vertices.reserve((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3);
 	normals.reserve((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3);
+	wireframeIndices.reserve((CHUNK_SIZE+1) * (CHUNK_SIZE+1) * 2);
 	terrainIndices.reserve((CHUNK_SIZE+1) * CHUNK_SIZE * 2);
 	ribbonIndices.reserve(8*CHUNK_SIZE + 2);
 	
