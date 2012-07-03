@@ -5,9 +5,9 @@
 class ChunkData;
 
 
-#include "heightmap.h"
-#include "noise.h"
-#include "vec3.h"
+#include <terrain/heightmap.h>
+#include <noise.h>
+#include <vec3.h>
 
 #include <vector>
 

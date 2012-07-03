@@ -12,27 +12,33 @@ find_package(SDL REQUIRED)
 find_package(SDL_image REQUIRED)
 find_package(SDL_ttf REQUIRED)
 
+include_directories("src")
+
 # Define source files
 set(sources
-	src/chunkdata.cpp
-	src/chunkdata.h
 	src/flyview.cpp
 	src/flyview.h
-	src/heightmap.cpp
-	src/heightmap.h
 	src/main.cpp
 	src/noise.h
 	src/random.cpp
 	src/random.h
-	src/terrain.cpp
-	src/terrain.h
-	src/terrainnode.cpp
-	src/terrainnode.h
+	src/texture2d.cpp
+	src/texture2d.h
+	src/bitmap.cpp
+	src/bitmap.h
 	src/util.cpp
 	src/util.h
 	src/vec3.cpp
 	src/vec3.h
 	src/view.h
+	src/terrain/chunkdata.cpp
+	src/terrain/chunkdata.h
+	src/terrain/heightmap.cpp
+	src/terrain/heightmap.h
+	src/terrain/terrain.cpp
+	src/terrain/terrain.h
+	src/terrain/terrainnode.cpp
+	src/terrain/terrainnode.h
 )
 
 # Create executable

@@ -6,13 +6,15 @@ class TerrainNode;
 
 
 #include <vector>
-#include "vec3.h"
-#include "noise.h"
-#include "terrain.h"
-#include "chunkdata.h"
+
+#include <vec3.h>
+#include <noise.h>
+#include <terrain/terrain.h>
+#include <terrain/chunkdata.h>
 
 
 #define TERRAIN_USE_TEXTURES 0
+
 
 class TerrainNode {
 public:
@@ -45,7 +47,6 @@ private:
 	// does this node or any of its descendants still have ChunkData?
 	bool hasChunkData;
 };
-
 
 
 #endif /* __TERRAINNODE_H__ */

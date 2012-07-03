@@ -6,14 +6,13 @@ class Terrain;
 struct TerrainRenderOptions;
 
 
-#include "heightmap.h"
-#include "terrainnode.h"
-#include "chunkdata.h"
-#include "vec3.h"
+#include <terrain/heightmap.h>
+#include <terrain/terrainnode.h>
+#include <terrain/chunkdata.h>
+#include <vec3.h>
 
 #include <map>
 #include <GL/gl.h>
-
 
 
 struct TerrainRenderOptions {

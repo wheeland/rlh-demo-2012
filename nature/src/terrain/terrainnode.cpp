@@ -7,7 +7,6 @@
 #include <GL/gl.h>
 
 
-
 TerrainNode::TerrainNode(Terrain *t) 
 	: parent(0), terrain(t), level(0), x(0), y(0), chunkData(0), children(0),
 	  hasChunkData(false)

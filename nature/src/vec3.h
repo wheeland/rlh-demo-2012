@@ -30,5 +30,4 @@ public:
     float lengthSquared() const;
 };
 
-
 #endif // INCLUDED_Vec3_H

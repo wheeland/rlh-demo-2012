@@ -2,7 +2,7 @@
 #define __HEIGHTMAP_H__
 
 
-#include "vec3.h"
+#include <vec3.h>
 
 
 class HeightMap {

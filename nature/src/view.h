@@ -10,6 +10,5 @@ public:
 	virtual View *time(int t) = 0;
 };
 
-
 #endif /* __VIEW_H__ */
 

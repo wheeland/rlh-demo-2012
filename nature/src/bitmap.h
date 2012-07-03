@@ -1,0 +1,30 @@
+#ifndef __BITMAP_H__
+#define __BITMAP_H__
+
+
+#include <string>
+
+class SDL_Surface;
+
+
+class Bitmap {
+protected:
+	unsigned int w;
+	unsigned int h;
+	unsigned int bpp;
+	unsigned char *data;
+
+public:
+	static Bitmap *fromFile(std::string path);
+	Bitmap(const SDL_Surface &surface);
+	~Bitmap();
+	
+	inline unsigned int width() { return w; };
+	inline unsigned int height() { return h; };
+	inline unsigned int bytesPerPixel() { return bpp; };
+	unsigned char *pixels() { return data; };
+};
+
+
+#endif /* __BITMAP_H__ */
+

@@ -7,7 +7,7 @@
 #include <cmath>
 
 #include "flyview.h"
-#include "terrain.h"
+#include "terrain/terrain.h"
 #include "util.h"
 
 
