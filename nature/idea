@@ -63,3 +63,63 @@ eventuell ist der gesuchte chunk noch in der unused-liste vorhanden und muss nic
 neu generiert werden. neu generieren kann in einem extra thread geschehen, 
 so dass die nodes nach ein paar frames schauen müssen, ob die chunks fertig sind. 
 regelmäßig werden die LRU chunks gefreed.
+
+
+
+vegetation:
+- bäume, sträucher: können entweder bei startup alle erzeugt werden (x,y,typ),
+  oder durch deterministischen generator dynamisch
+
+für jeden untergrundtyp eine eigene detail-funktion bauen zum einfaden ab threshold??
+gras -> wehendes gras abhängig vom		(~100m)
+schnee -> schneewehe bei großem wind	(~50m)
+fels -> kleine erhebungen				(~2m)
+wasser -> wellen 						(~500m)
+
+
+
+rendering:
+- heightmap-rendering wie bisher
+- objekte werden danach gerendet, jedes für sich, nach eigenem LOD-verfahren 
+  (z.b. mit blending zwischen 2 modellen an bestimmten thresholds)
+- danach werden untergrund-details gerendert
+
+-> es werden hochauflösende untergrund-maps benötigt. eine hochauflösende globale?
+-> für jedes x,y: intensität der grundtextur T
+-> kleine T(x,y) werden ignoriert, größere geblendet
+-> deterministischer generator
+
+für jeden TerrainNode gibt Terrain eine liste mit texturen+intensity-maps zurück
+
+class GroundTextxure {
+	Texture *baseTex;
+	List<struct {
+		Texture *tex;
+		float spacing;
+	}> detailTextures;	// vorranging weiße texturen die drübermultipliziert werden, bei großem scaling
+	// grashalme, wellen, schneewehen, threshold werden vorher an shader übergeben, 
+	// der abhängig von der viewing-distance alpha reduziert
+	virtual void renderDetail();
+	virtual float detailTHreshold();
+	virtual Texture getIntensity(HeightMap *map);
+}
+
+// TerrainNode::render():
+for (GroundTexture gt : groundTexs)
+	setShaderUniforms(gt);
+ChunkData->render();
+for (GroundTexture gt : groundTexs) 
+	if (distance < gtr->detailThreshold)
+		setShaderDetailThresholds(gt->detailThreshold);
+		gt->renderDetail();
+
+// shader:
+x,y := pos
+for gt in groundtexs:
+	getIntesity(x,y)
+	add to tex list, if intensity is relevant
+for t in tex list:
+	color += t.intensity * t.baseTex[x,y]
+	for dt in tex.detailTexs:
+		color += t.intensity * dt[x*scale, y*scale]
+

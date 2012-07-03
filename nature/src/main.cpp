@@ -67,7 +67,7 @@ public:
 		heightMap->addElevation(400, 400, 600, 500, 200, 1);
 		heightMap->scale(0, 300);
 		terrain = new Terrain(heightMap);
-		terrain->showWireframe = true;
+		terrain->setWireframeMode(true);
 		terrain->detailThreshold *= 0.5f;
 	}
 	

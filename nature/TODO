@@ -1,1 +1,3 @@
 - STL container benutzen? templates krass zu viel footprint?
+- ChunkData auch für levels<0. auch anpassen: Terrain::heightAt(x,y), deterministisch!
+- ChunkData-rendering erweitern um maxError sache -> je größer ruggedness des terrains, desto größer muss detaillevel sein (siehe geovis übung)
