@@ -9,7 +9,8 @@ class ChunkData;
 #include <noise.h>
 #include <vec3.h>
 
-#include <vector>
+#include <containers/simplelist.h>
+
 
 
 class ChunkData {
@@ -21,11 +22,11 @@ public:
 	int level;
 	int lastUsed;
 	
-	std::vector<float> vertices;
-	std::vector<float> normals;
-	std::vector<unsigned short> wireframeIndices;
-	std::vector<unsigned short> terrainIndices;
-	std::vector<unsigned short> ribbonIndices;
+	SimpleList<float> vertices;
+	SimpleList<float> normals;
+	SimpleList<unsigned short> wireframeIndices;
+	SimpleList<unsigned short> terrainIndices;
+	SimpleList<unsigned short> ribbonIndices;
 	
 	ChunkData(HeightMap *map, int x, int y, int level, float scale = 1.0f);
 	~ChunkData() {};
@@ -34,7 +35,7 @@ public:
 	static int bytesPerChunk();
 	
 private:
-	void addToVector(std::vector<float> &vec, float x, float y, float z);
+	void addToVector(SimpleList<float> &vec, float x, float y, float z);
 	static Vec3 getVertToVertNormal(HeightMap *map, int x1, int y1, int x2, int y2);
 };
 

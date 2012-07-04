@@ -1,3 +1,8 @@
 - STL container benutzen? templates krass zu viel footprint?
 - ChunkData auch für levels<0. auch anpassen: Terrain::heightAt(x,y), deterministisch!
 - ChunkData-rendering erweitern um maxError sache -> je größer ruggedness des terrains, desto größer muss detaillevel sein (siehe geovis übung)
+- event-driven terrain verfeinerung
+	-> wenn terrainnode chunk oder intensity map etc nicht direkt kriegen kann, 
+	   gibt es job in auftrag
+	-> konstruktion in seperatem thread, job-done in globale queue
+	-> zwischen rendersteps werden job-done events an absender gepusht

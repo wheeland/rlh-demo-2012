@@ -57,32 +57,50 @@ int TerrainNode::render(TerrainRenderOptions *options) {
 	// to have ChunkData
 	hasChunkData = true;
 	
-	if ((level != 0) && ((1 << level) > options->threshold * dist)) {
-		createChildren();
-		
-		// release chunk data associated with this terrain node
-		if (chunkData) {
-			terrain->releaseChunkData(chunkData);
-			chunkData = 0;
+	bool renderChildren = (level != 0) && ((1 << level) > options->threshold * dist);
+	
+	if (renderChildren) {
+		// dont render the terrain directly, but let child nodes do this
+		// create children first:
+		if (children == 0) {
+			children = new TerrainNode*[4];
+			int subSize = getSizeForLevel(level-1);
+			
+			children[0] = new TerrainNode(this, 0, x, y);
+			children[1] = new TerrainNode(this, 0, x+subSize, y);
+			children[2] = new TerrainNode(this, 0, x, y+subSize);
+			children[3] = new TerrainNode(this, 0, x+subSize, y+subSize);
 		}
 		
-		// render children
-		int count = 0;
+		// see if all children may have their ChunkData's already (because 
+		// they were still cached in the Terrain)
+		bool childrenHaveChunkData = true;
 		for (int i = 0; i < 4; i++)
-			count += children[i]->render(options);
+			if (!children[i]->chunkDataAvailable())
+				childrenHaveChunkData = false;
+		
+		// if the children do so, render the child nodes
+		if (childrenHaveChunkData) {
+			int count = 0;
+			for (int i = 0; i < 4; i++)
+				count += children[i]->render(options);
 			
-		return count;
-	} else {
-		// render chunk
-		assertChunkData();
-		renderChunkData(options);
-		
-		// if we have children, release their chunks and the chunks of their
-		// descendants
-		releaseChildrenChunkData();
-		
-		return 32*32*2;
+			return count;
+		}
 	}
+	
+	// render chunk - may it be because we dont need to render in higher detail,
+	// or because the children don't yet have their ChunkNodes.
+	// if we ourself dont have our ChunkData yet, we must wait for it.
+	if (!chunkDataAvailable())
+		chunkData = terrain->getChunkData(x, y, level);
+	renderChunkData(options);
+	
+	// if we have children which should not be rendered, free their chunk data
+	if (!renderChildren)
+		releaseChildrenChunkData();
+	
+	return 32*32*2;
 }
 
 
@@ -139,8 +157,8 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 		glColor3f(1, 0, 0);
 		glBegin(GL_LINES);
 		for (int i = 0; i < (ChunkData::CHUNK_SIZE+1)*(ChunkData::CHUNK_SIZE+1); i++) {
-			float *start = &chunkData->vertices[3*i];
-			float *normal = &chunkData->normals[3*i];
+			const float *start = &chunkData->vertices[3*i];
+			const float *normal = &chunkData->normals[3*i];
 			glVertex3fv(start);
 			glVertex3f(start[0]+normal[0], start[1]+normal[1], start[2]+normal[2]*(1 << level));
 		}
@@ -158,11 +176,11 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
  * Generates the vertex array for all terrain vertices, as well as index arrays
  * for rendering the terrain and a ribbon next to the terrain
  */
-void TerrainNode::assertChunkData() {
+bool TerrainNode::chunkDataAvailable() {
 	if (chunkData != 0)
-		return;
+		return true;
 	
-	chunkData = terrain->getChunkData(x, y, level);
+	return ((chunkData = terrain->tryGetChunkData(x, y, level)) != 0);
 }
 
 

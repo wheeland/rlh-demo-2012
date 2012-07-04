@@ -3,17 +3,11 @@
 
 #include <algorithm>
 
-#include <SDL/SDL_image.h>
-
 
 Terrain::Terrain(HeightMap *hm) {	
 	heightMap = hm;
 	size = hm->getWidth();
 	
-	SDL_Surface *surface = IMG_Load("data/rock.jpg");
-	texture = generateTexture(surface);
-	SDL_FreeSurface(surface);
-
 	renderStep = 0;
 	showWireframe = false;
 	wireframeThickness = 1.0f;
@@ -24,6 +18,9 @@ Terrain::Terrain(HeightMap *hm) {
 	
 	bytesPerChunk = ChunkData::bytesPerChunk();
 	maxCachedChunkBytes = 8 << 20;
+	
+	workerThreads = SimpleList<WorkerThread*>(5);
+	workerThreads.add(new WorkerThread(jobsToDo, jobsDone));
 }
 
 
@@ -54,32 +51,38 @@ void Terrain::cleanupCachedChunks() {
 	printf("cleanupCachedChunks(): %d / %d kB (%d chunks total).\n", 
 			currSize>>10, maxCachedChunkBytes>>10, activeChunkData.size()+cachedChunkData.size());
 */
-	if (currSize < maxCachedChunkBytes)
-		return;
+	if (currSize >= maxCachedChunkBytes) {
+		int toDelete = (currSize - maxCachedChunkBytes + bytesPerChunk-1) / bytesPerChunk;
 	
-	int toDelete = (currSize - maxCachedChunkBytes + bytesPerChunk-1) / bytesPerChunk;
+		// gather all cached chunk data into list
+		ChunkData **allCachedChunks = new ChunkData*[cachedChunkData.size()];
+		int index = 0;
+		for (ChunkMap::iterator it = cachedChunkData.begin(); it != cachedChunkData.end(); it++) {
+			allCachedChunks[index++] = it->second;
+		}
 	
-	// gather all cached chunk data into list
-	ChunkData **allCachedChunks = new ChunkData*[cachedChunkData.size()];
-	int index = 0;
-	for (ChunkMap::iterator it = cachedChunkData.begin(); it != cachedChunkData.end(); it++) {
-		allCachedChunks[index++] = it->second;
+		// sort list by last-used timestamp
+		std::sort(allCachedChunks, allCachedChunks+index, ChunkData::prevUsed);
+		for (int i = 0; i < toDelete; i++) {
+	//		printf("%d%c", allCachedChunks[i]->lastUsed, (i%10 == 9) ? '\n' : '\t');
+			cachedChunkData.erase(ChunkKey(allCachedChunks[i]));
+			delete allCachedChunks[i];
+		}
+	//	printf("\ndeleted %d cached chunks (step=%d)\n", toDelete, renderStep);
 	}
-	
-	// sort list by last-used timestamp
-	std::sort(allCachedChunks, allCachedChunks+index, ChunkData::prevUsed);
-	for (int i = 0; i < toDelete; i++) {
-//		printf("%d%c", allCachedChunks[i]->lastUsed, (i%10 == 9) ? '\n' : '\t');
-		cachedChunkData.erase(ChunkKey(allCachedChunks[i]));
-		delete allCachedChunks[i];
-	}
-//	printf("\ndeleted %d cached chunks (step=%d)\n", toDelete, renderStep);
 }
 
 
-ChunkData *Terrain::getChunkData(int x, int y, int level) {
-	ChunkMap::iterator it;
+ChunkData *Terrain::generateChunkData(const ChunkKey &key) {
+	ChunkData *result = new ChunkData(heightMap, key.x, key.y, key.level);
+	result->lastUsed = renderStep;
+	return result;
+}
+
+
+ChunkData *Terrain::hasChunkData(int x, int y, int level) {
 	ChunkKey key(x, y, level);
+	ChunkMap::iterator it;
 	
 	// search active chunks first
 	if ((it = activeChunkData.find(key)) != activeChunkData.end()) {
@@ -88,16 +91,40 @@ ChunkData *Terrain::getChunkData(int x, int y, int level) {
 	
 	// if its in the cached chunks map, move it to the active chunks map
 	if ((it = cachedChunkData.find(key)) != cachedChunkData.end()) {
-		ChunkData *data = it->second;
+		ChunkData *result = it->second;
 		cachedChunkData.erase(it);
-		activeChunkData[key] = data;
-		return data;
+		activeChunkData[key] = result;
+		return result;
 	}
 	
-	// if its not available, we have to generate the chunk data
-	ChunkData *cd = new ChunkData(heightMap, x, y, level);
-	activeChunkData[key] = cd;
-	return cd;
+	return 0;
+}
+
+
+ChunkData *Terrain::getChunkData(int x, int y, int level) {
+	ChunkData *result = hasChunkData(x, y, level);
+
+	if (!result) {
+		ChunkKey key(x, y, level);
+		result = generateChunkData(key);
+		activeChunkData[key] = result;
+	}
+	
+	return result;
+}
+
+
+ChunkData *Terrain::tryGetChunkData(int x, int y, int level) {
+	ChunkData *data = hasChunkData(x, y, level);
+	
+	if (data)
+		return data;
+	
+	// issue a job to generate the chunkData, if one hasn't already been started
+	ChunkKey key(x, y, level);
+	if (activeChunkJobs[key] == 0)
+		activeChunkJobs[key] = new ChunkDataJob(key, this);
+	return 0;
 }
 
 
@@ -113,9 +140,6 @@ void Terrain::releaseChunkData(ChunkData *data) {
 
 
 void Terrain::render(Vec3 eyePos) {
-	glEnable(GL_TEXTURE_2D);
-	glBindTexture(GL_TEXTURE_2D, texture);
-	
 	TerrainRenderOptions tro;
 	tro.eyePos = eyePos;
 	tro.showWireframe = showWireframe;
@@ -123,6 +147,13 @@ void Terrain::render(Vec3 eyePos) {
 	tro.threshold = detailThreshold;
 	tro.frame = renderStep++;
 	tro.showNormals = false;
+	
+	// see if new ChunkData's are ready
+	Job *job;
+	while (jobsDone.tryGet(job, 0)) {
+		job->done();
+		delete job;
+	}
 	
 	rootNode->render(&tro);
 }
@@ -137,3 +168,25 @@ float Terrain::heightAt(float x, float y) {
 	
 	return scale * heightMap->at(x, y);
 }
+
+
+Terrain::ChunkDataJob::ChunkDataJob(ChunkKey &k, Terrain *t)
+		: key(k), chunkData(0), terrain(t) {
+	terrain->activeChunkJobs[key] = this;
+	terrain->jobsToDo.add(this);
+}
+
+
+void Terrain::ChunkDataJob::run() {
+	chunkData = terrain->generateChunkData(key);
+}
+
+
+void Terrain::ChunkDataJob::done() {
+	if (terrain->cachedChunkData[key] != 0)
+		delete chunkData;
+	else
+		terrain->cachedChunkData[key] = chunkData;
+	terrain->activeChunkJobs.erase(key);
+}
+

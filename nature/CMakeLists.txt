@@ -16,6 +16,10 @@ include_directories("src")
 
 # Define source files
 set(sources
+	src/containers/syncqueue.h
+	src/containers/simplelist.h
+	src/system/job.h
+	src/system/workerthread.h
 	src/flyview.cpp
 	src/flyview.h
 	src/main.cpp

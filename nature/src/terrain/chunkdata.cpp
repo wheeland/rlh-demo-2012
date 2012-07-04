@@ -24,17 +24,17 @@ bool ChunkData::prevUsed(const ChunkData *d1, const ChunkData *d2) {
 }
 
 
-ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale) {
+ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale)
+	: vertices((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
+	  normals((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
+	  wireframeIndices((CHUNK_SIZE+1) * (CHUNK_SIZE+1) * 2),
+	  terrainIndices((CHUNK_SIZE+1) * CHUNK_SIZE * 2),
+	  ribbonIndices(8*CHUNK_SIZE + 2)
+{
 	this->x = x;
 	this->y = y;
 	this->level = level;
 	lastUsed = 0;
-	
-	vertices.reserve((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3);
-	normals.reserve((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3);
-	wireframeIndices.reserve((CHUNK_SIZE+1) * (CHUNK_SIZE+1) * 2);
-	terrainIndices.reserve((CHUNK_SIZE+1) * CHUNK_SIZE * 2);
-	ribbonIndices.reserve(8*CHUNK_SIZE + 2);
 	
 	Random random(x+y+level);
 	
@@ -75,12 +75,12 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale) {
 	// create index array for the terrain
 	for (int j = 0; j < CHUNK_SIZE/2; j++) {
 		for (int i = 0; i <= CHUNK_SIZE; i++) {
-			terrainIndices.push_back(i + (CHUNK_SIZE+1) * j*2);
-			terrainIndices.push_back(i + (CHUNK_SIZE+1) * (j*2+1));
+			terrainIndices.add(i + (CHUNK_SIZE+1) * j*2);
+			terrainIndices.add(i + (CHUNK_SIZE+1) * (j*2+1));
 		}
 		for (int i = CHUNK_SIZE; i >= 0; i--) {
-			terrainIndices.push_back(i + (CHUNK_SIZE+1) * (j*2+1));
-			terrainIndices.push_back(i + (CHUNK_SIZE+1) * (j*2+2));
+			terrainIndices.add(i + (CHUNK_SIZE+1) * (j*2+1));
+			terrainIndices.add(i + (CHUNK_SIZE+1) * (j*2+2));
 		}
 	}
 	
@@ -91,7 +91,7 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale) {
 		int which (i % CHUNK_SIZE);
 		
 		// underground vertex
-		ribbonIndices.push_back(base + which*4 + side);
+		ribbonIndices.add(base + which*4 + side);
 		
 		// ground vertex
 		int rx, ry;
@@ -108,7 +108,7 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale) {
 			rx = 0;
 			ry = CHUNK_SIZE-which;
 		}
-		ribbonIndices.push_back(rx + (CHUNK_SIZE+1)*ry);
+		ribbonIndices.add(rx + (CHUNK_SIZE+1)*ry);
 	}
 	
 	// create index array for the wireframe view of the terrain
@@ -117,22 +117,22 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale) {
 		int step = (j & 1) ? -1 : 1;
 		int stop = (j & 1) ? -1 : (CHUNK_SIZE+1);
 		for (int i = start; i != stop; i += step)
-			wireframeIndices.push_back(i + (CHUNK_SIZE+1) * j);
+			wireframeIndices.add(i + (CHUNK_SIZE+1) * j);
 	}
 	for (int j = CHUNK_SIZE; j >= 0; j--) {
 		int start = !(j & 1) ? CHUNK_SIZE : 0;
 		int step = !(j & 1) ? -1 : 1;
 		int stop = !(j & 1) ? -1 : (CHUNK_SIZE+1);
 		for (int i = start; i != stop; i += step)
-			wireframeIndices.push_back(j + (CHUNK_SIZE+1) * i);
+			wireframeIndices.add(j + (CHUNK_SIZE+1) * i);
 	}
 }
 
 
-void ChunkData::addToVector(std::vector<float> &vec, float x, float y, float z) {
-	vec.push_back(x);
-	vec.push_back(y);
-	vec.push_back(z);
+void ChunkData::addToVector(SimpleList<float> &vec, float x, float y, float z) {
+	vec.add(x);
+	vec.add(y);
+	vec.add(z);
 };
 
 

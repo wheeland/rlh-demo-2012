@@ -25,7 +25,7 @@ public:
 private:
 	TerrainNode(TerrainNode *parent, Noise *noise, int x, int y);
 	
-	void assertChunkData();
+	bool chunkDataAvailable();
 	void releaseChunkData();
 	void releaseChildrenChunkData();
 	void renderChunkData(TerrainRenderOptions *options);

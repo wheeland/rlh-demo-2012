@@ -12,7 +12,9 @@ struct TerrainRenderOptions;
 #include <vec3.h>
 
 #include <map>
-#include <GL/gl.h>
+#include <system/job.h>
+#include <system/workerthread.h>
+#include <containers/simplelist.h>
 
 
 struct TerrainRenderOptions {
@@ -31,6 +33,7 @@ public:
 	~Terrain();
 	
 	ChunkData *getChunkData(int x, int y, int level);
+	ChunkData *tryGetChunkData(int x, int y, int level);
 	void releaseChunkData(ChunkData *data);
 	void cleanupCachedChunks();
 	
@@ -45,7 +48,6 @@ public:
 protected:
 	HeightMap *heightMap;
 	TerrainNode *rootNode;
-	GLuint texture;
 	float scale;
 	int size;
 
@@ -76,14 +78,34 @@ private:
 		}
 	};
 	
+	// job to retrieve ChunkData in a seperate thread, if requested
+	class ChunkDataJob : public Job {
+	protected:
+		ChunkKey key;
+		ChunkData *chunkData;
+		Terrain *terrain;
+	public:
+		ChunkDataJob(ChunkKey &k, Terrain *t);
+		virtual void run();
+		virtual void done();
+	};
+	
 	typedef std::map<ChunkKey, ChunkData*, ChunkKey> ChunkMap;
+	typedef std::map<ChunkKey, ChunkDataJob*, ChunkKey> ChunkJobs;
 	
 	void clearChunks(ChunkMap &map);
+	ChunkData *hasChunkData(int x, int y, int level);
+	ChunkData *generateChunkData(const ChunkKey &key);
 	
 	int bytesPerChunk;
 	int maxCachedChunkBytes;
 	ChunkMap activeChunkData;
 	ChunkMap cachedChunkData;
+	
+	JobQueue jobsToDo;
+	JobQueue jobsDone;
+	SimpleList<WorkerThread*> workerThreads;
+	ChunkJobs activeChunkJobs;
 };
 
 
