@@ -144,7 +144,7 @@ void HeightMap::addElevation(float x1, float y1, float x2, float y2, float r, fl
 			float dist = fdist(x1, y1, i, j) + fdist(x2, y2, i, j);
 			float reldist = (dist-centerDist) / (2*r);
 			float fac = exp(-reldist*reldist);
-			at(i, j) *= fac;
+			at(i, j) *= 1 + fac;
 		}
 	}
 }

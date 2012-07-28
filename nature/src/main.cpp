@@ -64,8 +64,9 @@ public:
 		printf("generating diamondSquare(1024, %d, 600, 1.2)\n", seed);
 		heightMap = HeightMap::diamondSquare(1024, seed, 600, 1.2);
 		heightMap->scale(0, 1);
-		heightMap->addElevation(400, 400, 600, 500, 200, 1);
-		heightMap->scale(0, 300);
+		heightMap->addElevation(500, 350, 650, 450, 150, 1);
+		heightMap->addElevation(350, 550, 400, 650, 100, 1);
+		heightMap->scale(-50, 250);
 		terrain = new Terrain(heightMap);
 		terrain->setWireframeMode(true);
 		terrain->detailThreshold *= 0.5f;
@@ -96,6 +97,10 @@ public:
 		}
 		
 		terrain->render(getPosition());
+		
+		Vec3 pos=getPosition();
+		Vec3 dir=getDirection();
+		Vec3 up=getUp();
 	}
 	
 	View *key(int code, bool down) {
@@ -177,7 +182,7 @@ int init_graphics() {
 	
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluPerspective(45.0f, (float)win_x / win_y, 1, 5000.0f);
+	gluPerspective(45.0f, (float)win_x / win_y, 2, 5000.0f);
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 	

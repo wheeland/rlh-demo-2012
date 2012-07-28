@@ -22,7 +22,7 @@ public:
 	inline unsigned int width() { return w; };
 	inline unsigned int height() { return h; };
 	inline unsigned int bytesPerPixel() { return bpp; };
-	unsigned char *pixels() { return data; };
+	inline unsigned char *pixels() { return data; };
 };
 
 

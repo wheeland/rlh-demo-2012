@@ -123,3 +123,19 @@ for t in tex list:
 	for dt in tex.detailTexs:
 		color += t.intensity * dt[x*scale, y*scale]
 
+
+containerklassen für pointer-typen:
+abstrakte void* - klasse bauen für container.
+benutzende templates verwendeten inline-methoden, um auf grundklasse zu typecasten
+-> kein speicheroverhead durch sinnlose boilerplate-typ-klassen
+
+
+detail-textures:
+groundtexturen haben ähnlich wie ChunkData's eine hierarchische ordnung.
+beim terrain kann für gegebenes (x,y,level) ein passender DetailTextureChunk
+angefordert werden. dabei sollte performance-günstigerweise ein DTC für mehrere
+(2,3) lod-levels nutzbar sein. beispiel: 256x256. enthalten in DTC sind:
+- in diesem bereich enthaltene ground-textures
+- für jede ground-texture eine intensity-map (z.b. 256x256)
+- für rendering ohne shader: eine textur, die alles zusammengeblendet hat.
+diese DTCs werden ähnlich wie ChunkData's in extra threads erzeugt

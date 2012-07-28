@@ -4,22 +4,14 @@
 #include <algorithm>
 
 
-Terrain::Terrain(HeightMap *hm) {	
-	heightMap = hm;
-	size = hm->getWidth();
-	
-	renderStep = 0;
-	showWireframe = false;
-	wireframeThickness = 1.0f;
-	detailThreshold = 0.05f;
-	scale = 1.0f;
-	
+Terrain::Terrain(HeightMap *hm) 
+	: heightMap(hm), size(hm->getWidth()), renderStep(0), 
+	  showWireframe(false), wireframeThickness(1.0f), 
+	  detailThreshold(0.05f), scale(1.0f),
+	  bytesPerChunk(ChunkData::bytesPerChunk()), maxCachedChunkBytes(8 << 24),
+	  workerThreads(5)
+{
 	rootNode = new TerrainNode(this);
-	
-	bytesPerChunk = ChunkData::bytesPerChunk();
-	maxCachedChunkBytes = 8 << 20;
-	
-	workerThreads = SimpleList<WorkerThread*>(5);
 	workerThreads.add(new WorkerThread(jobsToDo, jobsDone));
 }
 

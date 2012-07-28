@@ -7,15 +7,15 @@
 
 
 int ChunkData::bytesPerChunk() {
-	int size = 0;
-	
-	size += (CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3 * sizeof(float);
-	size += (CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3 * sizeof(float);
-	size += (CHUNK_SIZE+1) * (CHUNK_SIZE+1) * 2 * sizeof(short);
-	size += (CHUNK_SIZE+1) * CHUNK_SIZE * 2 * sizeof(short);
-	size += 8*CHUNK_SIZE + 2 * sizeof(short);
-	
-	return size + sizeof(ChunkData);
+	return 
+		(CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3 * sizeof(float)
+#ifndef USE_SHADERS
+		+ (CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3 * sizeof(float)	// normals array
+#endif
+		+ (CHUNK_SIZE+1) * (CHUNK_SIZE+1) * 2 * sizeof(short)
+		+ (CHUNK_SIZE+1) * CHUNK_SIZE * 2 * sizeof(short)
+		+ 8*CHUNK_SIZE + 2 * sizeof(short)
+		+ sizeof(ChunkData);
 }
 
 
@@ -26,7 +26,9 @@ bool ChunkData::prevUsed(const ChunkData *d1, const ChunkData *d2) {
 
 ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale)
 	: vertices((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
+#ifndef USE_SHADERS
 	  normals((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
+#endif
 	  wireframeIndices((CHUNK_SIZE+1) * (CHUNK_SIZE+1) * 2),
 	  terrainIndices((CHUNK_SIZE+1) * CHUNK_SIZE * 2),
 	  ribbonIndices(8*CHUNK_SIZE + 2)
@@ -54,8 +56,10 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale)
 			
 			addToVector(vertices, i, j, height);	
 				
+#ifndef USE_SHADERS
 			Vec3 &normal = map->normalAt(posX, posY);
 			addToVector(normals, normal.x, normal.y, normal.z);
+#endif
 		}
 	}
 	
@@ -66,10 +70,12 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale)
 		addToVector(vertices, CHUNK_SIZE, i, lowHeight);
 		addToVector(vertices, CHUNK_SIZE-i, CHUNK_SIZE, lowHeight);
 		addToVector(vertices, 0, CHUNK_SIZE-i, lowHeight);
+#ifndef USE_SHADERS
 		addToVector(normals, 0, 0, 1);
 		addToVector(normals, 0, 0, 1);
 		addToVector(normals, 0, 0, 1);
 		addToVector(normals, 0, 0, 1);
+#endif
 	}
 	
 	// create index array for the terrain
@@ -133,17 +139,6 @@ void ChunkData::addToVector(SimpleList<float> &vec, float x, float y, float z) {
 	vec.add(x);
 	vec.add(y);
 	vec.add(z);
-};
-
-
-Vec3 ChunkData::getVertToVertNormal(HeightMap *map, int x1, int y1, int x2, int y2) {
-	if (!map->coordValid(x1, y1) || !map->coordValid(x2, y2))
-		return Vec3();
-
-	// TODO: performanter
-	Vec3 fromto = Vec3(x2-x1, y2-y1, map->at(x2, y2) - map->at(x1, y1));
-	Vec3 left = Vec3(y1-y2, x2-x1, 0);
-	Vec3 result = (fromto ^ left);
-	result.z /= 3;
-	return result.normalized();
 }
+
+

@@ -5,6 +5,7 @@
 class ChunkData;
 
 
+#include <global.h>
 #include <terrain/heightmap.h>
 #include <noise.h>
 #include <vec3.h>
@@ -23,10 +24,13 @@ public:
 	int lastUsed;
 	
 	SimpleList<float> vertices;
-	SimpleList<float> normals;
 	SimpleList<unsigned short> wireframeIndices;
 	SimpleList<unsigned short> terrainIndices;
 	SimpleList<unsigned short> ribbonIndices;
+	
+#ifndef USE_SHADERS
+	SimpleList<float> normals;
+#endif
 	
 	ChunkData(HeightMap *map, int x, int y, int level, float scale = 1.0f);
 	~ChunkData() {};
@@ -36,7 +40,6 @@ public:
 	
 private:
 	void addToVector(SimpleList<float> &vec, float x, float y, float z);
-	static Vec3 getVertToVertNormal(HeightMap *map, int x1, int y1, int x2, int y2);
 };
 
 

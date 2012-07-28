@@ -18,6 +18,8 @@ include_directories("src")
 set(sources
 	src/containers/syncqueue.h
 	src/containers/simplelist.h
+	src/containers/list.cpp
+	src/containers/list.h
 	src/system/job.h
 	src/system/workerthread.h
 	src/flyview.cpp
@@ -35,6 +37,7 @@ set(sources
 	src/vec3.cpp
 	src/vec3.h
 	src/view.h
+	src/global.h
 	src/terrain/chunkdata.cpp
 	src/terrain/chunkdata.h
 	src/terrain/heightmap.cpp
@@ -54,4 +57,4 @@ target_link_libraries(${target}
     ${SDLTTF_LIBRARY}
 )
 
-
+# set(CMAKE_CXX_FLAGS "-Os")

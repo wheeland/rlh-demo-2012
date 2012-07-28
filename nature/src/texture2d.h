@@ -3,8 +3,6 @@
 
 
 #include "bitmap.h"
-
-#include <string>
 #include <GL/gl.h>
 
 
@@ -23,6 +21,7 @@ protected:
 
 public:
 	Texture2D(Bitmap *bm, bool deleteBitmap = false);
+	~Texture2D();
 	
 	inline unsigned int width() { return w; };
 	inline unsigned int height() { return h; };

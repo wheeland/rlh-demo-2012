@@ -13,8 +13,6 @@ class TerrainNode;
 #include <terrain/chunkdata.h>
 
 
-#define TERRAIN_USE_TEXTURES 0
-
 
 class TerrainNode {
 public:

@@ -74,21 +74,19 @@ int TerrainNode::render(TerrainRenderOptions *options) {
 		
 		// see if all children may have their ChunkData's already (because 
 		// they were still cached in the Terrain)
-		bool childrenHaveChunkData = true;
 		for (int i = 0; i < 4; i++)
 			if (!children[i]->chunkDataAvailable())
-				childrenHaveChunkData = false;
+				goto renderThisChunk;
 		
 		// if the children do so, render the child nodes
-		if (childrenHaveChunkData) {
-			int count = 0;
-			for (int i = 0; i < 4; i++)
-				count += children[i]->render(options);
-			
-			return count;
-		}
+		int count = 0;
+		for (int i = 0; i < 4; i++)
+			count += children[i]->render(options);
+		
+		return count;
 	}
 	
+renderThisChunk:
 	// render chunk - may it be because we dont need to render in higher detail,
 	// or because the children don't yet have their ChunkNodes.
 	// if we ourself dont have our ChunkData yet, we must wait for it.
@@ -133,9 +131,12 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 #endif
 
 	glEnableClientState(GL_VERTEX_ARRAY);
-	glEnableClientState(GL_NORMAL_ARRAY);
 	glVertexPointer(3, GL_FLOAT, 0, &chunkData->vertices[0]);
+
+#ifndef USE_SHADERS
+	glEnableClientState(GL_NORMAL_ARRAY);
 	glNormalPointer(GL_FLOAT, 0, &chunkData->normals[0]);
+#endif
 	
 	glDrawElements(GL_TRIANGLE_STRIP, chunkData->terrainIndices.size(), 
 			GL_UNSIGNED_SHORT, &chunkData->terrainIndices[0]);
@@ -150,7 +151,8 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 		glDrawElements(GL_LINE_STRIP, chunkData->wireframeIndices.size(), 
 				GL_UNSIGNED_SHORT, &chunkData->wireframeIndices[0]);
 	}
-	
+
+#ifndef USE_SHADERS
 	if (options->showNormals) {
 		glDisable(GL_LIGHTING);
 		glDisable(GL_TEXTURE_2D);
@@ -164,6 +166,9 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 		}
 		glEnd();
 	}
+	
+	glDisableClientState(GL_NORMAL_ARRAY);
+#endif
 	
 	glDisableClientState(GL_VERTEX_ARRAY);
 	glPopMatrix();

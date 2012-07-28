@@ -19,6 +19,12 @@ Texture2D::Texture2D(Bitmap *bm, bool deleteBitmap) {
 }
 
 
+Texture2D::~Texture2D() {
+	if (ownBitmap)
+		delete bitmap;
+}
+
+
 GLuint Texture2D::glTexture() {
 	if (!glTexGenerated) {
 		// generate openGL texture
