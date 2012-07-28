@@ -98,22 +98,21 @@ void VoidPtrclear() {
 
 
 ListData::ListData(unsigned int initialSpace)
-	: size(0),
-	  space(initialSpace),
-	  values((initialSpace != 0) ? (void**) malloc(sizeof(void*) * initialSpace) : 0),
+	: _size(0),
+	  _space(initialSpace),
+	  _values((initialSpace != 0) ? (void**) malloc(sizeof(void*) * initialSpace) : 0),
 	  refcount(1)
 {
 }
 
 
-
 ListData::ListData(ListData &other)
-	: size(other.size),
-	  space(other.space),
-	  values((void**) malloc(sizeof(void*) * space)),
+	: _size(other._size),
+	  _space(other._space),
+	  _values((void**) malloc(sizeof(void*) * _space)),
 	  refcount(1)
 {
-	memcpy(values, other.values, size * sizeof(void*));
+	memcpy(_values, other._values, _size * sizeof(void*));
 	other.refcount--;
 }
 
@@ -129,51 +128,56 @@ void ListData::assertMutability(ListData **data) {
 
 
 ListData::~ListData() {
-	free(values);
+	free(_values);
 }
 
 
 void *ListData::at(unsigned int index) const {
-	return (index < size) ? values[index] : 0;
+	return (index < _size) ? _values[index] : 0;
 }
 
 
 static void *invalidValue = 0;
 
 void *&ListData::at(unsigned int index) {
-	return (index < size) ? values[index] : invalidValue;
+	if (index < _size) {
+		return _values[index];
+	} else {
+		invalidValue = 0;
+		return invalidValue;
+	}
 }
 
 
 void ListData::reserve(unsigned int minspace) {
-	if (space < minspace) {
-		if (space == 0);
-			space = INITIAL_LIST_SPACE;
-		while (space <= minspace)
-			space >>= 1;
-		values = (void**) realloc(values, space * sizeof(void*));
+	if (_space < minspace) {
+		if (_space == 0);
+			_space = INITIAL_LIST_SPACE;
+		while (_space <= minspace)
+			_space >>= 1;
+		_values = (void**) realloc(_values, _space * sizeof(void*));
 	}
 }
 
 
 void ListData::add(void *val) {
-	reserve(size+1);
-	values[size++] = val;
+	reserve(_size+1);
+	_values[_size++] = val;
 }
 
 
 void ListData::addAll(const ListData &other) {
-	reserve(size + other.size);
-	memcpy(values + size, other.values, other.size * sizeof(void*));
-	size += other.size;
+	reserve(_size + other._size);
+	memcpy(_values + _size, other._values, other._size * sizeof(void*));
+	_size += other._size;
 }
 
 
 bool ListData::remove(void *val, unsigned int startIndex) {
-	while (startIndex < size) {
-		if (values[startIndex] == val) {
-			for (int i = startIndex; i < size-1; i++)
-				values[i] = values[i+1];
+	while (startIndex < _size) {
+		if (_values[startIndex] == val) {
+			for (int i = startIndex; i < _size-1; i++)
+				_values[i] = _values[i+1];
 			return true;
 		}
 	}
@@ -182,8 +186,11 @@ bool ListData::remove(void *val, unsigned int startIndex) {
 
 
 unsigned int ListData::removeAll(void *val) {
+	// can be done much better TODO
 	int count = 0;
-	// TODO
+	while (remove(val))
+		count++;
+	return count;
 }
 
 

@@ -88,15 +88,18 @@ namespace rlh {
 */
 
 class ListData {
+private:
+	unsigned int _size;
+	unsigned int _space;
+	void **_values;
+
 public:
-	unsigned int size;
-	unsigned int space;
-	void **values;
 	unsigned int refcount;
-	
 	ListData(unsigned int initialSpace = 0);
 	ListData(ListData &other);
 	~ListData();
+	
+	inline unsigned int size() { return _size; };
 	
 	static void assertMutability(ListData **data);
 	
@@ -111,18 +114,35 @@ public:
 };
 
 
-template <typename T> class List {
+class AbstractPtrList {
 protected:
 	ListData *data;
 	
 public:
-	List() : data(new ListData()) {};
-	List(const List<T> &other) : data(other.data) {	data->refcount++; };
-	~List() { if (--data->refcount == 0) delete data; };
-	unsigned int size() { return data->size; };
-	void add(T *val) { ListData::assertMutability(&data); data->add(val); };
-	T *operator[](unsigned int n) const { return data->at(n); };
-	T *operator[](unsigned int n) { ListData::assertMutability(&data); return data->at(n); };
+	AbstractPtrList(int initialSpace = 0) : data(new ListData(initialSpace)) {};
+	AbstractPtrList(const AbstractPtrList &other) : data(other.data) {	data->refcount++; };
+	~AbstractPtrList() { if (--data->refcount == 0) delete data; };
+	void add(void *val) { ListData::assertMutability(&data); data->add(val); };
+	inline unsigned int size() { return data->size(); };
+	void *operator[](unsigned int n) const { return data->at(n); };
+	void *&operator[](unsigned int n) { ListData::assertMutability(&data); return data->at(n); };
+	
+};
+
+
+template <typename T> class List {
+protected:
+	AbstractPtrList list;
+	
+public:
+	List(int initialSpace = 0) : list(initialSpace) {};
+	List(const List<T> &other) : list(other.list) {};
+	~List() {};
+	
+	inline unsigned int size() { return list.size(); };
+	inline void add(T *val) { list.add(val); };
+	inline T *operator[](unsigned int n) const { return list[n]; };
+	inline T *&operator[](unsigned int n) { return list[n]; };
 };
 
 
