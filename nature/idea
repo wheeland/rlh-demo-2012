@@ -138,4 +138,5 @@ angefordert werden. dabei sollte performance-günstigerweise ein DTC für mehrer
 - in diesem bereich enthaltene ground-textures
 - für jede ground-texture eine intensity-map (z.b. 256x256)
 - für rendering ohne shader: eine textur, die alles zusammengeblendet hat.
-diese DTCs werden ähnlich wie ChunkData's in extra threads erzeugt
+diese DTCs werden ähnlich wie ChunkData's in extra threads erzeugt.
+ein DTC wird dann von möglicherweise mehreren TerrainNodes benutzt
