@@ -2,10 +2,10 @@
 
 
 Texture2D::Texture2D(Bitmap *bm, bool deleteBitmap) {
-	w = bitmap->width();
-	h = bitmap->height();
-	bpp = bitmap->bytesPerPixel();
-	bitmap = bm;
+	_bitmap = bm;
+	w = _bitmap->width();
+	h = _bitmap->height();
+	bpp = _bitmap->bytesPerPixel();
 
 	if (bpp == 1)
 		type = GL_ALPHA;
@@ -21,7 +21,7 @@ Texture2D::Texture2D(Bitmap *bm, bool deleteBitmap) {
 
 Texture2D::~Texture2D() {
 	if (ownBitmap)
-		delete bitmap;
+		delete _bitmap;
 }
 
 
@@ -35,13 +35,13 @@ GLuint Texture2D::glTexture() {
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	
-		glTexImage2D(GL_TEXTURE_2D, 0, bpp, w, h, 0, type, GL_UNSIGNED_BYTE, bitmap->pixels());
+		glTexImage2D(GL_TEXTURE_2D, 0, bpp, w, h, 0, type, GL_UNSIGNED_BYTE, _bitmap->pixels());
 		
 		glTexGenerated = true;
 		
 		if (ownBitmap) {
-			delete bitmap;
-			bitmap = 0;
+			delete _bitmap;
+			_bitmap = 0;
 		}
 	}
 	

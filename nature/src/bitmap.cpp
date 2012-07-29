@@ -16,6 +16,14 @@ Bitmap *Bitmap::fromFile(std::string path) {
 }
 
 
+Bitmap::Bitmap(int _w, int _h, int _bpp) {
+	w = _w;
+	h = _h;
+	bpp = _bpp;
+	data = new unsigned char[w*h*bpp];
+}
+
+
 Bitmap::Bitmap(const SDL_Surface &surface) {
 	w = surface.w;
 	h = surface.h;

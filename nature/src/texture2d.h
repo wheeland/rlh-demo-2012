@@ -13,7 +13,7 @@ protected:
 	unsigned int bpp;
 	int type;
 	
-	Bitmap *bitmap;
+	Bitmap *_bitmap;
 	bool ownBitmap;
 	
 	GLuint glTex;
@@ -26,6 +26,7 @@ public:
 	inline unsigned int width() { return w; };
 	inline unsigned int height() { return h; };
 	inline unsigned int bytesPerPixel() { return bpp; };
+	inline Bitmap *bitmap() { return _bitmap; };
 	
 	GLuint glTexture();
 };

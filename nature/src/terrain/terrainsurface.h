@@ -2,6 +2,9 @@
 #define __TERRAINSURFACE_H__
 
 #include <texture2d.h>
+#include <global.h>
+#include <color.h>
+#include <containers/simplelist.h>
 
 
 /**
@@ -17,10 +20,14 @@ public:
 	struct Texture {
 		Texture2D *texture;
 		double spacing;
-	}
+	};
 	
 	const Texture &terrainTexture() const;
-	std::list<const Texture&> detailTextures() const;
+	const SimpleList<const Texture&> &detailTextures() const;
+	
+#ifndef USE_SHADERS
+	const Color &baseColor() const;
+#endif
 	
 	/*
 	virtual void renderDetail();

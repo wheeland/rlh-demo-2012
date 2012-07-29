@@ -17,6 +17,7 @@ protected:
 public:
 	static Bitmap *fromFile(std::string path);
 	Bitmap(const SDL_Surface &surface);
+	Bitmap(int _w, int _h, int _bpp);
 	~Bitmap();
 	
 	inline unsigned int width() { return w; };

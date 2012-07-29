@@ -16,36 +16,40 @@ include_directories("src")
 
 # Define source files
 set(sources
-	src/containers/syncqueue.h
-	src/containers/simplelist.h
 	src/containers/list.cpp
 	src/containers/list.h
+	src/containers/simplelist.h
+	src/containers/syncqueue.h
 	src/system/job.h
 	src/system/workerthread.h
+	src/bitmap.cpp
+	src/bitmap.h
+	src/color.h
 	src/flyview.cpp
 	src/flyview.h
+	src/global.h
 	src/main.cpp
 	src/noise.h
 	src/random.cpp
 	src/random.h
 	src/texture2d.cpp
 	src/texture2d.h
-	src/bitmap.cpp
-	src/bitmap.h
 	src/util.cpp
 	src/util.h
 	src/vec3.cpp
 	src/vec3.h
 	src/view.h
-	src/global.h
 	src/terrain/chunkdata.cpp
 	src/terrain/chunkdata.h
+	src/terrain/detailtexturechunk.cpp
+	src/terrain/detailtexturechunk.h
 	src/terrain/heightmap.cpp
 	src/terrain/heightmap.h
 	src/terrain/terrain.cpp
 	src/terrain/terrain.h
 	src/terrain/terrainnode.cpp
 	src/terrain/terrainnode.h
+	src/terrain/terrainsurface.h
 )
 
 # Create executable
