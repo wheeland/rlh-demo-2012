@@ -2,9 +2,6 @@
 #define __RLHLIST_H__
 
 
-namespace rlh {
-
-
 class ListData {
 private:
 	unsigned int _size;
@@ -62,9 +59,6 @@ public:
 	inline T *operator[](unsigned int n) const { return list[n]; };
 	inline T *&operator[](unsigned int n) { return list[n]; };
 };
-
-
-} // namespace rlh
 
 
 #endif /* __RLHLIST_H__ */

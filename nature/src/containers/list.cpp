@@ -6,8 +6,6 @@
 
 #define INITIAL_LIST_SPACE 16
 
-namespace rlh {
-
 
 ListData::ListData(unsigned int initialSpace)
 	: _size(0),
@@ -104,6 +102,3 @@ unsigned int ListData::removeAll(void *val) {
 	return count;
 }
 
-
-
-} // namespace rlh
