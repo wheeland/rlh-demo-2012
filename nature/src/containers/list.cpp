@@ -8,94 +8,6 @@
 
 namespace rlh {
 
-/*
-VoidPtrAbstractIterator::AbstractIterator(VoidPtrList *l, void *value) {
-	list = l;
-	curr = l->head;
-	while (curr) {
-		if (curr->val == value)
-			break;
-		curr = curr->next;
-	}
-}
-
-
-bool VoidPtrAbstractIterator::hasNext() const {
-	return (curr && curr->next);
-}
-
-
-void VoidPtrAbstractIterator::remove() {
-	if (curr) {
-		Element *old = curr;
-		if (old->prev)
-			old->prev->next = old->next;
-		if (old->next)
-			old->next->prev = old->prev;
-		if (old == list->head)
-			list->head = old->next;
-		if (old == list->tail)
-			list->tail = old->prev;
-		
-		curr = old->next;
-		delete old;
-		list->listSize--;
-		
-		curr = curr->next;
-	}
-}
-
-
-void *VoidPtrAbstractIterator::next() {
-	if (curr) {
-		curr = curr->next;
-	}
-	return curr ? curr->val : 0;
-}
-
-
-void *VoidPtrAbstractIterator::val() const { 
-	return curr ? curr->val : 0;
-}
-
-
-void *VoidPtrfirst() const {
-	return head ? head->val : 0;
-}
-
-
-void *VoidPtrlast() const {
-	return tail ? tail->val : 0;
-}
-
-
-void VoidPtrremove(void *val) {
-	AbstractIterator(this, val).remove();
-}
-
-
-void VoidPtradd(void *elem) {
-	if (!tail) {
-		head = tail = new Element(elem, 0, 0);
-	} else {
-		tail->next = new Element(elem, tail, 0);
-	}
-	listSize++;
-}
-
-
-void VoidPtrclear() {
-	Element *todelete, *curr = head;
-	while (curr) {
-		todelete = curr;
-		curr = curr->next;
-		delete todelete;
-	}
-	head = tail = 0;
-	listSize = 0;
-}
-*/
-
 
 ListData::ListData(unsigned int initialSpace)
 	: _size(0),
@@ -113,7 +25,6 @@ ListData::ListData(ListData &other)
 	  refcount(1)
 {
 	memcpy(_values, other._values, _size * sizeof(void*));
-	other.refcount--;
 }
 
 
