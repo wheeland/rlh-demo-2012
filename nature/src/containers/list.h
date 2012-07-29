@@ -54,9 +54,9 @@ public:
 	List(const List<T> &other) : list(other.list) {};
 	~List() {};
 	
-	inline unsigned int size() { return list.size(); };
+	inline unsigned int size() { return list.size(); } const;
 	inline void add(T *val) { list.add((void*) val); };
-	inline T *operator[](unsigned int n) const { return (T*)list[n]; };
+	inline T *operator[](unsigned int n) const { return (T*)list[n]; } const;
 	inline T *&operator[](unsigned int n) { return (T*&)list[n]; };
 };
 
