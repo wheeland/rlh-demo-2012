@@ -55,9 +55,9 @@ public:
 	~List() {};
 	
 	inline unsigned int size() { return list.size(); };
-	inline void add(T *val) { list.add(val); };
-	inline T *operator[](unsigned int n) const { return list[n]; };
-	inline T *&operator[](unsigned int n) { return list[n]; };
+	inline void add(T *val) { list.add((void*) val); };
+	inline T *operator[](unsigned int n) const { return (T*)list[n]; };
+	inline T *&operator[](unsigned int n) { return (T*&)list[n]; };
 };
 
 
