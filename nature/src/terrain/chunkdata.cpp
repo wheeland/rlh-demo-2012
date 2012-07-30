@@ -1,7 +1,6 @@
-#include "chunkdata.h"
-#include "random.h"
+#include <terrain/chunkdata.h>
+#include <vec3.h>
 
-#include <cstdio>
 #include <cmath>
 #include <cfloat>
 
@@ -24,8 +23,9 @@ bool ChunkData::prevUsed(const ChunkData *d1, const ChunkData *d2) {
 }
 
 
-ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale)
-	: vertices((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
+ChunkData::ChunkData(HeightMap *map, const ChunkKey &k, int totalSize, float scale)
+	: key(k), lastUsed(0),
+	  vertices((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
 #ifndef USE_SHADERS
 	  normals((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
 #endif
@@ -33,20 +33,17 @@ ChunkData::ChunkData(HeightMap *map, int x, int y, int level, float scale)
 	  terrainIndices((CHUNK_SIZE+1) * CHUNK_SIZE * 2),
 	  ribbonIndices(8*CHUNK_SIZE + 2)
 {
-	this->x = x;
-	this->y = y;
-	this->level = level;
-	lastUsed = 0;
-	
-	Random random(x+y+level);
+	int x1 = key.middleX - totalSize / 2;
+	int y1 = key.middleY - totalSize / 2;
+	int horscale = totalSize / CHUNK_SIZE;
 	
 	// create terrain vertices
 	float lowest = FLT_MAX;		// lowest terrain height
 	float highest = -FLT_MAX;		// highest terrain height
 	for (int j = 0; j <= CHUNK_SIZE; j++) {
 		for (int i = 0; i <= CHUNK_SIZE; i++) {
-			int posX = x + (i << level);
-			int posY = y + (j << level);
+			int posX = x1 + i * horscale;
+			int posY = y1 + j * horscale;
 			
 			float height = scale * map->at(posX, posY);
 			if (lowest > height)

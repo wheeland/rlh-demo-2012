@@ -17,6 +17,13 @@ public:
 		return *this;
 	};
 	
+	Color &operator*=(float fac) {
+		red *= fac;
+		green *= fac;
+		blue *= fac;
+		return *this;
+	};
+	
 	void normalize() {
 		unsigned short max = red;
 		if (green > max)
@@ -24,10 +31,7 @@ public:
 		if (blue > max)
 			max = blue;
 		if (max > 255) {
-			float fac = 255.f / max;
-			red *= fac;
-			green *= fac;
-			blue *= fac;
+			*this *= 255.f / max;
 		}
 	};
 };

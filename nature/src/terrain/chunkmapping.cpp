@@ -1,0 +1,118 @@
+#include <terrain/chunkmapping.h>
+
+#include <cstring>
+
+
+bool ChunkKey::operator==(const ChunkKey &other) const {
+	return (middleX == other.middleX)
+			&& (middleY == other.middleY)
+			&& (level == other.level);
+}
+
+
+ChunkKey ChunkKey::childKey(int which, int totalSize) const {
+	int hs = totalSize / 4;
+	int dx = (which % 2) ? hs : -hs;
+	int dy = (which / 2) ? -hs : hs;
+	
+	return ChunkKey(middleX+dx, middleY+dy, level+1);
+}
+
+
+ChunkMap::Node::Node(const ChunkKey &k, Node *p) 
+	: key(k), parent(p), value(0)
+{
+	memset(children, 0, 4*sizeof(Node*));
+}
+
+
+ChunkMap::Node::~Node() {
+	for (int i = 0; i < 4; i++)
+		delete children[i];
+}
+
+
+void ChunkMap::Node::countValues(unsigned int &counter) const {
+	if (value)
+		counter++;
+	for (int i = 0; i < 4; i++)
+		if (children[i])
+			children[i]->countValues(counter);
+}
+
+
+void ChunkMap::Node::collectValues(SimpleList<void*> &into) const {
+	if (value)
+		into.add(value);
+	for (int i = 0; i < 4; i++)
+		if (children[i])
+			children[i]->collectValues(into);
+}
+
+
+// finds the node with the given ChunkKey within the given root-node.
+// if insert==true, we will insert new nodes in the tree, so that we
+// will ultimately be able to return the corresponding node.
+// if insert==false, this may return 0 if key is not in the tree
+ChunkMap::Node *ChunkMap::find(ChunkMap::Node *node, const ChunkKey &k, bool insert) {
+	const ChunkKey &nodeKey = node->key;
+	
+	if (nodeKey == k)
+		return node;
+	
+	// search children, calculate child's index first
+	int childIndex = 0;
+	if (nodeKey.middleX > k.middleX)
+		childIndex++;
+	if (nodeKey.middleY > k.middleY)
+		childIndex += 2;
+	
+	// we may have to insert the child first, if insert==true
+	if (!node->children[childIndex]) {
+		if (!insert)
+			return 0;
+		
+		ChunkKey subKey = nodeKey.childKey(childIndex, totalSize >> nodeKey.level);
+		node->children[childIndex] = new Node(subKey, node);
+	}
+	return find(node->children[childIndex], k, insert);
+}
+
+
+ChunkMap::ChunkMap(int _totalSize)
+	: rootNode(new Node(ChunkKey(0, 0, 0), 0)), totalSize(_totalSize)
+{
+}
+
+
+ChunkMap::~ChunkMap() { 
+	delete rootNode; 
+}
+
+
+bool ChunkMap::contains(const ChunkKey &key) {
+	return (find(rootNode, key, false) != 0);
+}
+
+
+void* &ChunkMap::operator[](const ChunkKey &key) {
+	return find(rootNode, key, true)->value;
+}
+
+
+unsigned int ChunkMap::size() const { 
+	unsigned int s;
+	rootNode->countValues(s);
+	return s;
+}
+
+
+SimpleList<void*> ChunkMap::values() const {
+	unsigned int s;
+	rootNode->countValues(s);
+	
+	SimpleList<void*> result(s+5);
+	rootNode->collectValues(result);
+	return result;
+}
+

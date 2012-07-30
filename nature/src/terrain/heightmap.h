@@ -12,7 +12,7 @@ public:
 	int getWidth() { return width; };
 	int getHeight() { return height; };
 	float &at(int x, int y) { return data[y*(width+1)+x]; };
-	Vec3 &normalAt(int x, int y) { if (!normals) computeNormals(); return normals[y*(width+1)+x]; };
+	Vec3 &normalAt(int x, int y) { return normals[y*(width+1)+x]; };
 	void generateShadowMap(unsigned char *out, int size, Vec3 lightPos, Vec3 ambientColor, Vec3 diffuseColor);
 	
 	static HeightMap *diamondSquare(int size, unsigned int seed, float heightScale, float h);

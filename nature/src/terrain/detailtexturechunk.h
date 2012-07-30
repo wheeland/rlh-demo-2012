@@ -4,14 +4,14 @@
 
 #include <global.h>
 #include <texture2d.h>
-#include <containers/list.h>
+#include <containers/simplelist.h>
 #include <terrain/terrain.h>
 #include <terrain/terrainsurface.h>
 
 
 class DetailTextureChunk {
 public:
-	DetailTextureChunk(List<TerrainSurface> surfaces, int _x, int _y, int _level);
+	DetailTextureChunk(const SimpleList<TerrainSurface*> &surfaces, int _x, int _y, int _level);
 	~DetailTextureChunk();
 	
 	static const unsigned int SIZE = 128;
@@ -26,7 +26,7 @@ public:
 		Texture2D *intensityMap;
 	};
 	
-	const List<Surface> &surfaces() { return _surfaces; };
+	const SimpleList<Surface> &surfaces() { return _surfaces; };
 	
 #ifndef USE_SHADERS
 	// all textures merged together
@@ -34,7 +34,7 @@ public:
 #endif
 
 protected:
-	List<Surface> _surfaces;
+	SimpleList<Surface> _surfaces;
 	
 #ifndef USE_SHADERS
 	// all textures merged together

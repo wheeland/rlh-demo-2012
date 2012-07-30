@@ -7,10 +7,9 @@ class ChunkData;
 
 #include <global.h>
 #include <terrain/heightmap.h>
-#include <noise.h>
-#include <vec3.h>
-
+#include <terrain/chunkmapping.h>
 #include <containers/simplelist.h>
+
 
 
 
@@ -18,9 +17,7 @@ class ChunkData {
 public:
 	static const int CHUNK_SIZE = 16;
 	
-	int x;
-	int y;
-	int level;
+	ChunkKey key;
 	int lastUsed;
 	
 	SimpleList<float> vertices;
@@ -32,7 +29,7 @@ public:
 	SimpleList<float> normals;
 #endif
 	
-	ChunkData(HeightMap *map, int x, int y, int level, float scale = 1.0f);
+	ChunkData(HeightMap *map, const ChunkKey &k, int totalSize, float scale = 1.0f);
 	~ChunkData() {};
 	
 	static int bytesPerChunk();

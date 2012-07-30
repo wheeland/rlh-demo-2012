@@ -4,6 +4,7 @@
 
 //#define USE_SHADERS
 #define GRAB_MOUSE
+#define TERRAIN_VISUALIZE_NORMALS
 
 #endif /* __GLOBALS_H__ */
 

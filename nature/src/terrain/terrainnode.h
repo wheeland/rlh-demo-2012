@@ -5,10 +5,7 @@
 class TerrainNode;
 
 
-#include <vector>
-
 #include <vec3.h>
-#include <noise.h>
 #include <terrain/terrain.h>
 #include <terrain/chunkdata.h>
 
@@ -16,27 +13,21 @@ class TerrainNode;
 
 class TerrainNode {
 public:
-	TerrainNode(Terrain *t);
+	TerrainNode(Terrain *t, const ChunkKey &chunkKey = ChunkKey(0,0,0));
 	~TerrainNode();
 	int render(TerrainRenderOptions *options);
 	
 private:
-	TerrainNode(TerrainNode *parent, Noise *noise, int x, int y);
-	
 	bool chunkDataAvailable();
 	void releaseChunkData();
 	void releaseChildrenChunkData();
+	
+	float getDistance(Vec3 &pos);
 	void renderChunkData(TerrainRenderOptions *options);
 	
-	void createChildren();
-	float getDistance(Vec3 &pos);
-	static int getSizeForLevel(int level);
-	
-	TerrainNode *parent;
 	Terrain *terrain;
-	int level;
-	int x;
-	int y;
+	int totalSize;
+	ChunkKey key;
 	
 	// either one of those two must be non-null
 	ChunkData *chunkData;

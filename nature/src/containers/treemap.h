@@ -216,8 +216,7 @@ public:
 	typedef TreeMapEntryList<K,V> EntryList;
 	typedef TreeMapIterator<K,V> Iterator;
 	
-	inline EntryList entries() const;
-	inline Iterator iterator()const;
+	Iterator iterator() const;
 	
 	friend class TreeMapEntryList<K,V>;
 	friend class TreeMapIterator<K,V>;
@@ -303,12 +302,7 @@ public:
 
 
 template <typename K, typename V> 
-inline TreeMapEntryList<K,V> TreeMap<K,V>::entries() const {
-	return TreeMapEntryList<K,V>(*this);
-};
-
-template <typename K, typename V> 
-inline TreeMapIterator<K,V> TreeMap<K,V>::iterator() const {
+TreeMapIterator<K,V> TreeMap<K,V>::iterator() const {
 	return TreeMapIterator<K,V>(*this);
 };
 

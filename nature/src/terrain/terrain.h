@@ -9,6 +9,7 @@ struct TerrainRenderOptions;
 #include <terrain/heightmap.h>
 #include <terrain/terrainnode.h>
 #include <terrain/chunkdata.h>
+#include <terrain/chunkmapping.h>
 #include <vec3.h>
 
 #include <system/job.h>
@@ -32,15 +33,15 @@ public:
 	Terrain(HeightMap *hm);
 	~Terrain();
 	
-	ChunkData *getChunkData(int x, int y, int level);
-	ChunkData *tryGetChunkData(int x, int y, int level);
+	ChunkData *getChunkData(const ChunkKey &key, bool waitUntilComputed = true);
+	
 	void releaseChunkData(ChunkData *data);
 	void cleanupCachedChunks();
 	
 	void setWireframeMode(bool enabled, float thickness = 1.0f);
 	
 	void render(Vec3 eyePos);
-	int getSize() { return size; };
+	inline int size() const { return _size; };
 	float heightAt(float x, float y);
 	
 	float detailThreshold;
@@ -49,32 +50,13 @@ protected:
 	HeightMap *heightMap;
 	TerrainNode *rootNode;
 	float scale;
-	int size;
+	int _size;
 
 private:
 	// render options
 	int renderStep;
 	bool showWireframe;
 	float wireframeThickness;
-	
-	// chunks are organized in a map, indexed by these keys:
-	struct ChunkKey {
-		ChunkKey(int _x, int _y, int _l) : x(_x), y(_y), level(_l) {};
-		ChunkKey(ChunkData *cd) : x(cd->x), y(cd->y), level(cd->level) {};
-		ChunkKey() {};
-	
-		int x;
-		int y;
-		int level;
-		
-		int operator-(const ChunkKey &other) const {
-			if (x != other.x)
-				return x - other.x;
-			if (y != other.y)
-				return y - other.y;
-			return level - other.level;
-		};
-	};
 	
 	// job to retrieve ChunkData in a seperate thread, if requested
 	class ChunkDataJob : public Job {
@@ -83,17 +65,30 @@ private:
 		ChunkData *chunkData;
 		Terrain *terrain;
 	public:
-		ChunkDataJob(ChunkKey &k, Terrain *t);
+		ChunkDataJob(const ChunkKey &k, Terrain *t);
+		
+		ChunkDataJob *prev;
+		ChunkDataJob *next;
 		inline const ChunkKey& chunkKey() { return key; };
 		virtual void run();
 		virtual void done();
 	};
-		
+/*
+	// job to retrieve DetailTextureChunks in a seperate thread 
+	class DetailTextureChunkJob : public Job {
+	protected:
+		int x;
+		int y;
+		int level;
+		Terrain *terrain;
+		DetailTextureChunk *result;
+	public:
+		DetailTextureChunkJob(int _x, int _y, int _level, Terrain *t);
+	};
+*/	
 	typedef TreeMap<ChunkKey, ChunkData*> ChunkMap;
-	typedef TreeMap<ChunkKey, ChunkDataJob*> ChunkJobs;
 	
 	void clearChunks(ChunkMap &map);
-	ChunkData *hasChunkData(int x, int y, int level);
 	ChunkData *generateChunkData(const ChunkKey &key);
 	
 	int bytesPerChunk;
@@ -104,7 +99,7 @@ private:
 	JobQueue jobsToDo;
 	JobQueue jobsDone;
 	SimpleList<WorkerThread*> workerThreads;
-	ChunkJobs activeChunkJobs;
+	ChunkDataJob *chunkJobsHead;
 };
 
 

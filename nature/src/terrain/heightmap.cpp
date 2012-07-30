@@ -1,6 +1,6 @@
-#include "heightmap.h"
-#include "random.h"
-#include "util.h"
+#include <terrain/heightmap.h>
+#include <random.h>
+#include <util.h>
 
 #include <cmath>
 #include <cstring>
@@ -131,6 +131,7 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 	result->height = subSize;
 	result->data = fa;
 	result->normals = 0;
+	result->computeNormals();
 	
 	return result;
 }

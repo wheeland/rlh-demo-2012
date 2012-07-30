@@ -2,7 +2,7 @@
 
 
 
-DetailTextureChunk::DetailTextureChunk(List<TerrainSurface> surfaces, int _x, int _y, int _level)
+DetailTextureChunk::DetailTextureChunk(const SimpleList<TerrainSurface*> &surfaces, int _x, int _y, int _level)
 	: x(_x), y(_y), level(_level), _surfaces(surfaces.size())
 {
 #ifndef USE_SHADERS
@@ -10,9 +10,9 @@ DetailTextureChunk::DetailTextureChunk(List<TerrainSurface> surfaces, int _x, in
 #endif
 
 	for (int i = 0; i < surfaces.size(); i++) {
-		Surface *s = new Surface();
-		s->surface = surfaces[i];
-		s->intensityMap = new Texture2D(surfaces[i]->getIntensityMap(x, y, level));
+		Surface s;
+		s.surface = surfaces[i];
+		s.intensityMap = new Texture2D(surfaces[i]->getIntensityMap(x, y, level));
 		_surfaces.add(s);
 	}
 }
@@ -25,8 +25,7 @@ DetailTextureChunk::~DetailTextureChunk() {
 #endif
 
 	for (int i = 0; i < _surfaces.size(); i++) {
-		delete _surfaces[i]->intensityMap;
-		delete _surfaces[i];
+		delete _surfaces[i].intensityMap;
 	}
 }
 
@@ -40,27 +39,28 @@ void DetailTextureChunk::buildBlendedTexture() {
 	Color *surfaceColors = new Color[sCount];
 	const unsigned char **intensities = new const unsigned char*[sCount];
 	for (int i = 0; i < sCount; i++) {
-		surfaceColors[i] = _surfaces[i]->surface->baseColor();
-		intensities[i] = _surfaces[i]->intensityMap->bitmap()->pixels();
+		surfaceColors[i] = _surfaces[i].surface->baseColor();
+		intensities[i] = _surfaces[i].intensityMap->bitmap()->pixels();
 	}
 	
 	unsigned char *curr = bm->pixels();
 	
 	for (int i = 0; i < SIZE*SIZE; i++) {
 		Color c;
+		float total = 0.0f;
 		
 		for (int k = 0; k < sCount; k++) {
 			unsigned char intensity = *(intensities[k]++);
 			if (intensity > 0) {
 				float fac = intensity/255.f;
+				total += fac;
 				c.red += surfaceColors[k].red * fac;
 				c.green += surfaceColors[k].green * fac;
 				c.blue += surfaceColors[k].blue * fac;
 			}
 		}
 		
-		c.normalize();
-		
+		c *= 1.0f / total;
 		*(curr++) = (unsigned char) c.red;
 		*(curr++) = (unsigned char) c.green;
 		*(curr++) = (unsigned char) c.blue;
