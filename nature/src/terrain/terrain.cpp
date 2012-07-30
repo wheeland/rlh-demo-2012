@@ -1,8 +1,6 @@
 #include "terrain.h"
 #include "util.h"
 
-#include <algorithm>
-
 
 Terrain::Terrain(HeightMap *hm) 
 	: heightMap(hm), size(hm->getWidth()), renderStep(0), 
@@ -30,9 +28,9 @@ void Terrain::setWireframeMode(bool enabled, float thickness) {
 
 
 void Terrain::clearChunks(ChunkMap &map) {
-	for (ChunkMap::iterator it = map.begin(); it != map.end(); it++) {
-		delete it->second;
-	}
+	ChunkMap::EntryList entries(map);
+	for (int i = 0; i < entries.size(); i++)
+		delete entries[i].value;
 	map.clear();
 }
 
@@ -49,15 +47,16 @@ void Terrain::cleanupCachedChunks() {
 		// gather all cached chunk data into list
 		ChunkData **allCachedChunks = new ChunkData*[cachedChunkData.size()];
 		int index = 0;
-		for (ChunkMap::iterator it = cachedChunkData.begin(); it != cachedChunkData.end(); it++) {
-			allCachedChunks[index++] = it->second;
+		for (ChunkMap::Iterator it(cachedChunkData); it.hasNext();) {
+			allCachedChunks[index++] = it.next();
 		}
 	
 		// sort list by last-used timestamp
-		std::sort(allCachedChunks, allCachedChunks+index, ChunkData::prevUsed);
+//		std::sort(allCachedChunks, allCachedChunks+index, ChunkData::prevUsed);
+		qsort(allCachedChunks, index, sizeof(ChunkData*), ChunkData::prevUsed_c);
 		for (int i = 0; i < toDelete; i++) {
 	//		printf("%d%c", allCachedChunks[i]->lastUsed, (i%10 == 9) ? '\n' : '\t');
-			cachedChunkData.erase(ChunkKey(allCachedChunks[i]));
+			cachedChunkData.remove(ChunkKey(allCachedChunks[i]));
 			delete allCachedChunks[i];
 		}
 	//	printf("\ndeleted %d cached chunks (step=%d)\n", toDelete, renderStep);
@@ -74,17 +73,16 @@ ChunkData *Terrain::generateChunkData(const ChunkKey &key) {
 
 ChunkData *Terrain::hasChunkData(int x, int y, int level) {
 	ChunkKey key(x, y, level);
-	ChunkMap::iterator it;
 	
 	// search active chunks first
-	if ((it = activeChunkData.find(key)) != activeChunkData.end()) {
-		return it->second;
+	if (activeChunkData.contains(key)) {
+		return activeChunkData[key];
 	}
 	
 	// if its in the cached chunks map, move it to the active chunks map
-	if ((it = cachedChunkData.find(key)) != cachedChunkData.end()) {
-		ChunkData *result = it->second;
-		cachedChunkData.erase(it);
+	if (cachedChunkData.contains(key)) {
+		ChunkData *result = cachedChunkData[key];
+		cachedChunkData.remove(key);
 		activeChunkData[key] = result;
 		return result;
 	}
@@ -114,18 +112,20 @@ ChunkData *Terrain::tryGetChunkData(int x, int y, int level) {
 	
 	// issue a job to generate the chunkData, if one hasn't already been started
 	ChunkKey key(x, y, level);
-	if (activeChunkJobs[key] == 0)
-		activeChunkJobs[key] = new ChunkDataJob(key, this);
+	if (!activeChunkJobs.contains(key)) {
+		ChunkDataJob *newJob = new ChunkDataJob(key, this);
+		activeChunkJobs[key] = newJob;
+		jobsToDo.add(newJob);
+	}
 	return 0;
 }
 
 
 void Terrain::releaseChunkData(ChunkData *data) {
-	ChunkMap::iterator it;
 	ChunkKey key(data);
 	
-	if ((it = activeChunkData.find(key)) != activeChunkData.end()) {
-		activeChunkData.erase(it);
+	if (activeChunkData.contains(key)) {
+		activeChunkData.remove(key);
 		cachedChunkData[key] = data;
 	}
 }
@@ -164,8 +164,6 @@ float Terrain::heightAt(float x, float y) {
 
 Terrain::ChunkDataJob::ChunkDataJob(ChunkKey &k, Terrain *t)
 		: key(k), chunkData(0), terrain(t) {
-	terrain->activeChunkJobs[key] = this;
-	terrain->jobsToDo.add(this);
 }
 
 
@@ -175,10 +173,10 @@ void Terrain::ChunkDataJob::run() {
 
 
 void Terrain::ChunkDataJob::done() {
-	if (terrain->cachedChunkData[key] != 0)
+	if (terrain->cachedChunkData.contains(key))
 		delete chunkData;
 	else
 		terrain->cachedChunkData[key] = chunkData;
-	terrain->activeChunkJobs.erase(key);
+	terrain->activeChunkJobs.remove(key);
 }
 

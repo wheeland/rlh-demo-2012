@@ -35,8 +35,11 @@ public:
 	ChunkData(HeightMap *map, int x, int y, int level, float scale = 1.0f);
 	~ChunkData() {};
 	
-	static bool prevUsed(const ChunkData *d1, const ChunkData *d2);
 	static int bytesPerChunk();
+	static bool prevUsed(const ChunkData *d1, const ChunkData *d2);
+	static int prevUsed_c(const void *d1, const void *d2) {
+		return (*((ChunkData**)d1))->lastUsed - (*((ChunkData**)d2))->lastUsed;
+	};
 	
 private:
 	void addToVector(SimpleList<float> &vec, float x, float y, float z);

@@ -11,10 +11,10 @@ struct TerrainRenderOptions;
 #include <terrain/chunkdata.h>
 #include <vec3.h>
 
-#include <map>
 #include <system/job.h>
 #include <system/workerthread.h>
 #include <containers/simplelist.h>
+#include <containers/treemap.h>
 
 
 struct TerrainRenderOptions {
@@ -67,15 +67,13 @@ private:
 		int y;
 		int level;
 		
-		bool operator()(const ChunkKey &l, const ChunkKey &r) const {
-			return (l.x != r.x)
-				? (l.x < r.x)
-				: ((l.y != r.y) ? (l.y < r.y) : (l.level < r.level));
-		}
-		
-		bool operator==(const ChunkKey &rhs) const {
-			return (x == rhs.x) && (y == rhs.y) && (level == rhs.level);
-		}
+		int operator-(const ChunkKey &other) const {
+			if (x != other.x)
+				return x - other.x;
+			if (y != other.y)
+				return y - other.y;
+			return level - other.level;
+		};
 	};
 	
 	// job to retrieve ChunkData in a seperate thread, if requested
@@ -86,12 +84,13 @@ private:
 		Terrain *terrain;
 	public:
 		ChunkDataJob(ChunkKey &k, Terrain *t);
+		inline const ChunkKey& chunkKey() { return key; };
 		virtual void run();
 		virtual void done();
 	};
-	
-	typedef std::map<ChunkKey, ChunkData*, ChunkKey> ChunkMap;
-	typedef std::map<ChunkKey, ChunkDataJob*, ChunkKey> ChunkJobs;
+		
+	typedef TreeMap<ChunkKey, ChunkData*> ChunkMap;
+	typedef TreeMap<ChunkKey, ChunkDataJob*> ChunkJobs;
 	
 	void clearChunks(ChunkMap &map);
 	ChunkData *hasChunkData(int x, int y, int level);

@@ -38,7 +38,7 @@ public:
 	AbstractPtrList(const AbstractPtrList &other) : data(other.data) {	data->refcount++; };
 	~AbstractPtrList() { if (--data->refcount == 0) delete data; };
 	void add(void *val) { ListData::assertMutability(&data); data->add(val); };
-	inline unsigned int size() { return data->size(); };
+	inline unsigned int size() const { return data->size(); };
 	void *operator[](unsigned int n) const { return data->at(n); };
 	void *&operator[](unsigned int n) { ListData::assertMutability(&data); return data->at(n); };
 	
@@ -54,9 +54,9 @@ public:
 	List(const List<T> &other) : list(other.list) {};
 	~List() {};
 	
-	inline unsigned int size() { return list.size(); } const;
+	inline unsigned int size() const { return list.size(); };
 	inline void add(T *val) { list.add((void*) val); };
-	inline T *operator[](unsigned int n) const { return (T*)list[n]; } const;
+	inline T *operator[](unsigned int n) const { return (T*)list[n]; };
 	inline T *&operator[](unsigned int n) { return (T*&)list[n]; };
 };
 

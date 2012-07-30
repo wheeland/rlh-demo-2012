@@ -6,9 +6,10 @@
 #include <GL/glu.h>
 #include <cmath>
 
-#include "flyview.h"
-#include "terrain/terrain.h"
-#include "util.h"
+#include <global.h>
+#include <flyview.h>
+#include <terrain/terrain.h>
+#include <util.h>
 
 
 
@@ -165,9 +166,11 @@ int init_sdl() {
 		printf("SDL/openGL initialization failed: %s\n", SDL_GetError());
 		return 0;
 	}
-	
+
+#ifdef GRAB_MOUSE	
 	SDL_WM_GrabInput(SDL_GRAB_ON);
 	SDL_ShowCursor(0);
+#endif
 	
 	return 1;
 }

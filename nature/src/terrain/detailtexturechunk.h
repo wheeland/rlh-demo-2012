@@ -11,7 +11,7 @@
 
 class DetailTextureChunk {
 public:
-	DetailTextureChunk(Terrain *terrain, int _x, int _y, int _level);
+	DetailTextureChunk(List<TerrainSurface> surfaces, int _x, int _y, int _level);
 	~DetailTextureChunk();
 	
 	static const unsigned int SIZE = 128;

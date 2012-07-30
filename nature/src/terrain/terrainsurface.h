@@ -1,10 +1,10 @@
 #ifndef __TERRAINSURFACE_H__
 #define __TERRAINSURFACE_H__
 
-#include <texture2d.h>
 #include <global.h>
+#include <texture2d.h>
 #include <color.h>
-#include <containers/simplelist.h>
+#include <containers/list.h>
 
 
 /**
@@ -22,17 +22,19 @@ public:
 		double spacing;
 	};
 	
+	// ground texture + details
 	const Texture &terrainTexture() const;
-	const SimpleList<const Texture&> &detailTextures() const;
+	const List<Texture> &detailTextures() const;
+	
+	Bitmap *getIntensityMap(int x, int y, int level) const { return 0; }; // TODO
 	
 #ifndef USE_SHADERS
-	const Color &baseColor() const;
+	const Color &baseColor() const { return Color(); }; // TODO
 #endif
 	
 	/*
 	virtual void renderDetail();
 	virtual float detailTHreshold();
-	virtual Texture getIntensity(HeightMap *map);
 	*/
 protected:
 	

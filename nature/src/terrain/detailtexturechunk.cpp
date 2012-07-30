@@ -2,8 +2,19 @@
 
 
 
-DetailTextureChunk::DetailTextureChunk(Terrain *terrain, int _x, int _y, int _level) {
-	
+DetailTextureChunk::DetailTextureChunk(List<TerrainSurface> surfaces, int _x, int _y, int _level)
+	: x(_x), y(_y), level(_level), _surfaces(surfaces.size())
+{
+#ifndef USE_SHADERS
+	_blendedTexture = 0;
+#endif
+
+	for (int i = 0; i < surfaces.size(); i++) {
+		Surface *s = new Surface();
+		s->surface = surfaces[i];
+		s->intensityMap = new Texture2D(surfaces[i]->getIntensityMap(x, y, level));
+		_surfaces.add(s);
+	}
 }
 
 
@@ -13,8 +24,10 @@ DetailTextureChunk::~DetailTextureChunk() {
 		delete _blendedTexture;
 #endif
 
-	for (int i = 0; i < _surfaces.size(); i++)
-		delete _surfaces[i].intensityMap;
+	for (int i = 0; i < _surfaces.size(); i++) {
+		delete _surfaces[i]->intensityMap;
+		delete _surfaces[i];
+	}
 }
 
 
@@ -27,8 +40,8 @@ void DetailTextureChunk::buildBlendedTexture() {
 	Color *surfaceColors = new Color[sCount];
 	const unsigned char **intensities = new const unsigned char*[sCount];
 	for (int i = 0; i < sCount; i++) {
-		surfaceColors[i] = _surfaces[i].surface->baseColor();
-		intensities[i] = _surfaces[i].intensityMap->bitmap()->pixels();
+		surfaceColors[i] = _surfaces[i]->surface->baseColor();
+		intensities[i] = _surfaces[i]->intensityMap->bitmap()->pixels();
 	}
 	
 	unsigned char *curr = bm->pixels();

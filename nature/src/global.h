@@ -3,7 +3,7 @@
 
 
 //#define USE_SHADERS
-
+#define GRAB_MOUSE
 
 #endif /* __GLOBALS_H__ */
 

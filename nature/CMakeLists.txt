@@ -18,6 +18,8 @@ include_directories("src")
 set(sources
 	src/containers/list.cpp
 	src/containers/list.h
+	src/containers/treemap.cpp
+	src/containers/treemap.h
 	src/containers/simplelist.h
 	src/containers/syncqueue.h
 	src/system/job.h
@@ -61,4 +63,4 @@ target_link_libraries(${target}
     ${SDLTTF_LIBRARY}
 )
 
-# set(CMAKE_CXX_FLAGS "-Os")
+set(CMAKE_CXX_FLAGS "-Os")
