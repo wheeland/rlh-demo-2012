@@ -7,10 +7,9 @@ Terrain::Terrain(HeightMap *hm)
 	  showWireframe(false), wireframeThickness(1.0f), 
 	  detailThreshold(0.05f), scale(1.0f),
 	  bytesPerChunk(ChunkData::bytesPerChunk()), maxCachedChunkBytes(8 << 24),
-	  workerThreads(5),
-	  chunkJobsHead(0)
+	  workerThreads(5)
 {
-	rootNode = new TerrainNode(this, ChunkKey(_size/2, _size/2, 0));
+	rootNode = new TerrainNode(this, ChunkKey(0, 0, 0));
 	workerThreads.add(new WorkerThread(jobsToDo, jobsDone));
 }
 
@@ -35,7 +34,7 @@ void Terrain::setWireframeMode(bool enabled, float thickness) {
 void Terrain::clearChunks(ChunkMap &map) {
 	ChunkMap::Iterator it(map);
 	while (it.hasNext())
-		delete it.next();
+		delete ((ChunkData*) it.next());
 	map.clear();
 }
 
@@ -48,22 +47,22 @@ void Terrain::cleanupCachedChunks() {
 */
 	if (currSize >= maxCachedChunkBytes) {
 		int toDelete = (currSize - maxCachedChunkBytes + bytesPerChunk-1) / bytesPerChunk;
-	
-		// gather all cached chunk data into list
-		ChunkData **allCachedChunks = new ChunkData*[cachedChunkData.size()];
-		int index = 0;
-		for (ChunkMap::Iterator it(cachedChunkData); it.hasNext();) {
-			allCachedChunks[index++] = it.next();
-		}
-	
-		// sort list by last-used timestamp
-//		std::sort(allCachedChunks, allCachedChunks+index, ChunkData::prevUsed);
-		qsort(allCachedChunks, index, sizeof(ChunkData*), ChunkData::prevUsed_c);
+		
+		// gather all cached chunk data into list and sort them by last-used
+		void** chunks = new void*[cachedChunkData.size()];
+		int chunksSize = 0;
+		for (ChunkMap::Iterator it(cachedChunkData); it.hasNext();)
+			chunks[chunksSize++] = it.next();
+		qsort(chunks, chunksSize, sizeof(void*), ChunkData::prevUsed_c);
+		
 		for (int i = 0; i < toDelete; i++) {
 	//		printf("%d%c", allCachedChunks[i]->lastUsed, (i%10 == 9) ? '\n' : '\t');
-			cachedChunkData.remove(allCachedChunks[i]->key);
-			delete allCachedChunks[i];
+			ChunkData *cd = (ChunkData*) chunks[i];
+			cachedChunkData.remove(cd->key);
+			delete cd;
 		}
+		
+		delete chunks;
 	//	printf("\ndeleted %d cached chunks (step=%d)\n", toDelete, renderStep);
 	}
 }
@@ -79,12 +78,12 @@ ChunkData *Terrain::generateChunkData(const ChunkKey &key) {
 ChunkData *Terrain::getChunkData(const ChunkKey &key, bool waitUntilComputed) {
 	// search active chunks first
 	if (activeChunkData.contains(key)) {
-		return activeChunkData[key];
+		return (ChunkData*) activeChunkData[key];
 	}
 	
 	// if its in the cached chunks map, move it to the active chunks map
 	if (cachedChunkData.contains(key)) {
-		ChunkData *result = cachedChunkData[key];
+		ChunkData *result = (ChunkData*) cachedChunkData[key];
 		cachedChunkData.remove(key);
 		activeChunkData[key] = result;
 		return result;
@@ -98,18 +97,12 @@ ChunkData *Terrain::getChunkData(const ChunkKey &key, bool waitUntilComputed) {
 	}
 	
 	// if a job for the requested ChunkData has already been issued, exit
-	for (ChunkDataJob *job = chunkJobsHead; job; job = job->next) {
-		if (job->chunkKey() == key)
-			return 0;
-	}
+	if (chunkDataJobs.contains(key))
+		return 0;
 	
 	// issue new job, insert into job list
 	ChunkDataJob *newJob = new ChunkDataJob(key, this);
-	newJob->next = chunkJobsHead;
-	if (chunkJobsHead) {
-		chunkJobsHead->prev = newJob;
-	}
-	chunkJobsHead = newJob;
+	chunkDataJobs[key] = newJob;
 	jobsToDo.add(newJob);
 
 	return 0;
@@ -147,18 +140,18 @@ void Terrain::render(Vec3 eyePos) {
 
 
 float Terrain::heightAt(float x, float y) {
-	int ix = (int) x;
-	int iy = (int) y;
+	int ix = (int) (x + _size/2);
+	int iy = (int) (y + _size/2);
 	
 	if (ix < 0 || iy < 0 || ix >= _size || iy >= _size)
 		return 0.0f;
 	
-	return scale * heightMap->at(x, y);
+	return scale * heightMap->at(ix, iy);
 }
 
 
 Terrain::ChunkDataJob::ChunkDataJob(const ChunkKey &k, Terrain *t)
-		: key(k), chunkData(0), terrain(t), prev(0), next(0) {
+		: key(k), chunkData(0), terrain(t) {
 }
 
 
@@ -173,13 +166,6 @@ void Terrain::ChunkDataJob::done() {
 	else
 		terrain->cachedChunkData[key] = chunkData;
 	
-	if (next)
-		next->prev = prev;
-	
-	if (terrain->chunkJobsHead == this) {
-		terrain->chunkJobsHead = next;
-	} else {
-		prev->next = next;
-	}
+	terrain->chunkDataJobs.remove(key);
 }
 

@@ -13,14 +13,14 @@ bool ChunkKey::operator==(const ChunkKey &other) const {
 ChunkKey ChunkKey::childKey(int which, int totalSize) const {
 	int hs = totalSize / 4;
 	int dx = (which % 2) ? hs : -hs;
-	int dy = (which / 2) ? -hs : hs;
+	int dy = (which / 2) ? hs : -hs;
 	
 	return ChunkKey(middleX+dx, middleY+dy, level+1);
 }
 
-
-ChunkMap::Node::Node(const ChunkKey &k, Node *p) 
-	: key(k), parent(p), value(0)
+/*
+ChunkMap::Node::Node(const ChunkKey &k) 
+	: key(k), value(0)
 {
 	memset(children, 0, 4*sizeof(Node*));
 }
@@ -57,14 +57,15 @@ void ChunkMap::Node::collectValues(SimpleList<void*> &into) const {
 ChunkMap::Node *ChunkMap::find(ChunkMap::Node *node, const ChunkKey &k, bool insert) {
 	const ChunkKey &nodeKey = node->key;
 	
-	if (nodeKey == k)
+	if (nodeKey == k) {
 		return node;
+	}
 	
 	// search children, calculate child's index first
 	int childIndex = 0;
-	if (nodeKey.middleX > k.middleX)
+	if (k.middleX > nodeKey.middleX)
 		childIndex++;
-	if (nodeKey.middleY > k.middleY)
+	if (k.middleY > nodeKey.middleY)
 		childIndex += 2;
 	
 	// we may have to insert the child first, if insert==true
@@ -73,14 +74,15 @@ ChunkMap::Node *ChunkMap::find(ChunkMap::Node *node, const ChunkKey &k, bool ins
 			return 0;
 		
 		ChunkKey subKey = nodeKey.childKey(childIndex, totalSize >> nodeKey.level);
-		node->children[childIndex] = new Node(subKey, node);
+		node->children[childIndex] = new Node(subKey);
 	}
+	
 	return find(node->children[childIndex], k, insert);
 }
 
 
 ChunkMap::ChunkMap(int _totalSize)
-	: rootNode(new Node(ChunkKey(0, 0, 0), 0)), totalSize(_totalSize)
+	: rootNode(new Node(ChunkKey(0, 0, 0))), totalSize(_totalSize)
 {
 }
 
@@ -91,7 +93,8 @@ ChunkMap::~ChunkMap() {
 
 
 bool ChunkMap::contains(const ChunkKey &key) {
-	return (find(rootNode, key, false) != 0);
+	Node *node = find(rootNode, key, false);
+	return (node && node->value);
 }
 
 
@@ -100,15 +103,23 @@ void* &ChunkMap::operator[](const ChunkKey &key) {
 }
 
 
+void ChunkMap::remove(const ChunkKey &key) {
+	Node *node = find(rootNode, key, false);
+	if (node) {
+		node->value = 0;
+	}
+}
+
+
 unsigned int ChunkMap::size() const { 
-	unsigned int s;
+	unsigned int s = 0;
 	rootNode->countValues(s);
 	return s;
 }
 
 
 SimpleList<void*> ChunkMap::values() const {
-	unsigned int s;
+	unsigned int s = 0;
 	rootNode->countValues(s);
 	
 	SimpleList<void*> result(s+5);
@@ -116,3 +127,9 @@ SimpleList<void*> ChunkMap::values() const {
 	return result;
 }
 
+
+void ChunkMap::clear() {
+	delete rootNode;
+	rootNode = new Node(ChunkKey(0, 0, 0));
+}
+*/

@@ -43,6 +43,8 @@ set(sources
 	src/view.h
 	src/terrain/chunkdata.cpp
 	src/terrain/chunkdata.h
+	src/terrain/chunkmapping.cpp
+	src/terrain/chunkmapping.h
 	src/terrain/detailtexturechunk.cpp
 	src/terrain/detailtexturechunk.h
 	src/terrain/heightmap.cpp

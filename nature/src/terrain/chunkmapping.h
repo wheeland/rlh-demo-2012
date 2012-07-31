@@ -3,6 +3,7 @@
 
 
 #include <containers/simplelist.h>
+#include <containers/treemap.h>
 
 
 // Struct that says something about the position and size of some 
@@ -31,7 +32,7 @@ struct ChunkKey {
 	ChunkKey childKey(int which, int totalSize) const;
 };
 
-
+/*
 // Maps from ChunkKeys to void*
 class ChunkMap {
 private:
@@ -40,9 +41,8 @@ private:
 		ChunkKey key;
 		Node *children[4];
 		void *value;
-		Node *parent;
 		
-		Node(const ChunkKey &k, Node *p);
+		Node(const ChunkKey &k);
 		~Node();
 		void countValues(unsigned int &counter) const;
 		void collectValues(SimpleList<void*> &into) const;
@@ -59,9 +59,15 @@ public:
 	
 	bool contains(const ChunkKey &key);
 	void* &operator[](const ChunkKey &key);
+	void remove(const ChunkKey &key);
+	
 	unsigned int size() const;
 	SimpleList<void*> values() const;
+	void clear();
 };
+*/
+
+typedef TreeMap<ChunkKey, void*> ChunkMap;
 
 
 #endif /* __CHUNKMAPPING_H__ */

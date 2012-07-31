@@ -33,8 +33,8 @@ ChunkData::ChunkData(HeightMap *map, const ChunkKey &k, int totalSize, float sca
 	  terrainIndices((CHUNK_SIZE+1) * CHUNK_SIZE * 2),
 	  ribbonIndices(8*CHUNK_SIZE + 2)
 {
-	int x1 = key.middleX - totalSize / 2;
-	int y1 = key.middleY - totalSize / 2;
+	int x1 = key.middleX - totalSize/2 + map->getWidth()/2;
+	int y1 = key.middleY - totalSize/2 + map->getWidth()/2;
 	int horscale = totalSize / CHUNK_SIZE;
 	
 	// create terrain vertices

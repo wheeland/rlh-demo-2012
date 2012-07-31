@@ -66,29 +66,22 @@ private:
 		Terrain *terrain;
 	public:
 		ChunkDataJob(const ChunkKey &k, Terrain *t);
-		
-		ChunkDataJob *prev;
-		ChunkDataJob *next;
-		inline const ChunkKey& chunkKey() { return key; };
 		virtual void run();
 		virtual void done();
 	};
-/*
+
 	// job to retrieve DetailTextureChunks in a seperate thread 
 	class DetailTextureChunkJob : public Job {
 	protected:
-		int x;
-		int y;
-		int level;
+		ChunkKey key;
 		Terrain *terrain;
 		DetailTextureChunk *result;
 	public:
-		DetailTextureChunkJob(int _x, int _y, int _level, Terrain *t);
+		DetailTextureChunkJob(const ChunkKey &key, Terrain *t);
 	};
-*/	
-	typedef TreeMap<ChunkKey, ChunkData*> ChunkMap;
 	
-	void clearChunks(ChunkMap &map);
+	
+	static void clearChunks(ChunkMap &map);
 	ChunkData *generateChunkData(const ChunkKey &key);
 	
 	int bytesPerChunk;
@@ -99,7 +92,7 @@ private:
 	JobQueue jobsToDo;
 	JobQueue jobsDone;
 	SimpleList<WorkerThread*> workerThreads;
-	ChunkDataJob *chunkJobsHead;
+	ChunkMap chunkDataJobs;
 };
 
 
