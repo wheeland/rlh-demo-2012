@@ -32,6 +32,16 @@ struct ChunkKey {
 	ChunkKey childKey(int which, int totalSize) const;
 };
 
+
+// base class for different type of chunk data
+class Chunk {
+public:
+	inline Chunk(const ChunkKey &k) : key(k) {};
+	virtual ~Chunk() {};
+	
+	ChunkKey key;
+};
+
 /*
 // Maps from ChunkKeys to void*
 class ChunkMap {

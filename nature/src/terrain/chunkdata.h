@@ -13,11 +13,13 @@ class ChunkData;
 
 
 
-class ChunkData {
+class ChunkData : public Chunk {
 public:
+	ChunkData(HeightMap *map, const ChunkKey &k, int totalSize, int lUsed = 0, float scale = 1.0f);
+	virtual ~ChunkData() {};
+	
 	static const int CHUNK_SIZE = 16;
 	
-	ChunkKey key;
 	int lastUsed;
 	
 	SimpleList<float> vertices;
@@ -28,9 +30,6 @@ public:
 #ifndef USE_SHADERS
 	SimpleList<float> normals;
 #endif
-	
-	ChunkData(HeightMap *map, const ChunkKey &k, int totalSize, float scale = 1.0f);
-	~ChunkData() {};
 	
 	static int bytesPerChunk();
 	static bool prevUsed(const ChunkData *d1, const ChunkData *d2);

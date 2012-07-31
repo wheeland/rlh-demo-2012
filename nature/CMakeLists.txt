@@ -45,8 +45,8 @@ set(sources
 	src/terrain/chunkdata.h
 	src/terrain/chunkmapping.cpp
 	src/terrain/chunkmapping.h
-	src/terrain/detailtexturechunk.cpp
-	src/terrain/detailtexturechunk.h
+	src/terrain/surfacechunk.cpp
+	src/terrain/surfacechunk.h
 	src/terrain/heightmap.cpp
 	src/terrain/heightmap.h
 	src/terrain/terrain.cpp

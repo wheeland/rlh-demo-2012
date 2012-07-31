@@ -6,7 +6,7 @@ Terrain::Terrain(HeightMap *hm)
 	: heightMap(hm), _size(hm->getWidth()), renderStep(0), 
 	  showWireframe(false), wireframeThickness(1.0f), 
 	  detailThreshold(0.05f), scale(1.0f),
-	  bytesPerChunk(ChunkData::bytesPerChunk()), maxCachedChunkBytes(8 << 24),
+	  maxCachedChunkBytes(8 << 24),
 	  workerThreads(5)
 {
 	rootNode = new TerrainNode(this, ChunkKey(0, 0, 0));
@@ -34,12 +34,13 @@ void Terrain::setWireframeMode(bool enabled, float thickness) {
 void Terrain::clearChunks(ChunkMap &map) {
 	ChunkMap::Iterator it(map);
 	while (it.hasNext())
-		delete ((ChunkData*) it.next());
+		delete ((Chunk*) it.next());
 	map.clear();
 }
 
 
 void Terrain::cleanupCachedChunks() {
+	int bytesPerChunk = ChunkData::bytesPerChunk();
 	int currSize = cachedChunkData.size() * bytesPerChunk;
 /*
 	printf("cleanupCachedChunks(): %d / %d kB (%d chunks total).\n", 
@@ -68,54 +69,79 @@ void Terrain::cleanupCachedChunks() {
 }
 
 
-ChunkData *Terrain::generateChunkData(const ChunkKey &key) {
-	ChunkData *result = new ChunkData(heightMap, key, _size >> key.level);
-	result->lastUsed = renderStep;
-	return result;
+Chunk *Terrain::generateChunkData(Terrain *t, const ChunkKey &key) {
+	return new ChunkData(t->heightMap, key, t->_size >> key.level, t->renderStep);
 }
 
 
-ChunkData *Terrain::getChunkData(const ChunkKey &key, bool waitUntilComputed) {
+Chunk *Terrain::generateSurfaceChunk(Terrain *t, const ChunkKey &key) {
+	return 0; // TODO
+}
+
+
+Chunk *Terrain::getChunk(const ChunkKey &key, ChunkMap &active, ChunkMap &cached, ChunkGenerator g, ChunkMap& jobs, bool wait) {
 	// search active chunks first
-	if (activeChunkData.contains(key)) {
-		return (ChunkData*) activeChunkData[key];
+	if (active.contains(key)) {
+		return (Chunk*) active[key];
 	}
 	
 	// if its in the cached chunks map, move it to the active chunks map
-	if (cachedChunkData.contains(key)) {
-		ChunkData *result = (ChunkData*) cachedChunkData[key];
-		cachedChunkData.remove(key);
-		activeChunkData[key] = result;
+	if (cached.contains(key)) {
+		Chunk *result = (Chunk*) cached[key];
+		cached.remove(key);
+		active[key] = result;
 		return result;
 	}
 	
 	// compute and return it?
-	if (waitUntilComputed) {
-		ChunkData *result = generateChunkData(key);
-		activeChunkData[key] = result;
+	if (wait) {
+		Chunk *result = g(this, key);
+		active[key] = result;
 		return result;
 	}
 	
-	// if a job for the requested ChunkData has already been issued, exit
-	if (chunkDataJobs.contains(key))
+	// if a job for the requested Chunk has already been issued, exit
+	if (jobs.contains(key))
 		return 0;
 	
 	// issue new job, insert into job list
-	ChunkDataJob *newJob = new ChunkDataJob(key, this);
-	chunkDataJobs[key] = newJob;
+	ChunkJob *newJob = new ChunkJob(key, this, g, cached, jobs);
+	jobs[key] = newJob;
 	jobsToDo.add(newJob);
 
 	return 0;
 }
 
 
-void Terrain::releaseChunkData(ChunkData *data) {
-	const ChunkKey &key = data->key;
+void Terrain::releaseChunk(Chunk *chunk, ChunkMap &active, ChunkMap &cached) {
+	const ChunkKey &key = chunk->key;
 	
-	if (activeChunkData.contains(key)) {
-		activeChunkData.remove(key);
-		cachedChunkData[key] = data;
+	if (active.contains(key)) {
+		active.remove(key);
+		cached[key] = chunk;
 	}
+}
+
+
+ChunkData *Terrain::getChunkData(const ChunkKey &key, bool waitUntilComputed) {
+	return (ChunkData*) getChunk(key, activeChunkData, cachedChunkData, 
+			generateChunkData, chunkDataJobs, waitUntilComputed);
+}
+
+
+SurfaceChunk *Terrain::getSurfaceChunk(const ChunkKey &key, bool waitUntilComputed) {
+	return (SurfaceChunk*) getChunk(key, activeSurfaceChunks, cachedSurfaceChunks, 
+			generateSurfaceChunk, surfaceChunkJobs, waitUntilComputed);
+}
+
+
+void Terrain::releaseChunkData(ChunkData *data) {
+	releaseChunk(data, activeChunkData, cachedChunkData);
+}
+
+
+void Terrain::releaseSurfaceChunk(SurfaceChunk *surface) {
+	releaseChunk(surface, activeSurfaceChunks, cachedSurfaceChunks);
 }
 
 
@@ -150,22 +176,23 @@ float Terrain::heightAt(float x, float y) {
 }
 
 
-Terrain::ChunkDataJob::ChunkDataJob(const ChunkKey &k, Terrain *t)
-		: key(k), chunkData(0), terrain(t) {
+Terrain::ChunkJob::ChunkJob(const ChunkKey &k, Terrain *t, ChunkGenerator g, 
+                                ChunkMap &into, ChunkMap &jobs)
+	: key(k), chunk(0), terrain(t), generator(g), insertInto(into), jobList(jobs) {
 }
 
 
-void Terrain::ChunkDataJob::run() {
-	chunkData = terrain->generateChunkData(key);
+void Terrain::ChunkJob::run() {
+	chunk = generator(terrain, key);
 }
 
 
-void Terrain::ChunkDataJob::done() {
-	if (terrain->cachedChunkData.contains(key))
-		delete chunkData;
+void Terrain::ChunkJob::done() {
+	if (insertInto.contains(key))
+		delete chunk;
 	else
-		terrain->cachedChunkData[key] = chunkData;
+		insertInto[key] = chunk;
 	
-	terrain->chunkDataJobs.remove(key);
+	jobList.remove(key);
 }
 

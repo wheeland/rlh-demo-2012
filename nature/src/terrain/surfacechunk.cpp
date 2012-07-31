@@ -1,9 +1,9 @@
-#include <terrain/detailtexturechunk.h>
+#include <terrain/surfacechunk.h>
 
 
 
-DetailTextureChunk::DetailTextureChunk(const SimpleList<TerrainSurface*> &surfaces, int _x, int _y, int _level)
-	: x(_x), y(_y), level(_level), _surfaces(surfaces.size())
+SurfaceChunk::SurfaceChunk(const SimpleList<TerrainSurface*> &surfaces, const ChunkKey &k)
+	: Chunk(k), _surfaces(surfaces.size())
 {
 #ifndef USE_SHADERS
 	_blendedTexture = 0;
@@ -12,13 +12,13 @@ DetailTextureChunk::DetailTextureChunk(const SimpleList<TerrainSurface*> &surfac
 	for (int i = 0; i < surfaces.size(); i++) {
 		Surface s;
 		s.surface = surfaces[i];
-		s.intensityMap = new Texture2D(surfaces[i]->getIntensityMap(x, y, level));
+		s.intensityMap = new Texture2D(surfaces[i]->getIntensityMap(key));
 		_surfaces.add(s);
 	}
 }
 
 
-DetailTextureChunk::~DetailTextureChunk() {
+SurfaceChunk::~SurfaceChunk() {
 #ifndef USE_SHADERS
 	if (_blendedTexture)
 		delete _blendedTexture;
@@ -31,7 +31,7 @@ DetailTextureChunk::~DetailTextureChunk() {
 
 
 #ifndef USE_SHADERS
-void DetailTextureChunk::buildBlendedTexture() {
+void SurfaceChunk::buildBlendedTexture() {
 	int sCount = _surfaces.size();
 	Bitmap *bm = new Bitmap(SIZE, SIZE, 3);
 	
@@ -73,7 +73,7 @@ void DetailTextureChunk::buildBlendedTexture() {
 }
 
 
-Texture2D *DetailTextureChunk::blendedTexture() {
+Texture2D *SurfaceChunk::blendedTexture() {
 	if (_blendedTexture == 0)
 		buildBlendedTexture();
 	return _blendedTexture;

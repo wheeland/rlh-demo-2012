@@ -1,8 +1,8 @@
-#ifndef __DETAILTEXTURECHUNK_H__
-#define __DETAILTEXTURECHUNK_H__
+#ifndef __SURFACECHUNK_H__
+#define __SURFACECHUNK_H__
 
 
-class DetailTextureChunk;
+class SurfaceChunk;
 
 
 #include <global.h>
@@ -12,16 +12,12 @@ class DetailTextureChunk;
 #include <terrain/terrainsurface.h>
 
 
-class DetailTextureChunk {
+class SurfaceChunk : public Chunk {
 public:
-	DetailTextureChunk(const SimpleList<TerrainSurface*> &surfaces, int _x, int _y, int _level);
-	~DetailTextureChunk();
+	SurfaceChunk(const SimpleList<TerrainSurface*> &surfaces, const ChunkKey &k);
+	virtual ~SurfaceChunk();
 	
 	static const unsigned int SIZE = 128;
-	
-	int x;
-	int y;
-	int level;
 	
 	// contains one or more of these structs:
 	struct Surface {
@@ -47,5 +43,5 @@ protected:
 };
 
 
-#endif /* __DETAILTEXTURECHUNK_H__ */
+#endif /* __SURFACECHUNK_H__ */
 

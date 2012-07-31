@@ -9,6 +9,8 @@ class TerrainSurface;
 #include <texture2d.h>
 #include <color.h>
 #include <containers/list.h>
+#include <terrain/chunkmapping.h>
+
 
 
 /**
@@ -30,7 +32,7 @@ public:
 	const Texture &terrainTexture() const;
 	const List<Texture> &detailTextures() const;
 	
-	Bitmap *getIntensityMap(int x, int y, int level) const { return 0; }; // TODO
+	Bitmap *getIntensityMap(const ChunkKey &key) const { return 0; }; // TODO
 	
 #ifndef USE_SHADERS
 	const Color &baseColor() const { return Color(); }; // TODO

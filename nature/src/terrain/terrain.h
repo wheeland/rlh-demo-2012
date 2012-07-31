@@ -10,7 +10,7 @@ struct TerrainRenderOptions;
 #include <terrain/terrainnode.h>
 #include <terrain/chunkdata.h>
 #include <terrain/chunkmapping.h>
-#include <terrain/detailtexturechunk.h>
+#include <terrain/surfacechunk.h>
 #include <vec3.h>
 
 #include <system/job.h>
@@ -34,17 +34,18 @@ public:
 	Terrain(HeightMap *hm);
 	~Terrain();
 	
+	// Chunk management:
 	ChunkData *getChunkData(const ChunkKey &key, bool waitUntilComputed = true);
-	
+	SurfaceChunk *getSurfaceChunk(const ChunkKey &key, bool waitUntilComputed = true);
 	void releaseChunkData(ChunkData *data);
+	void releaseSurfaceChunk(SurfaceChunk *data);
 	void cleanupCachedChunks();
-	
-	void setWireframeMode(bool enabled, float thickness = 1.0f);
 	
 	void render(Vec3 eyePos);
 	inline int size() const { return _size; };
 	float heightAt(float x, float y);
-	
+
+	void setWireframeMode(bool enabled, float thickness = 1.0f);	
 	float detailThreshold;
 
 protected:
@@ -59,41 +60,44 @@ private:
 	bool showWireframe;
 	float wireframeThickness;
 	
-	// job to retrieve ChunkData in a seperate thread, if requested
-	class ChunkDataJob : public Job {
+	// generate chunks with these methods
+	typedef Chunk* (*ChunkGenerator)(Terrain*, const ChunkKey&);
+	static Chunk *generateChunkData(Terrain *t, const ChunkKey &key);
+	static Chunk *generateSurfaceChunk(Terrain *t, const ChunkKey &key);
+	
+	// Methods for Chunk caching mechanism
+	static void clearChunks(ChunkMap &map);
+	Chunk *getChunk(const ChunkKey &key, ChunkMap &active, ChunkMap &cached, ChunkGenerator g, ChunkMap& jobs, bool wait);
+	static void releaseChunk(Chunk *chunk, ChunkMap &active, ChunkMap &cached);
+	
+	// job to retrieve Chunk in a seperate thread, if requested
+	class ChunkJob : public Job {
 	protected:
 		ChunkKey key;
-		ChunkData *chunkData;
+		Chunk *chunk;
 		Terrain *terrain;
+		ChunkGenerator generator;
+		ChunkMap &insertInto;
+		ChunkMap &jobList;
+		
 	public:
-		ChunkDataJob(const ChunkKey &k, Terrain *t);
+		ChunkJob(const ChunkKey &k, Terrain *t, ChunkGenerator g, ChunkMap &into, ChunkMap &jobs);
 		virtual void run();
 		virtual void done();
 	};
 
-	// job to retrieve DetailTextureChunks in a seperate thread 
-	class DetailTextureChunkJob : public Job {
-	protected:
-		ChunkKey key;
-		Terrain *terrain;
-		DetailTextureChunk *result;
-	public:
-		DetailTextureChunkJob(const ChunkKey &key, Terrain *t);
-	};
-	
-	
-	static void clearChunks(ChunkMap &map);
-	ChunkData *generateChunkData(const ChunkKey &key);
-	
-	int bytesPerChunk;
 	int maxCachedChunkBytes;
 	ChunkMap activeChunkData;
 	ChunkMap cachedChunkData;
+	ChunkMap chunkDataJobs;
+
+	ChunkMap activeSurfaceChunks;
+	ChunkMap cachedSurfaceChunks;
+	ChunkMap surfaceChunkJobs;
 	
 	JobQueue jobsToDo;
 	JobQueue jobsDone;
 	SimpleList<WorkerThread*> workerThreads;
-	ChunkMap chunkDataJobs;
 };
 
 
