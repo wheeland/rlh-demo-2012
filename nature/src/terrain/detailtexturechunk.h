@@ -2,6 +2,9 @@
 #define __DETAILTEXTURECHUNK_H__
 
 
+class DetailTextureChunk;
+
+
 #include <global.h>
 #include <texture2d.h>
 #include <containers/simplelist.h>

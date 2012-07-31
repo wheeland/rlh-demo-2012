@@ -10,6 +10,7 @@ struct TerrainRenderOptions;
 #include <terrain/terrainnode.h>
 #include <terrain/chunkdata.h>
 #include <terrain/chunkmapping.h>
+#include <terrain/detailtexturechunk.h>
 #include <vec3.h>
 
 #include <system/job.h>

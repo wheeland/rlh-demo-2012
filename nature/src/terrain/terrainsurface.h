@@ -1,6 +1,10 @@
 #ifndef __TERRAINSURFACE_H__
 #define __TERRAINSURFACE_H__
 
+
+class TerrainSurface;
+
+
 #include <global.h>
 #include <texture2d.h>
 #include <color.h>
