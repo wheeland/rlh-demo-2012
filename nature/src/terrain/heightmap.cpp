@@ -133,7 +133,7 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 	result->data = fa;
 	result->normals = 0;
 	result->computeNormals();
-	result->calculateHighLow();
+	result->applyModifier(modNothing, 0);
 	
 	return result;
 }
@@ -236,17 +236,27 @@ void HeightMap::scale(float low, float high) {
 }
 
 
+void HeightMap::addNormalIfPossible(Vec3 &dest, Vec3 *normals, int i, int j) {
+	if (i >= 0 && j >= 0 && i < width && j < height)
+		dest += normals[j*width + i];
+}
+
+
 void HeightMap::computeNormals() {
 	Vec3 *avgSquareNormals = new Vec3[width*height];
 	
 	for (int i = 0; i < width; i++) {
 		for (int j = 0; j < height; j++) {
-			Vec3 right(1, 0, at(i+1, j) - at(i, j));
-			Vec3 up(0, 1, at(i, j+1) - at(i, j));
+			float h00 = at(i,j);
+			float h01 = at(i,j+1);
+			float h10 = at(i+1,j);
+			float h11 = at(i+1,j+1);
+			Vec3 right(1, 0, h10-h00);
+			Vec3 up(0, 1, h01-h00);
 			Vec3 normal1 = right ^ up;
 			
-			Vec3 left(-1, 0, at(i, j+1) - at(i+1, j+1));
-			Vec3 down(0, -1, at(i+1, j) - at(i+1, j+1));
+			Vec3 left(-1, 0, h01-h11);
+			Vec3 down(0, -1, h10-h11);
 			Vec3 normal2 = left ^ down;
 			
 			avgSquareNormals[j*width + i] = (normal1 + normal2).normalized();
@@ -261,34 +271,14 @@ void HeightMap::computeNormals() {
 		for (int j = 0; j <= height; j++) {
 			Vec3 normal(0, 0, 0);
 			
-			if (i > 0 && j > 0)
-				normal += avgSquareNormals[(j-1)*width + (i-1)];
-			if (i > 0 && j < height)
-				normal += avgSquareNormals[j*width + (i-1)];
-			if (i < width && j > 0)
-				normal += avgSquareNormals[(j-1)*width + i];
-			if (i < width && j < height)
-				normal += avgSquareNormals[j*width + i];
+			for (int k = 0; k < 4; k++)
+				addNormalIfPossible(normal, avgSquareNormals, i - (k%2), j - (k/2));
 			
 			normals[j*(width+1) + i] = normal.normalized();
 		}
 	}
 	
 	delete[] avgSquareNormals;
-}
-
-
-void HeightMap::calculateHighLow() {
-	lowest = data[0];
-	highest = data[0];
-	int s = (width+1) * (height+1);
-
-	for (int i = 0; i < s; i++) {
-		if (data[i] < lowest)
-			lowest = data[i];
-		if (data[i] > highest)
-			highest = data[i];
-	}
 }
 
 

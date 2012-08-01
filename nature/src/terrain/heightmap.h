@@ -25,11 +25,13 @@ public:
 	
 private:
 	void computeNormals();
+	void addNormalIfPossible(Vec3 &dest, Vec3 *normals, int i, int j);
 	
 	// modifies the height of a single grid position, based on certain parameters
 	typedef void (*HeightModifier)(float&,int,int,void*);
 	void applyModifier(HeightModifier modifier, void *params);
 	
+	static void modNothing(float &height, int x, int y, void *params) {};
 	static void modFlatten(float &height, int x, int y, void *params);
 	static void modScale(float &height, int x, int y, void *params);
 	
@@ -40,7 +42,6 @@ private:
 	
 	float lowest;
 	float highest;
-	void calculateHighLow();
 
 public:
 	inline float maxHeight() const { return highest; };
