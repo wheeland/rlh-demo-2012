@@ -35,6 +35,7 @@ public:
 	HeightMap *heightMap;
 	int cleantime;
 	bool upDown[2];
+	bool wireframe;
 	
 	MyScene()
 			: FlyView(Vec3(500, 500, 500)) {
@@ -46,6 +47,7 @@ public:
 		cleantime = 0;
 		generateNewTerrain();
 		upDown[0] = upDown[1] = false;
+		wireframe = false;
 	}
 	
 	virtual ~MyScene() {
@@ -80,8 +82,7 @@ public:
 		heightMap->flatten(500,500,200,600);
 		heightMap->scale(-50, 250);
 		terrain = new Terrain(heightMap);
-//		terrain->setWireframeMode(true);
-//		terrain->detailThreshold *= 0.5f;
+		terrain->detailThreshold *= 0.5f;
 	}
 	
 	virtual void renderScene() {
@@ -121,6 +122,10 @@ public:
 				water = !water;
 			if (code == SDLK_n)
 				generateNewTerrain();
+			if (code == SDLK_x) {
+				wireframe = !wireframe;
+				terrain->setWireframeMode(wireframe);
+			}
 		}
 		if (code == SDLK_o)
 			upDown[0] = down;
