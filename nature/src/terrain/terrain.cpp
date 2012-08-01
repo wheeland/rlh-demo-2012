@@ -70,7 +70,7 @@ void Terrain::cleanupCachedChunks() {
 
 
 Chunk *Terrain::generateChunkData(Terrain *t, const ChunkKey &key) {
-	return new ChunkData(t->heightMap, key, t->_size >> key.level, t->renderStep);
+	return new ChunkData(t->heightMap, key, t->renderStep);
 }
 
 
@@ -166,8 +166,8 @@ void Terrain::render(Vec3 eyePos) {
 
 
 float Terrain::heightAt(float x, float y) {
-	int ix = (int) (x + _size/2);
-	int iy = (int) (y + _size/2);
+	int ix = (int) x;
+	int iy = (int) y;
 	
 	if (ix < 0 || iy < 0 || ix >= _size || iy >= _size)
 		return 0.0f;

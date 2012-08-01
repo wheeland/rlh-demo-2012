@@ -10,13 +10,17 @@ bool ChunkKey::operator==(const ChunkKey &other) const {
 }
 
 
-ChunkKey ChunkKey::childKey(int which, int totalSize) const {
-	int hs = totalSize / 4;
-	int dx = (which % 2) ? hs : -hs;
-	int dy = (which / 2) ? hs : -hs;
-	
-	return ChunkKey(middleX+dx, middleY+dy, level+1);
+ChunkKey ChunkKey::childKey(int which) const {
+	return ChunkKey(2*x + (which%2), 2*y + (which/2), level+1);
 }
+
+
+void ChunkKey::getAbsolutes(int totalSize, int &startX, int &startY, int &size) const {
+	size = totalSize >> level;
+	startX = fac * size;
+	startY = fac * size;
+}
+
 
 /*
 ChunkMap::Node::Node(const ChunkKey &k) 

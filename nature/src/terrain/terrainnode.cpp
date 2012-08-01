@@ -9,9 +9,9 @@
 	
 
 TerrainNode::TerrainNode(Terrain *t, const ChunkKey &chunkKey)
-	: terrain(t), key(chunkKey), totalSize(t->size() >> chunkKey.level),
-	  chunkData(0), children(0), hasChunkData(false)
+	: terrain(t), key(chunkKey), chunkData(0), children(0), hasChunkData(false)
 {
+	key.getAbsolutes(t->size(), xStart, yStart, totalSize);
 }
 
 
@@ -26,24 +26,21 @@ TerrainNode::~TerrainNode() {
 }
 
 
-float TerrainNode::getDistance(Vec3 &pos) {
-	float hs = totalSize / 2.0f;
-	float nearx = fbound(key.middleX-hs, pos.x, key.middleX+hs);
-	float neary = fbound(key.middleY-hs, pos.y, key.middleY+hs);
-	float nearz = terrain->heightAt(nearx, neary);
-	return (Vec3(nearx, neary, nearz) - pos).length();
-}
-
-
 int TerrainNode::render(TerrainRenderOptions *options) {
 	// every call to render() will result in this node or some of its descendants
 	// to have ChunkData
 	hasChunkData = true;
 
-	int count = 0;
-	float dist = getDistance(options->eyePos);	
+	// calculate this chunk's distance to the eye
+	const Vec3 &pos = options->eyePos;
+	float nearx = fbound(xStart, pos.x, xStart + totalSize);
+	float neary = fbound(yStart, pos.y, yStart + totalSize);
+	float nearz = terrain->heightAt(nearx, neary);
+	float dist = (Vec3(nearx, neary, nearz) - pos).length();
+	
 	float detail = totalSize / (dist * ChunkData::CHUNK_SIZE);
 	
+	int count = 0;
 	bool renderChildren = (totalSize != ChunkData::CHUNK_SIZE) 
 							&& (detail > options->threshold);
 	
@@ -56,7 +53,7 @@ int TerrainNode::render(TerrainRenderOptions *options) {
 		children = new TerrainNode*[4];
 
 		for (int i = 0; i < 4; i++)
-			children[i] = new TerrainNode(terrain, key.childKey(i, totalSize));
+			children[i] = new TerrainNode(terrain, key.childKey(i));
 	}
 	
 	// see if all children may have their ChunkData's already (because 
@@ -89,7 +86,7 @@ renderThisChunk:
 
 void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 	glPushMatrix();
-	glTranslatef(key.middleX-totalSize/2, key.middleY-totalSize/2, 0);
+	glTranslatef(xStart, yStart, 0);
 	float scalefac = totalSize / (float)ChunkData::CHUNK_SIZE;
 	glScalef(scalefac, scalefac, 1.0f);
 	

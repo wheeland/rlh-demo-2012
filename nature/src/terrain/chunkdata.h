@@ -15,7 +15,7 @@ class ChunkData;
 
 class ChunkData : public Chunk {
 public:
-	ChunkData(HeightMap *map, const ChunkKey &k, int totalSize, int lUsed = 0, float scale = 1.0f);
+	ChunkData(HeightMap *map, const ChunkKey &k, int lUsed = 0, float scale = 1.0f);
 	virtual ~ChunkData() {};
 	
 	static const int CHUNK_SIZE = 16;

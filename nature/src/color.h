@@ -24,6 +24,18 @@ public:
 		return *this;
 	};
 	
+	Color operator*(float fac) {
+		Color c;
+		c *= fac;
+		return c;
+	};
+	
+	void set(unsigned char r, unsigned char g, unsigned char b) {
+		red = r;
+		green = g;
+		blue = b;
+	};
+	
 	void normalize() {
 		unsigned short max = red;
 		if (green > max)

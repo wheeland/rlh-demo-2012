@@ -23,7 +23,7 @@ bool ChunkData::prevUsed(const ChunkData *d1, const ChunkData *d2) {
 }
 
 
-ChunkData::ChunkData(HeightMap *map, const ChunkKey &k, int totalSize, int lUsed, float scale)
+ChunkData::ChunkData(HeightMap *map, const ChunkKey &k, int lUsed, float scale)
 	: Chunk(k), lastUsed(lUsed),
 	  vertices((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
 #ifndef USE_SHADERS
@@ -33,9 +33,8 @@ ChunkData::ChunkData(HeightMap *map, const ChunkKey &k, int totalSize, int lUsed
 	  terrainIndices((CHUNK_SIZE+1) * CHUNK_SIZE * 2),
 	  ribbonIndices(8*CHUNK_SIZE + 2)
 {
-	key = k;
-	int x1 = key.middleX - totalSize/2 + map->getWidth()/2;
-	int y1 = key.middleY - totalSize/2 + map->getWidth()/2;
+	int x1, y1, totalSize;
+	key.getAbsolutes(map->getWidth(), x1, y1, totalSize);
 	int horscale = totalSize / CHUNK_SIZE;
 	
 	// create terrain vertices

@@ -8,28 +8,38 @@
 
 // Struct that says something about the position and size of some 
 // terrain-related entity, which is layed out in a quadtree.
-// the root node has level = middleX = middleY = 0
+// the root node has level = x = y = 0
 struct ChunkKey {
-	ChunkKey(int x, int y, int l) : middleX(x), middleY(y), level(l) {};
-	ChunkKey() {};
+	ChunkKey(int _x, int _y, int l) : x(_x), y(_y), level(l) {};
+	ChunkKey() : x(0), y(0), level(0) {};
 
-	int middleX;
-	int middleY;
+	int x;
+	int y;
 	int level;
-	
-	bool operator==(const ChunkKey &other) const;
-	
+
 	int operator-(const ChunkKey &other) const {
-		if (middleX != other.middleX)
-			return middleX - other.middleX;
-		if (middleY != other.middleY)
-			return middleY - other.middleY;
-		return level - other.level;
+		if (level != other.level)
+			return level - other.level;
+		if (x != other.x)
+			return x - other.x;
+		return y - other.y;
 	};
 	
-	// returns a key that fits as a child key of this ChunkKey, assuming this
-	// key had the given totalSize.
-	ChunkKey childKey(int which, int totalSize) const;
+	bool operator==(const ChunkKey &other) const {
+		return ((*this - other) == 0);
+	};
+	
+	// returns a key that is a child key of this ChunkKey
+	ChunkKey childKey(int which) const {
+		return ChunkKey(2*x + (which%2), 2*y + (which/2), level+1);
+	};
+	
+	// for the given total size, obtain the absolute extens of this chunk
+	void getAbsolutes(int totalSize, int &startX, int &startY, int &size) {
+		size = totalSize >> level;
+		startX = x * size;
+		startY = y * size;
+	};
 };
 
 

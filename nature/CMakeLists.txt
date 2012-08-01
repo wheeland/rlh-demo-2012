@@ -43,7 +43,6 @@ set(sources
 	src/view.h
 	src/terrain/chunkdata.cpp
 	src/terrain/chunkdata.h
-	src/terrain/chunkmapping.cpp
 	src/terrain/chunkmapping.h
 	src/terrain/surfacechunk.cpp
 	src/terrain/surfacechunk.h
@@ -53,6 +52,7 @@ set(sources
 	src/terrain/terrain.h
 	src/terrain/terrainnode.cpp
 	src/terrain/terrainnode.h
+	src/terrain/terrainsurface.cpp
 	src/terrain/terrainsurface.h
 )
 

@@ -22,12 +22,15 @@ private:
 	void releaseChunkData();
 	void releaseChildrenChunkData();
 	
-	float getDistance(Vec3 &pos);
 	void renderChunkData(TerrainRenderOptions *options);
 	
 	Terrain *terrain;
-	int totalSize;
 	ChunkKey key;
+	
+	// extents of this node
+	int xStart;
+	int yStart;
+	int totalSize;
 	
 	// either one of those two must be non-null
 	ChunkData *chunkData;
