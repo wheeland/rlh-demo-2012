@@ -35,7 +35,7 @@ struct ChunkKey {
 	};
 	
 	// for the given total size, obtain the absolute extens of this chunk
-	void getAbsolutes(int totalSize, int &startX, int &startY, int &size) {
+	void getAbsolutes(int totalSize, int &startX, int &startY, int &size) const {
 		size = totalSize >> level;
 		startX = x * size;
 		startY = y * size;

@@ -10,6 +10,7 @@ struct TerrainRenderOptions;
 #include <terrain/terrainnode.h>
 #include <terrain/chunkdata.h>
 #include <terrain/chunkmapping.h>
+#include <terrain/terrainsurface.h>
 #include <terrain/surfacechunk.h>
 #include <vec3.h>
 
@@ -53,6 +54,9 @@ protected:
 	TerrainNode *rootNode;
 	float scale;
 	int _size;
+	
+	SimpleList<Texture2D*> _surfaceTextures;
+	SimpleList<TerrainSurface*> _surfaces;
 
 private:
 	// render options
@@ -69,7 +73,17 @@ private:
 	static void clearChunks(ChunkMap &map);
 	Chunk *getChunk(const ChunkKey &key, ChunkMap &active, ChunkMap &cached, ChunkGenerator g, ChunkMap& jobs, bool wait);
 	static void releaseChunk(Chunk *chunk, ChunkMap &active, ChunkMap &cached);
-	
+
+	// active and cached ChunkData
+	int maxCachedChunkBytes;
+	ChunkMap activeChunkData;
+	ChunkMap cachedChunkData;
+
+	// active and cached SurfaceChunks
+	ChunkMap activeSurfaceChunks;
+	ChunkMap cachedSurfaceChunks;
+
+private:
 	// job to retrieve Chunk in a seperate thread, if requested
 	class ChunkJob : public Job {
 	protected:
@@ -85,16 +99,12 @@ private:
 		virtual void run();
 		virtual void done();
 	};
-
-	int maxCachedChunkBytes;
-	ChunkMap activeChunkData;
-	ChunkMap cachedChunkData;
+	
+	// these jobs are store in those two maps:
 	ChunkMap chunkDataJobs;
-
-	ChunkMap activeSurfaceChunks;
-	ChunkMap cachedSurfaceChunks;
 	ChunkMap surfaceChunkJobs;
 	
+	// queues for all kind of jobs issued by the terrain
 	JobQueue jobsToDo;
 	JobQueue jobsDone;
 	SimpleList<WorkerThread*> workerThreads;

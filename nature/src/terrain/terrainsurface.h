@@ -39,6 +39,7 @@ protected:
 
 	
 public:
+	// The given bitmap has to be 2^x+1 * 2^x+1 in size!
 	TerrainSurface(Bitmap *intensityMap, Texture2D *groundTexture, float spacing);
 	~TerrainSurface();
 	
