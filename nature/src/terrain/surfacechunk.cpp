@@ -1,20 +1,22 @@
 #include <terrain/surfacechunk.h>
 
+#include <cstdio>
 
 
-SurfaceChunk::SurfaceChunk(const SimpleList<TerrainSurface*> &surfaces, const ChunkKey &k)
-	: Chunk(k), _surfaces(surfaces.size())
+SurfaceChunk::SurfaceChunk(const SimpleList<TerrainSurface*> &surfaces, const ChunkKey &k, int lUsed)
+	: Chunk(k, lUsed), _surfaces(surfaces.size()), _memorySize(0), _refCount(0)
 {
 	for (int i = 0; i < surfaces.size(); i++) {
-		Surface s;
-		s.surface = surfaces[i];
-		s.intensityMap = new Texture2D(surfaces[i]->intensityMap(key));
-		_surfaces.add(s);
+		Bitmap *intMap = surfaces[i]->intensityMap(key);
+		_surfaces.add(Surface(surfaces[i], new Texture2D(intMap, true)));
+
+		_memorySize += intMap->memorySize() + 20;
 	}
 	
 #ifndef USE_SHADERS
 	_blendedTexture = 0;
 	buildBlendedTexture();
+	_memorySize += SIZE*SIZE*3;
 #endif
 }
 
@@ -28,6 +30,11 @@ SurfaceChunk::~SurfaceChunk() {
 	for (int i = 0; i < _surfaces.size(); i++) {
 		delete _surfaces[i].intensityMap;
 	}
+}
+
+
+int SurfaceChunk::memorySize() const {
+	return _memorySize;
 }
 
 

@@ -50,10 +50,17 @@ struct ChunkKey {
 // base class for different type of chunk data
 class Chunk {
 public:
-	inline Chunk(const ChunkKey &k) : key(k) {};
+	inline Chunk(const ChunkKey &k, int lUsed = 0) : key(k), lastUsed(lUsed) {};
 	virtual ~Chunk() {};
 	
 	ChunkKey key;
+	int lastUsed;
+	
+	virtual int memorySize() const = 0;
+	
+	static int prevUsed_c(const void *d1, const void *d2) {
+		return (*((Chunk**)d1))->lastUsed - (*((Chunk**)d2))->lastUsed;
+	};
 };
 
 /*

@@ -5,7 +5,7 @@
 #include <cfloat>
 
 
-int ChunkData::bytesPerChunk() {
+int ChunkData::memorySize() const {
 	return 
 		(CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3 * sizeof(float)
 #ifndef USE_SHADERS
@@ -18,13 +18,8 @@ int ChunkData::bytesPerChunk() {
 }
 
 
-bool ChunkData::prevUsed(const ChunkData *d1, const ChunkData *d2) {
-	return d1->lastUsed < d2->lastUsed;
-}
-
-
 ChunkData::ChunkData(HeightMap *map, const ChunkKey &k, int lUsed, float scale)
-	: Chunk(k), lastUsed(lUsed),
+	: Chunk(k, lUsed),
 	  vertices((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
 #ifndef USE_SHADERS
 	  normals((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),

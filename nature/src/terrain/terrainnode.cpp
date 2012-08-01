@@ -183,8 +183,11 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 bool TerrainNode::chunkDataAvailable(bool force) {
 	if (!chunkData)
 		chunkData = terrain->getChunkData(key, force);
-	if (!surfaceChunk)
+	if (!surfaceChunk) {
 		surfaceChunk = terrain->getSurfaceChunk(key, force);
+		if (surfaceChunk)
+			surfaceChunk->ref();
+	}
 	
 	return (chunkData && surfaceChunk);
 }
@@ -208,7 +211,12 @@ void TerrainNode::releaseChunkData() {
 	if (chunkData) {
 		terrain->releaseChunkData(chunkData);
 	}
+	if (surfaceChunk) {
+		surfaceChunk->unref();
+		terrain->releaseSurfaceChunk(surfaceChunk);
+	}
 	chunkData = 0;
+	surfaceChunk = 0;
 	
 	hasChunkData = false;
 }

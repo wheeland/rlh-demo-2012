@@ -8,7 +8,7 @@ Terrain::Terrain(HeightMap *hm)
 	: heightMap(hm), _size(hm->getWidth()), renderStep(0), 
 	  showWireframe(false), wireframeThickness(1.0f), 
 	  detailThreshold(0.05f), scale(1.0f),
-	  maxCachedChunkBytes(8 << 24),
+	  maxCachedChunkBytes(1 << 20),
 	  workerThreads(5)
 {
 	rootNode = new TerrainNode(this, ChunkKey(0, 0, 0));
@@ -80,33 +80,36 @@ void Terrain::clearChunks(ChunkMap &map) {
 }
 
 
-void Terrain::cleanupCachedChunks() {
-	int bytesPerChunk = ChunkData::bytesPerChunk();
-	int currSize = cachedChunkData.size() * bytesPerChunk;
-/*
-	printf("cleanupCachedChunks(): %d / %d kB (%d chunks total).\n", 
-			currSize>>10, maxCachedChunkBytes>>10, activeChunkData.size()+cachedChunkData.size());
-*/
-	if (currSize >= maxCachedChunkBytes) {
-		int toDelete = (currSize - maxCachedChunkBytes + bytesPerChunk-1) / bytesPerChunk;
-		
-		// gather all cached chunk data into list and sort them by last-used
-		void** chunks = new void*[cachedChunkData.size()];
-		int chunksSize = 0;
-		for (ChunkMap::Iterator it(cachedChunkData); it.hasNext();)
-			chunks[chunksSize++] = it.next();
-		qsort(chunks, chunksSize, sizeof(void*), ChunkData::prevUsed_c);
-		
-		for (int i = 0; i < toDelete; i++) {
-	//		printf("%d%c", allCachedChunks[i]->lastUsed, (i%10 == 9) ? '\n' : '\t');
-			ChunkData *cd = (ChunkData*) chunks[i];
-			cachedChunkData.remove(cd->key);
-			delete cd;
-		}
-		
-		delete chunks;
-	//	printf("\ndeleted %d cached chunks (step=%d)\n", toDelete, renderStep);
+unsigned int Terrain::removeLRU(ChunkMap &map, unsigned int maxSize) {
+	void **chunks = new void*[map.size()];
+	unsigned int currIndex = 0, totalSize = 0, currSize;
+	
+	// gather all chunks
+	for (ChunkMap::Iterator it(map); it.hasNext();) {
+		Chunk *c = (Chunk*) it.next();
+		chunks[currIndex++] = c;
+		totalSize += c->memorySize();
 	}
+	qsort(chunks, currIndex, sizeof(void*), Chunk::prevUsed_c);
+	
+	// delete oldest chunks, until memory bound is reached
+	currIndex = 0;
+	currSize = totalSize;
+	while (currSize > maxSize) {
+		Chunk *c = (Chunk*) chunks[currIndex++];
+		map.remove(c->key);
+		currSize -= c->memorySize();
+		delete c;
+	}
+	
+	delete [] chunks;
+	return totalSize;
+}
+
+
+void Terrain::cleanupCachedChunks() {
+	removeLRU(cachedChunkData, maxCachedChunkBytes);
+	removeLRU(cachedSurfaceChunks, maxCachedChunkBytes);
 }
 
 
@@ -116,7 +119,7 @@ Chunk *Terrain::generateChunkData(Terrain *t, const ChunkKey &key) {
 
 
 Chunk *Terrain::generateSurfaceChunk(Terrain *t, const ChunkKey &key) {
-	return new SurfaceChunk(t->_surfaces, key);
+	return new SurfaceChunk(t->_surfaces, key, t->renderStep);
 }
 
 
@@ -154,16 +157,6 @@ Chunk *Terrain::getChunk(const ChunkKey &key, ChunkMap &active, ChunkMap &cached
 }
 
 
-void Terrain::releaseChunk(Chunk *chunk, ChunkMap &active, ChunkMap &cached) {
-	const ChunkKey &key = chunk->key;
-	
-	if (active.contains(key)) {
-		active.remove(key);
-		cached[key] = chunk;
-	}
-}
-
-
 ChunkData *Terrain::getChunkData(const ChunkKey &key, bool waitUntilComputed) {
 	return (ChunkData*) getChunk(key, activeChunkData, cachedChunkData, 
 			generateChunkData, chunkDataJobs, waitUntilComputed);
@@ -178,12 +171,22 @@ SurfaceChunk *Terrain::getSurfaceChunk(const ChunkKey &key, bool waitUntilComput
 
 
 void Terrain::releaseChunkData(ChunkData *data) {
-	releaseChunk(data, activeChunkData, cachedChunkData);
+	const ChunkKey &key = data->key;
+	
+	if (activeChunkData.contains(key)) {
+		activeChunkData.remove(key);
+		cachedChunkData[key] = data;
+	}
 }
 
 
 void Terrain::releaseSurfaceChunk(SurfaceChunk *surface) {
-	releaseChunk(surface, activeSurfaceChunks, cachedSurfaceChunks);
+	const ChunkKey &key = surface->key;
+	
+	if (surface->refCount() <= 0 && activeSurfaceChunks.contains(key)) {
+		activeSurfaceChunks.remove(key);
+		cachedSurfaceChunks[key] = surface;
+	}
 }
 
 

@@ -28,6 +28,9 @@ Texture2D *Texture2D::fromFile(const char *path) {
 Texture2D::~Texture2D() {
 	if (ownBitmap)
 		delete _bitmap;
+	if (glTexGenerated) {
+		glDeleteTextures(1, &glTex);
+	}
 }
 
 

@@ -20,8 +20,6 @@ public:
 	
 	static const int CHUNK_SIZE = 16;
 	
-	int lastUsed;
-	
 	SimpleList<float> vertices;
 	SimpleList<unsigned short> wireframeIndices;
 	SimpleList<unsigned short> terrainIndices;
@@ -31,11 +29,7 @@ public:
 	SimpleList<float> normals;
 #endif
 	
-	static int bytesPerChunk();
-	static bool prevUsed(const ChunkData *d1, const ChunkData *d2);
-	static int prevUsed_c(const void *d1, const void *d2) {
-		return (*((ChunkData**)d1))->lastUsed - (*((ChunkData**)d2))->lastUsed;
-	};
+	virtual int memorySize() const;
 	
 private:
 	void addToVector(SimpleList<float> &vec, float x, float y, float z);

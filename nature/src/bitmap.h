@@ -24,6 +24,7 @@ public:
 	inline unsigned int height() { return h; };
 	inline unsigned int bytesPerPixel() { return bpp; };
 	inline unsigned char *pixels() { return data; };
+	unsigned int memorySize() { return w*h*bpp; };
 };
 
 

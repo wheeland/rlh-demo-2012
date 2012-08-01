@@ -70,9 +70,9 @@ private:
 	static Chunk *generateSurfaceChunk(Terrain *t, const ChunkKey &key);
 	
 	// Methods for Chunk caching mechanism
-	static void clearChunks(ChunkMap &map);
+	void clearChunks(ChunkMap &map);
+	static unsigned int removeLRU(ChunkMap &map, unsigned int maxSize);
 	Chunk *getChunk(const ChunkKey &key, ChunkMap &active, ChunkMap &cached, ChunkGenerator g, ChunkMap& jobs, bool wait);
-	static void releaseChunk(Chunk *chunk, ChunkMap &active, ChunkMap &cached);
 
 	// active and cached ChunkData
 	int maxCachedChunkBytes;
