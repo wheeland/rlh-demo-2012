@@ -112,12 +112,20 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
 	
 	// automatic generation of texture coordinates
+	float planeX = 0.0f, planeY = 0.0f, planeFac = 1.0f / (ChunkData::CHUNK_SIZE);
+	if (key.level % 2) {
+		planeFac *= 0.5f;
+		if (key.x % 2)
+			planeX = 0.5f;
+		if (key.y % 2)
+			planeY = 0.5f;
+	}
 	glEnable(GL_TEXTURE_GEN_S);
 	glEnable(GL_TEXTURE_GEN_T);
 	glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
 	glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
-	float planeS[] = {1.0f / ChunkData::CHUNK_SIZE, 0, 0, 0};
-	float planeT[] = {0, 1.0f / ChunkData::CHUNK_SIZE, 0, 0};
+	float planeS[] = {planeFac, 0, 0, planeX};
+	float planeT[] = {0, planeFac, 0, planeY};
 	glTexGenfv(GL_S, GL_OBJECT_PLANE, planeS);
 	glTexGenfv(GL_T, GL_OBJECT_PLANE, planeT);
 #endif

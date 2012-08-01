@@ -171,7 +171,8 @@ ChunkData *Terrain::getChunkData(const ChunkKey &key, bool waitUntilComputed) {
 
 
 SurfaceChunk *Terrain::getSurfaceChunk(const ChunkKey &key, bool waitUntilComputed) {
-	return (SurfaceChunk*) getChunk(key, activeSurfaceChunks, cachedSurfaceChunks, 
+	const ChunkKey k = (key.level % 2) ? key.parentKey() : key;
+	return (SurfaceChunk*) getChunk(k, activeSurfaceChunks, cachedSurfaceChunks, 
 			generateSurfaceChunk, surfaceChunkJobs, waitUntilComputed);
 }
 
