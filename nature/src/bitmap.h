@@ -2,8 +2,6 @@
 #define __BITMAP_H__
 
 
-#include <string>
-
 class SDL_Surface;
 
 
@@ -15,10 +13,12 @@ protected:
 	unsigned char *data;
 
 public:
-	static Bitmap *fromFile(std::string path);
+	static Bitmap *fromFile(const char *path);
 	Bitmap(const SDL_Surface &surface);
 	Bitmap(int _w, int _h, int _bpp);
 	~Bitmap();
+	
+	void saveToBmp(const char *path);
 	
 	inline unsigned int width() { return w; };
 	inline unsigned int height() { return h; };

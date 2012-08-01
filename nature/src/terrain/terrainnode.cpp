@@ -9,7 +9,7 @@
 	
 
 TerrainNode::TerrainNode(Terrain *t, const ChunkKey &chunkKey)
-	: terrain(t), key(chunkKey), chunkData(0), children(0), hasChunkData(false)
+	: terrain(t), key(chunkKey), chunkData(0), surfaceChunk(0), children(0), hasChunkData(false)
 {
 	key.getAbsolutes(t->size(), xStart, yStart, totalSize);
 }
@@ -72,8 +72,7 @@ renderThisChunk:
 	// render chunk - may it be because we dont need to render in higher detail,
 	// or because the children don't yet have their ChunkNodes.
 	// if we ourself dont have our ChunkData yet, we must wait for it.
-	if (!chunkData)
-		chunkData = terrain->getChunkData(key, true);
+	chunkDataAvailable(true);
 	renderChunkData(options);
 	
 	// if we have children which should not be rendered, free their chunk data
@@ -104,6 +103,23 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 #ifndef USE_SHADERS
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glNormalPointer(GL_FLOAT, 0, &chunkData->normals[0]);
+	
+	glEnable(GL_TEXTURE_2D);
+	glBindTexture(GL_TEXTURE_2D, surfaceChunk->blendedTexture()->glTexture());
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+	
+	// automatic generation of texture coordinates
+	glEnable(GL_TEXTURE_GEN_S);
+	glEnable(GL_TEXTURE_GEN_T);
+	glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
+	glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
+	float planeS[] = {1.0f / ChunkData::CHUNK_SIZE, 0, 0, 0};
+	float planeT[] = {0, 1.0f / ChunkData::CHUNK_SIZE, 0, 0};
+	glTexGenfv(GL_S, GL_OBJECT_PLANE, planeS);
+	glTexGenfv(GL_T, GL_OBJECT_PLANE, planeT);
 #endif
 	
 	glDrawElements(GL_TRIANGLE_STRIP, chunkData->terrainIndices.size(), 
@@ -137,9 +153,12 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 		}
 		glEnd();
 	}
-	
+#endif	// terrain_visualize_normals
+
 	glDisableClientState(GL_NORMAL_ARRAY);
-#endif
+	glBindTexture(GL_TEXTURE_2D, 0);
+	glDisable(GL_TEXTURE_GEN_S);
+	glDisable(GL_TEXTURE_GEN_T);
 #endif
 	
 	glDisableClientState(GL_VERTEX_ARRAY);
@@ -153,11 +172,13 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
  * Generates the vertex array for all terrain vertices, as well as index arrays
  * for rendering the terrain and a ribbon next to the terrain
  */
-bool TerrainNode::chunkDataAvailable() {
-	if (chunkData != 0)
-		return true;
+bool TerrainNode::chunkDataAvailable(bool force) {
+	if (!chunkData)
+		chunkData = terrain->getChunkData(key, force);
+	if (!surfaceChunk)
+		surfaceChunk = terrain->getSurfaceChunk(key, force);
 	
-	return ((chunkData = terrain->getChunkData(key, false)) != 0);
+	return (chunkData && surfaceChunk);
 }
 
 

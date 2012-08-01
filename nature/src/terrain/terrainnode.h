@@ -8,6 +8,7 @@ class TerrainNode;
 #include <vec3.h>
 #include <terrain/terrain.h>
 #include <terrain/chunkdata.h>
+#include <terrain/surfacechunk.h>
 
 
 
@@ -18,7 +19,7 @@ public:
 	int render(TerrainRenderOptions *options);
 	
 private:
-	bool chunkDataAvailable();
+	bool chunkDataAvailable(bool force = false);
 	void releaseChunkData();
 	void releaseChildrenChunkData();
 	
@@ -34,6 +35,8 @@ private:
 	
 	// either one of those two must be non-null
 	ChunkData *chunkData;
+	SurfaceChunk *surfaceChunk;
+	
 	TerrainNode **children;
 	
 	// does this node or any of its descendants still have ChunkData?

@@ -46,6 +46,11 @@ public:
 		generateNewTerrain();
 	}
 	
+	virtual ~MyScene() {
+		delete terrain;
+		delete heightMap;
+	}
+	
 	virtual View *time(int t) {
 		cleantime += t;
 		if (cleantime > 4000) {
@@ -64,13 +69,13 @@ public:
 		unsigned int seed = SDL_GetTicks();
 		printf("generating diamondSquare(1024, %d, 600, 1.2)\n", seed);
 		heightMap = HeightMap::diamondSquare(1024, seed, 600, 1.2);
-		heightMap->scale(0, 1);
-		heightMap->addElevation(500, 350, 650, 450, 150, 1);
-		heightMap->addElevation(350, 550, 400, 650, 100, 1);
+		heightMap->scale(-0.2, 1);
+//		heightMap->addElevation(550, 550, 450, 450, 150, 0.8);
+		heightMap->flatten(500,500,550);
 		heightMap->scale(-50, 250);
 		terrain = new Terrain(heightMap);
-		terrain->setWireframeMode(true);
-		terrain->detailThreshold *= 0.5f;
+//		terrain->setWireframeMode(true);
+//		terrain->detailThreshold *= 0.5f;
 	}
 	
 	virtual void renderScene() {
@@ -141,6 +146,8 @@ int main(int argc, char** argv) {
 		
 		draw();
 	}
+	
+	delete currView;
 	
 	/* finish everything */
 	SDL_Quit();

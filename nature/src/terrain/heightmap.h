@@ -18,6 +18,7 @@ public:
 	static HeightMap *diamondSquare(int size, unsigned int seed, float heightScale, float h);
 	
 	void addElevation(float x1, float y1, float x2, float y2, float r, float max);
+	void flatten(float x, float y, float radius);
 	void scale(float low, float high);
 	
 	bool coordValid(int x, int y);
@@ -29,6 +30,15 @@ private:
 	int height;
 	float *data;
 	Vec3 *normals;
+	
+	float lowest;
+	float highest;
+	void calculateHighLow();
+
+public:
+	inline float maxHeight() const { return highest; };
+	inline float minHeight() const { return lowest; };
+	inline float heightRange() const { return highest-lowest; };
 };
 
 #endif /* __HEIGHTMAP_H__ */

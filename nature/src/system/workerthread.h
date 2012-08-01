@@ -15,12 +15,18 @@ protected:
 	JobQueue &jobs;
 	JobQueue &finished;
 	bool done;
+	unsigned int startTime;
+	unsigned int runTime;
 	
 	static int run(void *data) {
 		WorkerThread *thread = (WorkerThread*) data;
+		thread->startTime = SDL_GetTicks();
+		thread->runTime = 0;
 		
 		while (!thread->done) {
 			Job *job = thread->jobs.get();
+			
+			int start = SDL_GetTicks();
 			job->run();
 			if (job->notifyPolicy == Job::INSTANTLY) {
 				job->done();
@@ -28,6 +34,7 @@ protected:
 			} else {
 				thread->finished.add(job);
 			}
+			thread->runTime += (SDL_GetTicks()-start);
 		}
 	};
 
@@ -45,6 +52,11 @@ public:
 	
 	void terminate() {
 		done = true;
+		int totalTime = SDL_GetTicks() - startTime;
+		
+		printf("WorkerThread: %d%% load in %d.%03d seconds.\n",
+				(runTime*100) / totalTime, totalTime/1000, totalTime%1000);
+		
 		SDL_KillThread(thread);
 	};
 };

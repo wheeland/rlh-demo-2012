@@ -21,6 +21,7 @@ protected:
 
 public:
 	Texture2D(Bitmap *bm, bool deleteBitmap = false);
+	static Texture2D *fromFile(const char *path);
 	~Texture2D();
 	
 	inline unsigned int width() { return w; };

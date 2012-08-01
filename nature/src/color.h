@@ -3,18 +3,15 @@
 
 struct Color {
 public:
-	unsigned short red;
-	unsigned short green;
-	unsigned short blue;
+	unsigned int red;
+	unsigned int green;
+	unsigned int blue;
 	
 	Color() : red(0), green(0), blue(0) {};
-	Color(unsigned short r, unsigned short g, unsigned short b) : red(r), green(g), blue(b) {};
+	Color(unsigned int r, unsigned int g, unsigned int b) : red(r), green(g), blue(b) {};
 	
 	Color& operator+=(const Color &other) {
-		red += other.red;
-		green += other.green;
-		blue += other.blue;
-		return *this;
+		return addColor(other);
 	};
 	
 	Color &operator*=(float fac) {
@@ -30,6 +27,13 @@ public:
 		return c;
 	};
 	
+	Color &addColor(const Color &other, int fac = 1) {
+		red += other.red * fac;
+		green += other.green * fac;
+		blue += other.blue * fac;
+		return *this;
+	};
+	
 	void set(unsigned char r, unsigned char g, unsigned char b) {
 		red = r;
 		green = g;
@@ -37,7 +41,7 @@ public:
 	};
 	
 	void normalize() {
-		unsigned short max = red;
+		unsigned int max = red;
 		if (green > max)
 			max = green;
 		if (blue > max)

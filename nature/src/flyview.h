@@ -8,6 +8,8 @@
 
 class FlyView : public View {
 public:
+	virtual ~FlyView() {};
+	
 	virtual View *key(int code, bool down);
 	virtual void mouseMove(int dx, int dy);
 	virtual void render();

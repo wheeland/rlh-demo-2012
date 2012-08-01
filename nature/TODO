@@ -7,3 +7,8 @@
 	-> konstruktion in seperatem thread, job-done in globale queue
 	-> zwischen rendersteps werden job-done events an absender gepusht
 
+
+size-reduction:
+	- heightmap.cpp
+	- SurfaceChunk::blendTextures (eh nur für non-shader)
+	- Color

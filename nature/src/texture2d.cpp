@@ -19,6 +19,12 @@ Texture2D::Texture2D(Bitmap *bm, bool deleteBitmap) {
 }
 
 
+Texture2D *Texture2D::fromFile(const char *path) {
+	Bitmap *bm = Bitmap::fromFile(path);
+	return bm ? new Texture2D(bm, true) : 0;
+}
+
+
 Texture2D::~Texture2D() {
 	if (ownBitmap)
 		delete _bitmap;

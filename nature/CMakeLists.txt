@@ -65,4 +65,4 @@ target_link_libraries(${target}
     ${SDLTTF_LIBRARY}
 )
 
-set(CMAKE_CXX_FLAGS "-Os")
+set(CMAKE_CXX_FLAGS "-g")

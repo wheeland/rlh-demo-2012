@@ -1,6 +1,8 @@
 #include <terrain/terrain.h>
 #include <util.h>
 
+#include <cmath>
+
 
 Terrain::Terrain(HeightMap *hm) 
 	: heightMap(hm), _size(hm->getWidth()), renderStep(0), 
@@ -11,6 +13,45 @@ Terrain::Terrain(HeightMap *hm)
 {
 	rootNode = new TerrainNode(this, ChunkKey(0, 0, 0));
 	workerThreads.add(new WorkerThread(jobsToDo, jobsDone));
+	
+	_surfaceTextures.add(Texture2D::fromFile("data/grass.jpg"));
+	_surfaceTextures.add(Texture2D::fromFile("data/rock.jpg"));
+	_surfaceTextures.add(Texture2D::fromFile("data/snow.jpg"));
+	
+	// intensity maps
+	Bitmap *grassIntensity = new Bitmap(_size+1, _size+1, 1);
+	Bitmap *rockIntensity = new Bitmap(_size+1, _size+1, 1);
+	Bitmap *snowIntensity = new Bitmap(_size+1, _size+1, 1);
+	unsigned char *ptrGrass = grassIntensity->pixels();
+	unsigned char *ptrRock = rockIntensity->pixels();
+	unsigned char *ptrSnow = snowIntensity->pixels();
+	
+	float grassMin = hm->minHeight() + hm->heightRange() * 0.1f;
+	float grassRange = hm->heightRange() * 0.6f;
+	float snowMin = hm->minHeight() + hm->heightRange() * 0.85f;
+	float snowRange = hm->heightRange() * 0.2f;
+	
+	for (int j = 0; j <= _size; j++) {
+		for (int i = 0; i <= _size; i++) {
+			float height = hm->at(i, j);
+			float steep = 1.0f - hm->normalAt(i, j) * Vec3(0,0,1);
+			
+			float rockVal = 0.05 + 0.95*sqrt(steep);
+			*(ptrRock++) = (rockVal > 0) ? rockVal*250 : 0;
+			
+			float relHeight = (height - grassMin) / grassRange - 0.5f;
+			float val = 1.0f - 4*relHeight*relHeight;
+			*(ptrGrass++) = (val > 0) ? val*40 : 0;
+			
+			float snowRel = (height - snowMin) / snowRange;
+			snowRel -= steep;
+			*(ptrSnow++) = (snowRel > 0) ? 100+snowRel*150 : 0;
+		}
+	}
+	
+	_surfaces.add(new TerrainSurface(grassIntensity, _surfaceTextures[0], 50.0f));
+	_surfaces.add(new TerrainSurface(rockIntensity, _surfaceTextures[1], 30.0f));
+	_surfaces.add(new TerrainSurface(snowIntensity, _surfaceTextures[2], 30.0f));
 }
 
 
@@ -75,7 +116,7 @@ Chunk *Terrain::generateChunkData(Terrain *t, const ChunkKey &key) {
 
 
 Chunk *Terrain::generateSurfaceChunk(Terrain *t, const ChunkKey &key) {
-	return 0; // TODO
+	return new SurfaceChunk(t->_surfaces, key);
 }
 
 

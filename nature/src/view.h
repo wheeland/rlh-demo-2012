@@ -4,6 +4,8 @@
 
 class View {
 public:
+	virtual ~View() {};
+	
 	virtual View *key(int code, bool down) = 0;
 	virtual void mouseMove(int dx, int dy) = 0;
 	virtual void render() = 0;

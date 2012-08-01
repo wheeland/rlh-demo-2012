@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstring>
 #include <cfloat>
+#include <cstdio>
 
 
 
@@ -132,6 +133,7 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 	result->data = fa;
 	result->normals = 0;
 	result->computeNormals();
+	result->calculateHighLow();
 	
 	return result;
 }
@@ -148,28 +150,38 @@ void HeightMap::addElevation(float x1, float y1, float x2, float y2, float r, fl
 			at(i, j) *= 1 + fac;
 		}
 	}
+	
+	calculateHighLow();
+}
+
+
+void HeightMap::flatten(float x, float y, float radius) {
+	float delta = exp(-1);
+	for (int i = 0; i <= width; i++) {
+		for (int j = 0; j <= height; j++) {
+			float reldist = fdist(x, y, i, j) / radius;
+			float fac = exp(-reldist*reldist) - delta;
+			at(i, j) *= (fac > 0) ? fac : 0;
+		}
+	}
+	
+	calculateHighLow();
 }
 
 
 void HeightMap::scale(float low, float high) {
-	float min = FLT_MAX;
-	float max = -FLT_MAX;
-	int s = (width+1) * (height+1);
-
-	for (int i = 0; i < s; i++) {
-		if (data[i] < min)
-			min = data[i];
-		if (data[i] > max)
-			max = data[i];
-	}
-	
-	float range = max-min;
+	calculateHighLow();
+	float range = highest - lowest;
 	float desiredRange = high-low;
 	float d = desiredRange / range;
+	int s = (width+1)*(height+1);
 
 	for (int i = 0; i < s; i++) {
-		data[i] = low + d * (data[i] - min);
+		data[i] = low + d * (data[i] - lowest);
 	}
+	
+	highest = high;
+	lowest = low;
 }
 
 
@@ -212,6 +224,20 @@ void HeightMap::computeNormals() {
 	}
 	
 	delete[] avgSquareNormals;
+}
+
+
+void HeightMap::calculateHighLow() {
+	lowest = data[0];
+	highest = data[0];
+	int s = (width+1) * (height+1);
+
+	for (int i = 0; i < s; i++) {
+		if (data[i] < lowest)
+			lowest = data[i];
+		if (data[i] > highest)
+			highest = data[i];
+	}
 }
 
 

@@ -160,3 +160,8 @@ was offert base-klasse:
 dafür braucht es:
 	int compare(int index, int index);
 	int compare(int index, void *key);
+
+
+Terrain-Rendering:
+erst zurückschalten auf höhere node, wenn der entsprechende ChunkData noch da ist!
+(ist er das nicht immer, solange children gerendert werden?)

@@ -4,8 +4,8 @@
 #include <SDL/SDL_image.h>
 
 
-Bitmap *Bitmap::fromFile(std::string path) {
-	SDL_Surface *image = IMG_Load(path.c_str());
+Bitmap *Bitmap::fromFile(const char *path) {
+	SDL_Surface *image = IMG_Load(path);
 	if (!image)
 		return 0;
 	
@@ -49,6 +49,30 @@ Bitmap::Bitmap(const SDL_Surface &surface) {
 			line += surface.pitch;
 		}
 	}
+}
+
+
+void Bitmap::saveToBmp(const char *path) {
+	unsigned char *useData = data;
+	
+	if (bpp == 1) {
+		int wh = w*h;
+		useData = new unsigned char[wh*3];
+		unsigned char *src = data;
+		unsigned char *dest = useData;
+		for (int i = 0; i < wh; i++) {
+			dest[0] = dest[1] = dest[2] = *src;
+			dest += 3;
+			src++;
+		}
+	}
+	
+	SDL_Surface *s = SDL_CreateRGBSurfaceFrom(useData, w, h, 24, 3*w, 0xFF, 0xFF00, 0xFF0000, 0);
+	SDL_SaveBMP(s, path);
+	SDL_FreeSurface(s);
+	
+	if (bpp == 1)
+		delete [] useData;
 }
 
 
