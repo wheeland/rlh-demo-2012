@@ -139,6 +139,66 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 }
 
 
+
+void HeightMap::applyModifier(HeightModifier modifier, void *params) {
+	float newMin = FLT_MAX;
+	float newMax = -FLT_MAX;
+	
+	for (int i = 0; i <= width; i++) {
+		for (int j = 0; j <= height; j++) {
+			float &height = at(i, j);
+			modifier(height, i, j, params);
+			
+			if (height < newMin)
+				newMin = height;
+			if (height > newMax)
+				newMax = height;
+		}
+	}
+	
+	lowest = newMin;
+	highest = newMax;
+}
+
+
+struct FlattenParams {
+	float x;
+	float y;
+	float radius1;
+	float radius2;
+};
+
+
+void HeightMap::modFlatten(float &height, int x, int y, void *params) {
+	FlattenParams *info = (FlattenParams*) params;
+	float dist = fdist(x, y, info->x, info->y);
+	
+	if (dist < info->radius1)
+		return;
+	
+	if (dist < info->radius2) {
+		float reldist = (dist - info->radius1) / (info->radius2 - info->radius1);
+		reldist *= 2;
+		height *= exp(-reldist*reldist);
+		return;
+	}
+	
+	height = 0;
+}
+
+
+struct ScaleParams {
+	float oldLow;
+	float newLow;
+	float factor;
+};
+
+void HeightMap::modScale(float &height, int x, int y, void *params) {
+	ScaleParams *sParams = (ScaleParams*) params;
+	height = sParams->newLow + sParams->factor * (height - sParams->oldLow);
+}
+
+/*
 void HeightMap::addElevation(float x1, float y1, float x2, float y2, float r, float max) {
 	float centerDist = fdist(x1, y1, x2, y2);
 	
@@ -153,35 +213,26 @@ void HeightMap::addElevation(float x1, float y1, float x2, float y2, float r, fl
 	
 	calculateHighLow();
 }
+*/
 
-
-void HeightMap::flatten(float x, float y, float radius) {
-	float delta = exp(-1);
-	for (int i = 0; i <= width; i++) {
-		for (int j = 0; j <= height; j++) {
-			float reldist = fdist(x, y, i, j) / radius;
-			float fac = exp(-reldist*reldist) - delta;
-			at(i, j) *= (fac > 0) ? fac : 0;
-		}
-	}
+void HeightMap::flatten(float x, float y, float r1, float r2) {
+	FlattenParams params;
+	params.x = x;
+	params.y = y;
+	params.radius1 = r1;
+	params.radius2 = r2;
 	
-	calculateHighLow();
+	applyModifier(modFlatten, &params);
 }
 
 
 void HeightMap::scale(float low, float high) {
-	calculateHighLow();
-	float range = highest - lowest;
-	float desiredRange = high-low;
-	float d = desiredRange / range;
-	int s = (width+1)*(height+1);
+	ScaleParams params;
+	params.oldLow = lowest;
+	params.newLow = low;
+	params.factor = (high-low) / (highest-lowest);
 
-	for (int i = 0; i < s; i++) {
-		data[i] = low + d * (data[i] - lowest);
-	}
-	
-	highest = high;
-	lowest = low;
+	applyModifier(modScale, &params);
 }
 
 

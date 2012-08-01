@@ -17,14 +17,21 @@ public:
 	
 	static HeightMap *diamondSquare(int size, unsigned int seed, float heightScale, float h);
 	
-	void addElevation(float x1, float y1, float x2, float y2, float r, float max);
-	void flatten(float x, float y, float radius);
+//	void addElevation(float x1, float y1, float x2, float y2, float r, float max);
+	void flatten(float x, float y, float r1, float r2);
 	void scale(float low, float high);
 	
 	bool coordValid(int x, int y);
 	
 private:
 	void computeNormals();
+	
+	// modifies the height of a single grid position, based on certain parameters
+	typedef void (*HeightModifier)(float&,int,int,void*);
+	void applyModifier(HeightModifier modifier, void *params);
+	
+	static void modFlatten(float &height, int x, int y, void *params);
+	static void modScale(float &height, int x, int y, void *params);
 	
 	int width;
 	int height;

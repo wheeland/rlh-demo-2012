@@ -34,6 +34,7 @@ public:
 	bool water;
 	HeightMap *heightMap;
 	int cleantime;
+	bool upDown[2];
 	
 	MyScene()
 			: FlyView(Vec3(500, 500, 500)) {
@@ -44,6 +45,7 @@ public:
 		waterHeight = 0;
 		cleantime = 0;
 		generateNewTerrain();
+		upDown[0] = upDown[1] = false;
 	}
 	
 	virtual ~MyScene() {
@@ -57,6 +59,10 @@ public:
 			terrain->cleanupCachedChunks();
 			cleantime %= 4000;
 		}
+		if (upDown[0] && water)
+			waterHeight += t*0.05f;
+		if (upDown[1] && water)
+			waterHeight -= t*0.05f;
 		return FlyView::time(t);
 	}
 	
@@ -69,9 +75,9 @@ public:
 		unsigned int seed = SDL_GetTicks();
 		printf("generating diamondSquare(1024, %d, 600, 1.2)\n", seed);
 		heightMap = HeightMap::diamondSquare(1024, seed, 600, 1.2);
-		heightMap->scale(-0.2, 1);
+		heightMap->scale(0, 1);
 //		heightMap->addElevation(550, 550, 450, 450, 150, 0.8);
-		heightMap->flatten(500,500,550);
+		heightMap->flatten(500,500,200,600);
 		heightMap->scale(-50, 250);
 		terrain = new Terrain(heightMap);
 //		terrain->setWireframeMode(true);
@@ -113,13 +119,13 @@ public:
 		if (!down) {
 			if (code == SDLK_RETURN)
 				water = !water;
-			if (water && code == SDLK_o)
-				waterHeight += 10;
-			if (water && code == SDLK_l)
-				waterHeight -= 10;
 			if (code == SDLK_n)
 				generateNewTerrain();
 		}
+		if (code == SDLK_o)
+			upDown[0] = down;
+		if (code == SDLK_l)
+			upDown[1] = down;
 		return FlyView::key(code, down);
 	}
 };
