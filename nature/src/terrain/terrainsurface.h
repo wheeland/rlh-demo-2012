@@ -34,7 +34,7 @@ public:
 	
 protected:
 	Texture _terrainTexture;
-	List<Texture> _detailTextures;
+	PtrList<Texture> _detailTextures;
 	Bitmap *_intensityMap;
 
 	
@@ -45,7 +45,7 @@ public:
 	
 	// ground texture + details
 	inline const Texture &terrainTexture() const { return _terrainTexture; };
-	inline const List<Texture> &detailTextures() const { return _detailTextures; };
+	inline const PtrList<Texture> &detailTextures() const { return _detailTextures; };
 	
 	Bitmap *intensityMap(const ChunkKey &key) const;
 	

@@ -4,9 +4,14 @@
 
 #include <cstdio>
 #include <cmath>
+
+#ifdef WIN32
+#include <windows.h>
+#endif
 #include <GL/gl.h>
 
-	
+
+#define USE_SHADERS
 
 TerrainNode::TerrainNode(Terrain *t, const ChunkKey &chunkKey)
 	: terrain(t), key(chunkKey), chunkData(0), surfaceChunk(0), children(0), hasChunkData(false)
@@ -100,18 +105,57 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 	glEnableClientState(GL_VERTEX_ARRAY);
 	glVertexPointer(3, GL_FLOAT, 0, &chunkData->vertices[0]);
 
-#ifndef USE_SHADERS
+#ifdef CALC_TERRAIN_NORMALS
+	// activate normal array
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glNormalPointer(GL_FLOAT, 0, &chunkData->normals[0]);
+#endif
+
+#ifdef USE_SHADERS
+	ShaderProgram *p = program();
+	p->use();
+	glUniform2f(p->uniform("chunkPosition"), xStart, yStart);
+	glUniform1f(p->uniform("coordMultiplier"), scalefac);
+
+	// gather Surface information for shader uniforms
+	const SimpleList<SurfaceChunk::Surface> &surfs = surfaceChunk->surfaces();
+	SimpleList<float> surfScalings(surfs.size());
+	SimpleList<GLint> surfTextures(surfs.size());
+	SimpleList<GLint> surfIntensities(surfs.size());
+
+	// bind textures and prepare uniform arrays
+	for (int i = 0; i < surfs.size(); i++) {
+		surfScalings.add(surfs[i].surface->terrainTexture().spacing);
+		surfTextures.add(surfs[i].surface->terrainTexture().texture->bind());
+		surfIntensities.add(surfs[i].intensityMap->bind());
+	}
+
+	glUniform1i(p->uniform("surfaceCount"), surfs.size());
+	glUniform1fv(p->uniform("surfaceScalings"), surfs.size(), surfScalings.data());
+	glUniform1iv(p->uniform("surfaceTextures"), surfs.size(), surfTextures.data());
+	glUniform1iv(p->uniform("surfaceIntensities"), surfs.size(), surfIntensities.data());
 	
+	// if the SurfaceChunk's level doesn't equal this node's level, the 
+	// intensity maps have to be shifted
+	float intensityOffsetX = 0.0f;
+	float intensityOffsetY = 0.0f;
+	float intensityFac = 1.0f;
+	if (key.level % 2) {
+		intensityFac = 0.5f;
+		if (key.x % 2)
+			intensityOffsetX = 0.5f;
+		if (key.y % 2)
+			intensityOffsetY = 0.5f;
+	}
+	glUniform1f(p->uniform("intensityScale"), intensityFac);
+	glUniform2f(p->uniform("intensityOffset"), intensityOffsetX, intensityOffsetY);
+
+#else
+	// activate the SurfaceChunk's blended texture
 	glEnable(GL_TEXTURE_2D);
 	glBindTexture(GL_TEXTURE_2D, surfaceChunk->blendedTexture()->glTexture());
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
 	
-	// automatic generation of texture coordinates
+	// enable automatic generation of texture coordinates
 	float planeX = 0.0f, planeY = 0.0f, planeFac = 1.0f / (ChunkData::CHUNK_SIZE);
 	if (key.level % 2) {
 		planeFac *= 0.5f;
@@ -130,6 +174,7 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 	glTexGenfv(GL_T, GL_OBJECT_PLANE, planeT);
 #endif
 	
+	// draw terrain and ribbon
 	glDrawElements(GL_TRIANGLE_STRIP, chunkData->terrainIndices.size(), 
 			GL_UNSIGNED_SHORT, &chunkData->terrainIndices[0]);
 	glDrawElements(GL_TRIANGLE_STRIP, chunkData->ribbonIndices.size(),
@@ -144,10 +189,10 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 				GL_UNSIGNED_SHORT, &chunkData->wireframeIndices[0]);
 	}
 
-#ifndef USE_SHADERS
+#ifdef CALC_TERRAIN_NORMALS
+	glDisableClientState(GL_NORMAL_ARRAY);
+
 #ifdef TERRAIN_VISUALIZE_NORMALS
-	// we can only do this without shaders, because with them we wont have the
-	// normals array
 	if (options->showNormals) {
 		glDisable(GL_LIGHTING);
 		glDisable(GL_TEXTURE_2D);
@@ -161,9 +206,10 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 		}
 		glEnd();
 	}
-#endif	// terrain_visualize_normals
+#endif
+#endif
 
-	glDisableClientState(GL_NORMAL_ARRAY);
+#ifndef USE_SHADERS
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glDisable(GL_TEXTURE_GEN_S);
 	glDisable(GL_TEXTURE_GEN_T);
@@ -221,3 +267,16 @@ void TerrainNode::releaseChunkData() {
 	hasChunkData = false;
 }
 
+
+#ifdef USE_SHADERS
+static ShaderProgram *_terrainProgram = 0;
+
+ShaderProgram *TerrainNode::program() {
+	if (!_terrainProgram) {
+		_terrainProgram = new ShaderProgram();
+		_terrainProgram->addShader(new Shader(Shader::FRAGMENT, "data/terrainnode.frag"));
+		_terrainProgram->addShader(new Shader(Shader::VERTEX, "data/terrainnode.vert"));
+	}
+	return _terrainProgram;
+}
+#endif

@@ -2,7 +2,7 @@
 #define __BITMAP_H__
 
 
-class SDL_Surface;
+struct SDL_Surface;
 
 
 class Bitmap {

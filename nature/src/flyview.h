@@ -2,8 +2,8 @@
 #define __FLYVIEW_H__
 
 
-#include "vec3.h"
-#include "view.h"
+#include <vec3.h>
+#include <view.h>
 
 
 class FlyView : public View {

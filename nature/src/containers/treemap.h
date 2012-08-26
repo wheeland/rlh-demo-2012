@@ -95,7 +95,7 @@ public:
 };
 
 // forward decl
-template <typename K, typename V> class TreeMapEntry;
+template <typename K, typename V> struct TreeMapEntry;
 template <typename K, typename V> class TreeMapEntryList;
 template <typename K, typename V> class TreeMapIterator;
 
@@ -162,7 +162,7 @@ protected:
 
 public:
 	TreeMap()
-		: _treeMapImpl(this, indexCompare, keyCompare), _space(16), 
+		: _treeMapImpl((void*) this, indexCompare, keyCompare), _space(16), 
 		  _keys(new K[16]),
 		  _values(new V[16]),
 		  _spotTaken((char*) calloc(16, sizeof(char))) {};

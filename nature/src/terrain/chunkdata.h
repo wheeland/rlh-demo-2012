@@ -24,15 +24,15 @@ public:
 	SimpleList<unsigned short> wireframeIndices;
 	SimpleList<unsigned short> terrainIndices;
 	SimpleList<unsigned short> ribbonIndices;
-	
-#ifndef USE_SHADERS
+#ifdef CALC_TERRAIN_NORMALS
 	SimpleList<float> normals;
 #endif
 	
 	virtual int memorySize() const;
 	
 private:
-	void addToVector(SimpleList<float> &vec, float x, float y, float z);
+	static void addToVector(SimpleList<float> &vec, float x, float y, float z);
+	void addNormalToVector(SimpleList<float> &vec, int x, int y);
 };
 
 
