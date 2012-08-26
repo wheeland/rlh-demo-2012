@@ -35,6 +35,8 @@ set(sources
 	src/noise.h
 	src/random.cpp
 	src/random.h
+	src/shader.cpp
+	src/shader.h
 	src/texture2d.cpp
 	src/texture2d.h
 	src/util.cpp

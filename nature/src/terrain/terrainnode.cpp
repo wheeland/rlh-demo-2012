@@ -11,8 +11,6 @@
 #include <GL/gl.h>
 
 
-#define USE_SHADERS
-
 TerrainNode::TerrainNode(Terrain *t, const ChunkKey &chunkKey)
 	: terrain(t), key(chunkKey), chunkData(0), surfaceChunk(0), children(0), hasChunkData(false)
 {
