@@ -79,17 +79,15 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		};
 		
 		struct GlVbo : public BufferedGeometry {
-			TerrainDrawable *drawable;
-			
-			GLuint vertexBuffer;
-			GLuint indexBuffer;
+			osg::ref_ptr<osg::VertexBufferObject> vertexData;
+			osg::ref_ptr<osg::ElementBufferObject> indexData;
 			
 			int normalOffset;
 			int terrainIndicesCount;
 			int ribbonIndicesCount;
 			int wireframeIndicesCount;
 			
-			GlVbo(GeometryChunk *geom, TerrainDrawable *d);
+			GlVbo(GeometryChunk *geom);
 		};
 		
 	private:
@@ -101,10 +99,8 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		mutable osg::State *currState;
 		
 		// for statistics gathering
+		int lastChunksDrawn;
 		int chunksDrawn;
-		
-		// for openGL calls
-		mutable osg::ref_ptr<Extensions> extensions;
 		
 		osg::ref_ptr<osg::Program> terrainProgram;
 		

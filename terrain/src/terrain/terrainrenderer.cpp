@@ -61,7 +61,7 @@ void TerrainRenderer::TerrainNode::destroyChildren() {
 TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 	: terrain(t)
 	, backend(rb)
-	, _detailThreshold(0.01f)
+	, _detailThreshold(0.02f)
 	, _lowestChunkSize(GeometryChunk::SIZE)
 	, _showWireframe(false)
 {
