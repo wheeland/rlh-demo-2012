@@ -1,0 +1,124 @@
+#include "renderbackend.h"
+
+
+namespace Terrain {
+
+
+RenderBackend::RenderBackend() {
+	initializedTextureArrays = false;
+	textureBindCounter = 1;
+}
+
+void RenderBackend::assertTextureArrays() {
+	if (!initializedTextureArrays) {
+		textureToUnit.clear();
+		boundTextures.resize(maxTextureUnits());
+		initializedTextureArrays = true;
+	}
+}
+
+void RenderBackend::bindTexture(Texture *tex, int unit) {
+	assertTextureArrays();
+	
+	if (boundTextures[unit].texture != NULL) {
+		if (boundTextures[unit].texture == tex) {
+			boundTextures[unit].counter = textureBindCounter++;
+			return;
+		}
+		textureToUnit.erase(boundTextures[unit].texture);
+	}
+	
+	textureToUnit[tex] = unit;
+	boundTextures[unit].texture = tex;
+	boundTextures[unit].counter = textureBindCounter++;
+	doBindTexture(tex, unit);
+}
+
+void RenderBackend::unbindTexture(Texture *tex) {
+	assertTextureArrays();
+	
+	if (textureToUnit.count(tex)) {
+		unbindTexture(textureToUnit[tex]);
+	}
+}
+
+void RenderBackend::unbindTexture(int unit) {
+	assertTextureArrays();
+	
+	if (boundTextures[unit].texture != NULL) {
+		textureToUnit.erase(boundTextures[unit].texture);
+		
+		boundTextures[unit].texture = NULL;
+		boundTextures[unit].counter = 0;
+		
+		doUnbindTexture(unit);
+	}
+}
+
+int RenderBackend::getBindSpot() {
+	int oldestIndex = 0;
+	
+	// search for free spot or oldest texture
+	if (textureToUnit.size() < boundTextures.size()) {
+		for (int i = 0; i < boundTextures.size(); i++) {
+			if (boundTextures[i].texture == NULL)
+				return i;
+				
+			if (boundTextures[i].counter < boundTextures[oldestIndex].counter)
+				oldestIndex = i;
+		}
+	}
+	
+	return oldestIndex;
+}
+
+void RenderBackend::bindTextures(const TextureList &textures) {
+	assertTextureArrays();
+	
+	std::vector<bool> alreadyBound(boundTextures.size(), false);
+	
+	// check what textures are already bound and make sure the according
+	// texture units are not used again. also update frame
+	for (TextureList::const_iterator it = textures.begin(); it != textures.end(); ++it) {
+		if (textureToUnit.count(*it)) {
+			int unit = textureToUnit[*it];
+			alreadyBound[unit] = true;
+			boundTextures[unit].counter = textureBindCounter++;
+		}
+	}
+	
+	// bind textures that are unbound yet
+	for (int i = 0; i < textures.size(); i++) {
+		if (!textureToUnit.count(textures[i])) {
+			bindTexture(textures[i], getBindSpot());
+		}
+	}
+}
+
+int RenderBackend::textureUnit(Texture *tex) {
+	if (textureToUnit.count(tex)) {
+		return textureToUnit[tex];
+	}
+	return -1;
+}
+
+RenderBackend::BufferedGeometry *RenderBackend::createGeometryBuffer(GeometryChunk *geom) {
+	if (bufferedGeometry.count(*geom)) {
+		return bufferedGeometry[*geom];
+	}
+	return (bufferedGeometry[*geom] = doCreateGeometryBuffer(geom));
+}
+
+void RenderBackend::deleteGeometryBuffer(RenderBackend::BufferedGeometry *buffered) {
+	if (bufferedGeometry.count(*buffered->geometryChunk)) {
+		bufferedGeometry.erase(*buffered->geometryChunk);
+	}
+	doDeleteGeometryBuffer(buffered);
+}
+
+void RenderBackend::setShaderSource(const std::string &frag, const std::string &vert) {
+	_fragShaderSource = frag;
+	_vertShaderSource = vert;
+}
+
+}
