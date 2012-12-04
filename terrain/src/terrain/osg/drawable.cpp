@@ -49,6 +49,11 @@ void TerrainDrawable::startRendering() {
 	currState->pushStateSet(ss);
 	currState->apply();
 	
+	currState->unbindVertexBufferObject();
+	currState->unbindElementBufferObject();
+	currState->disableAllVertexArrays();
+	currState->disableVertexAttribPointersAboveAndIncluding(0);
+	
 	setUniform("showWireframe", false);
 	setUniform("wireframeColor", 0, 0, 0, 1);
 	
@@ -58,6 +63,18 @@ void TerrainDrawable::startRendering() {
 
 void TerrainDrawable::finishRendering() {
 	currState->popStateSet();
+	
+	currState->dirtyAllModes();
+	currState->dirtyAllAttributes();
+	currState->dirtyAllVertexArrays();
+	currState->dirtyVertexPointer();
+	currState->dirtyVertexAttribPointersAboveAndIncluding(0);
+	
+	currState->unbindVertexBufferObject();
+	currState->unbindElementBufferObject();
+	currState->disableAllVertexArrays();
+	currState->disableVertexAttribPointersAboveAndIncluding(0);
+
 	lastChunksDrawn = chunksDrawn;
 }
 
@@ -156,55 +173,34 @@ void TerrainDrawable::setUniform(std::string name, Texture *sampler) {
 }
 
 void TerrainDrawable::render(BufferedGeometry *buff) {
-	currState->unbindVertexBufferObject();
-	currState->unbindElementBufferObject();
-	currState->disableAllVertexArrays();
-	currState->disableVertexAttribPointersAboveAndIncluding(0);
-	
+	OsgBuffer *osgb = static_cast<OsgBuffer*>(buff);
 	GeometryChunk *geom = buff->geometryChunk;
-	currState->setVertexPointer(3, GL_FLOAT, 0, &geom->vertices[0]);
-	
-	// draw terrain and ribbon
-	currState->glDrawElementsInstanced(GL_TRIANGLE_STRIP, geom->terrainIndices.size(), 
-			GL_UNSIGNED_SHORT, &geom->terrainIndices[0], 1);
-	currState->glDrawElementsInstanced(GL_TRIANGLE_STRIP, geom->ribbonIndices.size(),
-			GL_UNSIGNED_SHORT, &geom->ribbonIndices[0], 1);
-	
-	// draw wireframe?
-	if (showWireframe()) {
-		glDepthFunc(GL_LEQUAL);
-		setUniform("showWireframe", true);
-		glLineWidth(1.0);
-		currState->glDrawElementsInstanced(GL_LINE_STRIP, geom->wireframeIndices.size(), 
-				GL_UNSIGNED_SHORT, &geom->wireframeIndices[0], 1);
-		setUniform("showWireframe", false);
-		glDepthFunc(GL_LESS);
-	}
-	
-/*
-	GlVbo *vbo = static_cast<GlVbo*>(geom);
 	int contextID = currState->getContextID();
 	
-	// bind vertex attribute arrays to vertex buffer
-	currState->bindVertexBufferObject(vbo->vertexData->getOrCreateGLBufferObject(contextID));
+	// bind vertex and element buffer objects
+	currState->setVertexPointer(osgb->vertexArray);
+	currState->setNormalPointer(osgb->normalArray);
+	currState->bindElementBufferObject(osgb->indexArray->getElementBufferObject()->getOrCreateGLBufferObject(contextID));
 	
 	// draw terrain+ribbons
-	currState->bindElementBufferObject(vbo->indexData->getOrCreateGLBufferObject(contextID));
+	int ofs2 = osgb->terrainIndicesCount * sizeof(short);
+	int ofs3 = (osgb->terrainIndicesCount + osgb->ribbonIndicesCount) * sizeof(short);
 	
-	currState->glDrawElementsInstanced(GL_TRIANGLE_STRIP, vbo->terrainIndicesCount, GL_UNSIGNED_SHORT, (void*) 0, 1);
-	currState->glDrawElementsInstanced(GL_TRIANGLE_STRIP, vbo->ribbonIndicesCount, GL_UNSIGNED_SHORT, (void*) (vbo->terrainIndicesCount * sizeof(unsigned short)), 1);
+	currState->glDrawElementsInstanced(GL_TRIANGLE_STRIP, osgb->terrainIndicesCount, 
+			GL_UNSIGNED_SHORT, (void*) 0, 1);
+	currState->glDrawElementsInstanced(GL_TRIANGLE_STRIP, osgb->ribbonIndicesCount, 
+			GL_UNSIGNED_SHORT, (void*) ofs2, 1);
 	
 	// draw wireframe?
 	if (showWireframe()) {
 		glDepthFunc(GL_LEQUAL);
 		setUniform("showWireframe", true);
 		glLineWidth(1.0);
-		glDrawElements(GL_LINE_STRIP, vbo->wireframeIndicesCount,
-				GL_UNSIGNED_SHORT, (void*) ((vbo->terrainIndicesCount + vbo->ribbonIndicesCount) * sizeof(unsigned short)));
+		currState->glDrawElementsInstanced(GL_LINE_STRIP, osgb->wireframeIndicesCount,
+				GL_UNSIGNED_SHORT, (void*) ofs3, 1);
 		setUniform("showWireframe", false);
 		glDepthFunc(GL_LESS);
 	}
-*/
 	
 	chunksDrawn++;
 }
@@ -242,47 +238,42 @@ void TerrainDrawable::drawImplementation(osg::RenderInfo &renderInfo) const {
 
 
 
-TerrainDrawable::GlVbo::GlVbo(GeometryChunk *geom)
+TerrainDrawable::OsgBuffer::OsgBuffer(GeometryChunk *geom)
 	: BufferedGeometry(geom)
 {
-/*
 	// sizes
-	int vertexCount = geom->vertices.size() / 3;
-	normalOffset = geom->vertices.size() * sizeof(float);
 	terrainIndicesCount = geom->terrainIndices.size();
 	ribbonIndicesCount = geom->ribbonIndices.size();
 	wireframeIndicesCount = geom->wireframeIndices.size();
 	
 	// create vertex attribute array
-	osg::Vec3Array *vertexArray = new osg::Vec3Array();
-	vertexArray->reserve(vertexCount * 2);
-	memcpy(&(*vertexArray)[0], &geom->vertices[0], vertexCount * 3 * sizeof(float));
-	memcpy(&(*vertexArray)[vertexCount], &geom->normals[0], vertexCount * 3 * sizeof(float));
+	vertexArray = new osg::Vec3Array();
+	for (int i = 0; i < geom->vertices.size(); i += 3)
+		vertexArray->push_back(osg::Vec3f(geom->vertices[i], geom->vertices[i+1], geom->vertices[i+2]));
+	
+	normalArray = new osg::Vec3Array();
+	for (int i = 0; i < geom->normals.size(); i += 3) {
+		normalArray->push_back(osg::Vec3f(geom->normals[i], geom->normals[i+1], geom->normals[i+2]));
+	}
 	
 	// create index array
-	int c1 = terrainIndicesCount;
-	int c2 = terrainIndicesCount + ribbonIndicesCount;
-	osg::DrawElementsUShort *indexArray = new osg::DrawElementsUShort();
-	indexArray->reserve(terrainIndicesCount + ribbonIndicesCount + wireframeIndicesCount);
-	memcpy(&(*indexArray)[0], 	&geom->terrainIndices[0],	terrainIndicesCount * sizeof(unsigned short));
-	memcpy(&(*indexArray)[c1],	&geom->ribbonIndices[0],	ribbonIndicesCount * sizeof(unsigned short));
-	memcpy(&(*indexArray)[c2],	&geom->wireframeIndices[0],	wireframeIndicesCount * sizeof(unsigned short));
-
-	// create buffer objects
-	vertexData = new osg::VertexBufferObject();
-	indexData = new osg::ElementBufferObject();	
-	vertexData->addArray(vertexArray);
-	indexData->addDrawElements(indexArray);
-*/
+	indexArray = new osg::DrawElementsUShort();
+	for (int i = 0; i < terrainIndicesCount; i++)	indexArray->push_back(geom->terrainIndices[i]);
+	for (int i = 0; i < ribbonIndicesCount; i++)	indexArray->push_back(geom->ribbonIndices[i]);
+	for (int i = 0; i < wireframeIndicesCount; i++)	indexArray->push_back(geom->wireframeIndices[i]);
+	
+	vertexArray->setVertexBufferObject(new osg::VertexBufferObject());
+	normalArray->setVertexBufferObject(new osg::VertexBufferObject());
+	indexArray->setElementBufferObject(new osg::ElementBufferObject());
 }
 
 TerrainDrawable::BufferedGeometry *TerrainDrawable::doCreateGeometryBuffer(GeometryChunk *geom) {
-	return new GlVbo(geom);
+	return new OsgBuffer(geom);
 }
 
 void TerrainDrawable::doDeleteGeometryBuffer(TerrainDrawable::BufferedGeometry *buffered) {
 	if (buffered != NULL) {
-		GlVbo *vbo = static_cast<GlVbo*>(buffered);
+		OsgBuffer *vbo = static_cast<OsgBuffer*>(buffered);
 		delete vbo;
 	}
 }

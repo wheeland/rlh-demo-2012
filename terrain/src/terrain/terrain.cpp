@@ -28,22 +28,21 @@ float Terrain::heightAt(float x, float y) const {
 	int ix = (int) x;
 	int iy = (int) y;
 	
-	if (ix < 0 || iy < 0 || ix >= size() || iy >= size())
+	if (ix < 0 || iy < 0 || ix > size() || iy > size())
 		return 0.0f;
 
 	return heightMap->at(ix, iy);
 }
 
 
-void Terrain::getNormalAt(float x, float y, float *dest) const {
+Vec3 Terrain::getNormalAt(float x, float y) const {
 	int ix = (int) x;
 	int iy = (int) y;
 	
-	if (ix < 0 || iy < 0 || ix >= size() || iy >= size()) {
-		dest[0] = dest[1] = 0.0f;
-		dest[2] = 1.0f;
+	if (ix < 0 || iy < 0 || ix > size() || iy > size()) {
+		return Vec3(0, 0, 1);
 	} else {
-		heightMap->getNormalAt(ix, iy, dest);
+		return heightMap->getNormalAt(ix, iy);
 	}
 }
 

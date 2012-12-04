@@ -37,9 +37,8 @@ GeometryChunk::GeometryChunk(const Terrain *terrain, const ChunkKey &k, int lUse
 				highest = height;
 			
 			addToVector(vertices, i, j, height);
-			float normal[3];
-			terrain->getNormalAt(posX, posY, normal);
-			addToVector(normals, normal[0], normal[1], normal[2]);
+			Vec3 normal = terrain->getNormalAt(posX, posY);
+			addToVector(normals, normal.x, normal.y, normal.z);
 		}
 	}
 	

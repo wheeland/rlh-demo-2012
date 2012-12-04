@@ -18,7 +18,8 @@ HeightMap::HeightMap(int size) {
 	
 	_size = size;
 	data = new float[(size+1) * (size+1)];
-	normals = new float[(size+1) * (size+1) * 3];
+	normals = new Vec3[(size+1) * (size+1)];
+	normalsComputed = false;
 }
 
 
@@ -33,11 +34,10 @@ float &HeightMap::at(int x, int y) {
 }
 
 
-void HeightMap::getNormalAt(int x, int y, float *into) {
-	float *ptr = &normals[(y*(_size+1)+x) * 3];
-	into[0] = ptr[0];
-	into[1] = ptr[1];
-	into[2] = ptr[2];
+Vec3 HeightMap::getNormalAt(int x, int y) {
+	if (!normalsComputed)
+		computeNormals();
+	return coordValid(x, y) ? normals[(y*(_size+1)+x)] : Vec3(0, 0, 1);
 }
 
 
@@ -64,6 +64,7 @@ void HeightMap::applyModifier(HeightModifier modifier, void *params) {
 	
 	lowest = newMin;
 	highest = newMax;
+	computeNormals();
 }
 
 
@@ -125,56 +126,56 @@ void HeightMap::scale(float low, float high) {
 	applyModifier(modScale, &params);
 }
 
-/*
-void HeightMap::addNormalIfPossible(float *dest, float *normals, int i, int j) {
-	if (i >= 0 && j >= 0 && i < width && j < height) {
-		float *ptr = normals[(j*size+i) * 3];
-		dest += normals[j*width + i];
+
+void HeightMap::addNormalIfPossible(Vec3 &dest, Vec3 *normals, int i, int j) {
+	if (i >= 0 && j >= 0 && i < _size && j < _size) {
+		dest += normals[j*_size + i];
 	}
 }
 
 
 void HeightMap::computeNormals() {
-	osg::Vec3f *avgSquareNormals = new osg::Vec3f[width*height];
+	Vec3 *avgSquareNormals = new Vec3[_size*_size];
 	
-	for (int i = 0; i < width; i++) {
-		for (int j = 0; j < height; j++) {
+	for (int i = 0; i < _size; i++) {
+		for (int j = 0; j < _size; j++) {
 			float h00 = at(i,j);
 			float h01 = at(i,j+1);
 			float h10 = at(i+1,j);
 			float h11 = at(i+1,j+1);
-			osg::Vec3f right(1, 0, h10-h00);
-			osg::Vec3f up(0, 1, h01-h00);
-			osg::Vec3f normal1 = right ^ up;
+			Vec3 right(1, 0, h10-h00);
+			Vec3 up(0, 1, h01-h00);
+			Vec3 normal1 = right ^ up;
 			
-			osg::Vec3f left(-1, 0, h01-h11);
-			osg::Vec3f down(0, -1, h10-h11);
-			osg::Vec3f normal2 = left ^ down;
+			Vec3 left(-1, 0, h01-h11);
+			Vec3 down(0, -1, h10-h11);
+			Vec3 normal2 = left ^ down;
 			
-			avgSquareNormals[j*width + i] = (normal1 + normal2);
-			avgSquareNormals[j*width + i].normalize();
+			avgSquareNormals[j*_size + i] = (normal1 + normal2);
+			avgSquareNormals[j*_size + i].normalize();
 		}
 	}
-
-	if (normals)
-		delete[] normals;
 	
-	normals = new osg::Vec3f[(width+1) * (height+1)];
-	for (int i = 0; i <= width; i++) {
-		for (int j = 0; j <= height; j++) {
-			osg::Vec3f normal(0, 0, 0);
+	Vec3 *newNormals = new Vec3[(_size+1) * (_size+1)];
+	for (int i = 0; i <= _size; i++) {
+		for (int j = 0; j <= _size; j++) {
+			Vec3 normal(0, 0, 0);
 			
 			for (int k = 0; k < 4; k++)
 				addNormalIfPossible(normal, avgSquareNormals, i - (k%2), j - (k/2));
 			
 			normal.normalize();
-			normals[j*(width+1) + i] = normal;
+			newNormals[j*(_size+1) + i] = normal;
 		}
 	}
 	
+	Vec3 *oldNormals = normals;
+	normals = newNormals;
+	delete oldNormals;
+	
+	normalsComputed = true;
 	delete[] avgSquareNormals;
 }
-*/
 
 
 static float avgDiamondVals (int i, int j, int stride, int size, int subSize, float *fa) {
@@ -274,7 +275,6 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 		stride >>= 1;
 	}
 	
-//	result->computeNormals();
 	result->applyModifier(modNothing, 0);
 	
 	return result;

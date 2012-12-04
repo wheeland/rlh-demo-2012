@@ -20,6 +20,7 @@ include_directories("src")
 set(sources
 	src/bitmap.h
 	src/bitmap.cpp
+	src/terrain/vec3.h
 	src/terrain/chunk.h
 	src/terrain/heightmap.h
 	src/terrain/heightmap.cpp

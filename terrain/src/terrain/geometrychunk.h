@@ -16,7 +16,7 @@ namespace Terrain {
 
 class GeometryChunk : public Chunk {
 	public:
-		static const int SIZE = 16;
+		static const int SIZE = 64;
 	
 		std::vector<float> vertices;
 		std::vector<float> normals;

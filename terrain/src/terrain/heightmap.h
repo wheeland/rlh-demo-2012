@@ -2,6 +2,9 @@
 #define __HEIGHTMAP_H__
 
 
+#include "vec3.h"
+
+
 namespace Terrain {
 
 
@@ -11,7 +14,7 @@ class HeightMap {
 		HeightMap(int size);
 	
 		void computeNormals();
-		void addNormalIfPossible(float *dest, float *normals, int i, int j);
+		void addNormalIfPossible(Vec3 &dest, Vec3 *normals, int i, int j);
 	
 		// modifies the height of a single grid position, based on certain parameters
 		typedef void (*HeightModifier)(float&,int,int,void*);
@@ -23,7 +26,8 @@ class HeightMap {
 	
 		int _size;
 		float *data;
-		float *normals;
+		mutable Vec3 *normals;
+		mutable bool normalsComputed;
 	
 		// min/max height
 		float lowest;
@@ -38,7 +42,7 @@ class HeightMap {
 		inline float heightRange() const { return highest-lowest; };
 	
 		float &at(int x, int y);
-		void getNormalAt(int x, int y, float *into);
+		Vec3 getNormalAt(int x, int y);
 		bool coordValid(int x, int y);
 	
 		static HeightMap *diamondSquare(int size, unsigned int seed, float heightScale, float h);

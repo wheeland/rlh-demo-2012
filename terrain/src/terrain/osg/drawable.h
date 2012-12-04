@@ -78,16 +78,17 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 			osg::ref_ptr<osg::Texture2D> texture;
 		};
 		
-		struct GlVbo : public BufferedGeometry {
-			osg::ref_ptr<osg::VertexBufferObject> vertexData;
-			osg::ref_ptr<osg::ElementBufferObject> indexData;
+		struct OsgBuffer : public BufferedGeometry {
+			osg::ref_ptr<osg::Vec3Array> vertexArray;
+			osg::ref_ptr<osg::Vec3Array> normalArray;
+			osg::ref_ptr<osg::DrawElementsUShort> indexArray;
 			
 			int normalOffset;
 			int terrainIndicesCount;
 			int ribbonIndicesCount;
 			int wireframeIndicesCount;
 			
-			GlVbo(GeometryChunk *geom);
+			OsgBuffer(GeometryChunk *geom);
 		};
 		
 	private:

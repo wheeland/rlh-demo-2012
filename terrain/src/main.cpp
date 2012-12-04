@@ -41,7 +41,7 @@ int main (int argc, char const* argv[])
 
     Terrain::TerrainDrawable *drawable = new Terrain::TerrainDrawable(terrain);
     drawable->setShaderSource("data/terrain.frag", "data/terrain.vert");    
-    drawable->getRenderer()->setShowWireframe(true);
+    drawable->getRenderer()->setShowWireframe(false);
     
     osg::Geode *geode = new osg::Geode();
     geode->addDrawable(drawable);
