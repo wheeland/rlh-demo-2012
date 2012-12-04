@@ -18,18 +18,18 @@ TerrainDrawable::TerrainDrawable(Terrain *t)
 	setUseDisplayList(false);
 	
 	// debug: use texure in unit 0
-    osg::Texture2D *tex = new osg::Texture2D(osgDB::readImageFile("data/rock.jpg"));
-    tex->setWrap(osg::Texture::WRAP_S, osg::Texture::REPEAT);
-    tex->setWrap(osg::Texture::WRAP_T, osg::Texture::REPEAT);
-    getOrCreateStateSet()->setTextureAttributeAndModes(0, tex);
-    getOrCreateStateSet()->getOrCreateUniform("texx", osg::Uniform::SAMPLER_2D)->set(0);
+//    texx = new osg::Texture2D(osgDB::readImageFile("data/rock.jpg"));
+//    texx->setWrap(osg::Texture::WRAP_S, osg::Texture::REPEAT);
+//    texx->setWrap(osg::Texture::WRAP_T, osg::Texture::REPEAT);
 	
 	// load shaders
 	terrainProgram = new osg::Program();
 	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::VERTEX, vertShaderSource()));
 	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::FRAGMENT, fragShaderSource()));
+	getOrCreateStateSet()->setAttributeAndModes(terrainProgram.get());
 	
-//	getOrCreateStateSet()->setAttributeAndModes(terrainProgram.get());
+	renderer->createUniforms();
+//	createUniformTexture("texx");
 }
 
 
@@ -53,15 +53,13 @@ TerrainDrawable::~TerrainDrawable() {
 void TerrainDrawable::startRendering() {
 	currState->checkGLErrors("start of TerrainDrawable::startRendering()");
 	
-	osg::StateSet *ss = new osg::StateSet();
-	ss->setAttributeAndModes(terrainProgram.get());
-	currState->pushStateSet(ss);
-	currState->apply();
-	
 	currState->unbindVertexBufferObject();
 	currState->unbindElementBufferObject();
 	currState->disableAllVertexArrays();
 	currState->disableVertexAttribPointersAboveAndIncluding(0);
+
+//	currState->applyTextureAttribute(0, texx.get());
+//	setUniform("texx", (int)0);
 	
 	setUniform("showWireframe", false);
 	setUniform("wireframeColor", 0.0f, 0.0f, 0.0f, 1.0f);
@@ -110,47 +108,55 @@ RenderInfo TerrainDrawable::getRenderInfo() {
 }
 
 
-void TerrainDrawable::createUniformArrayTextures(std::string name, int size) {
-	osg::StateSet *ss = new osg::StateSet();
-	osg::Uniform *u = ss->getOrCreateUniform(name, osg::Uniform::SAMPLER_2D, size);
-	currState->apply(ss);
+
+void TerrainDrawable::createUniformFloat(std::string name, int size) {
+	getOrCreateStateSet()->getOrCreateUniform(name, osg::Uniform::FLOAT, size);
 }
 
-void TerrainDrawable::createUniformArrayFloats(std::string name, int size) {
-	osg::StateSet *ss = new osg::StateSet();
-	osg::Uniform *u = ss->getOrCreateUniform(name, osg::Uniform::FLOAT, size);
-	currState->apply(ss);
+void TerrainDrawable::createUniformInt(std::string name, int size) {
+	getOrCreateStateSet()->getOrCreateUniform(name, osg::Uniform::INT, size);
 }
 
-void TerrainDrawable::setUniform(std::string name, int value, int elem) {
-	setUniformImpl<int, osg::Uniform::INT>(name, value, elem);
+void TerrainDrawable::createUniformBool(std::string name, int size) {
+	getOrCreateStateSet()->getOrCreateUniform(name, osg::Uniform::BOOL, size);
 }
 
-void TerrainDrawable::setUniform(std::string name, bool value, int elem) {
-	setUniformImpl<bool, osg::Uniform::BOOL>(name, value, elem);
+void TerrainDrawable::createUniformVec2(std::string name, int size) {
+	getOrCreateStateSet()->getOrCreateUniform(name, osg::Uniform::FLOAT_VEC2, size);
 }
 
-void TerrainDrawable::setUniform(std::string name, float value, int elem) {
-	setUniformImpl<float, osg::Uniform::FLOAT>(name, value, elem);
+void TerrainDrawable::createUniformVec3(std::string name, int size) {
+	getOrCreateStateSet()->getOrCreateUniform(name, osg::Uniform::FLOAT_VEC3, size);
 }
 
-void TerrainDrawable::setUniform(std::string name, float x, float y, int elem) {
-	setUniformImpl<osg::Vec2f, osg::Uniform::FLOAT_VEC2>(name, osg::Vec2f(x, y), elem);
+void TerrainDrawable::createUniformVec4(std::string name, int size) {
+	getOrCreateStateSet()->getOrCreateUniform(name, osg::Uniform::FLOAT_VEC4, size);
 }
 
-void TerrainDrawable::setUniform(std::string name, float x, float y, float z, int elem) {
-	setUniformImpl<osg::Vec3f, osg::Uniform::FLOAT_VEC3>(name, osg::Vec3f(x, y, z), elem);
+void TerrainDrawable::createUniformTexture(std::string name, int size) {
+	getOrCreateStateSet()->getOrCreateUniform(name, osg::Uniform::SAMPLER_2D, size);
 }
 
-void TerrainDrawable::setUniform(std::string name, float x, float y, float z, float w, int elem) {
-	setUniformImpl<osg::Vec4f, osg::Uniform::FLOAT_VEC4>(name, osg::Vec4f(x, y, z, w), elem);
+
+
+void TerrainDrawable::setUniformArrayI(std::string name, const int *values, int count) {
+	_extensions->glUniform1iv(currState->getUniformLocation(name), count, values);
 }
 
-void TerrainDrawable::setUniform(std::string name, Texture *sampler, int elem) {
-	int unit = textureUnit(sampler);
-	if (unit >= 0) {
-		setUniformImpl<int, osg::Uniform::SAMPLER_2D>(name, unit, elem);
-	}
+void TerrainDrawable::setUniformArrayF(std::string name, const float *values, int count) {
+	_extensions->glUniform1fv(currState->getUniformLocation(name), count, values);
+}
+
+void TerrainDrawable::setUniformArray2F(std::string name, const float *values, int count) {
+	_extensions->glUniform2fv(currState->getUniformLocation(name), count, values);
+}
+
+void TerrainDrawable::setUniformArray3F(std::string name, const float *values, int count) {
+	_extensions->glUniform3fv(currState->getUniformLocation(name), count, values);
+}
+
+void TerrainDrawable::setUniformArray4F(std::string name, const float *values, int count) {
+	_extensions->glUniform4fv(currState->getUniformLocation(name), count, values);
 }
 
 
@@ -176,13 +182,13 @@ void TerrainDrawable::render(BufferedGeometry *buff) {
 	
 	// draw wireframe?
 	if (showWireframe()) {
-		glDepthFunc(GL_LEQUAL);
-		setUniform("showWireframe", true);
-		glLineWidth(1.0);
-		currState->glDrawElementsInstanced(GL_LINE_STRIP, osgb->wireframeIndicesCount,
-				GL_UNSIGNED_SHORT, (void*) ofs3, 1);
-		setUniform("showWireframe", false);
-		glDepthFunc(GL_LESS);
+//		glDepthFunc(GL_LEQUAL);
+//		setUniform("showWireframe", true);
+//		glLineWidth(1.0);
+//		currState->glDrawElementsInstanced(GL_LINE_STRIP, osgb->wireframeIndicesCount,
+//				GL_UNSIGNED_SHORT, (void*) ofs3, 1);
+//		setUniform("showWireframe", false);
+//		glDepthFunc(GL_LESS);
 	}
 	
 	chunksDrawn++;
@@ -192,10 +198,7 @@ void TerrainDrawable::render(BufferedGeometry *buff) {
 void TerrainDrawable::doBindTexture(Texture *tex, int unit) {
 	OsgTexture *osgTex = static_cast<OsgTexture*>(tex);
 	
-//	osg::StateSet *ss = new osg::StateSet();
-//	ss->setTextureAttributeAndModes(unit, osgTex->texture.get());
-//	currState->apply(ss);
-//	currState->applyTextureAttribute(unit, osgTex->texture.get());
+	currState->applyTextureAttribute(unit, osgTex->texture.get());
 }
 
 void TerrainDrawable::doUnbindTexture(int unit) {
@@ -211,10 +214,10 @@ void TerrainDrawable::drawImplementation(osg::RenderInfo &renderInfo) const {
 	currRenderInfo = &renderInfo;
 	currState = renderInfo.getState();
 	
+	_extensions = osg::GL2Extensions::Get(currState->getContextID(), true);
+	
 	renderer->render();
 	currFrame++;
-	
-	currState->apply(); // reset state
 }
 
 

@@ -9,8 +9,11 @@
 namespace Terrain {
 
 class OsgTexture : public Texture {
-	private:
+	protected:
 		void setWrap(osg::Texture::WrapMode mode);
+		OsgTexture(std::string name) : Texture(name) {};
+		friend class OsgTextureManager;
+		
 	public:
 		osg::ref_ptr<osg::Texture2D> texture;
 		virtual void wrapClampToEdge() { setWrap(osg::Texture::CLAMP_TO_EDGE); };
@@ -23,7 +26,7 @@ class OsgTextureManager : public TextureManager{
 	public:
 		virtual Texture *loadTexture(const std::string &path);
 		virtual Texture *createTexture(const Bitmap *bitmap);
-		Texture *createTexture(osg::Image *image);
+		Texture *createTexture(osg::Image *image, const std::string &name);
 };
 
 }

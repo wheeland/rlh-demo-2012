@@ -28,22 +28,39 @@ class RenderBackend {
 		
 		virtual RenderInfo getRenderInfo() = 0;
 		
-		virtual void createUniformArrayTextures(std::string name, int size) = 0;
-		virtual void createUniformArrayFloats(std::string name, int size) = 0;
-		
-		virtual void setUniform(std::string name, float value, int elem = -1) = 0;
-		virtual void setUniform(std::string name, int value, int elem = -1) = 0;
-		virtual void setUniform(std::string name, bool value, int elem = -1) = 0;
-		virtual void setUniform(std::string name, float x, float y, int elem = -1) = 0;
-		virtual void setUniform(std::string name, float x, float y, float z, int elem = -1) = 0;
-		virtual void setUniform(std::string name, float x, float y, float z, float w, int elem = -1) = 0;
-		virtual void setUniform(std::string name, Texture *sampler, int elem = -1) = 0;
-		
+		// texture management
 		typedef std::vector<Texture*> TextureList;
 		void bindTexture(Texture *tex, int unit);
 		void unbindTexture(Texture *tex);
 		void unbindTexture(int unit);
 		void bindTextures(const TextureList &textures);
+		
+		// these should be called before any rendering is done
+		virtual void createUniformFloat(std::string name, int size = 1) = 0;
+		virtual void createUniformInt(std::string name, int size = 1) = 0;
+		virtual void createUniformBool(std::string name, int size = 1) = 0;
+		virtual void createUniformVec2(std::string name, int size = 1) = 0;
+		virtual void createUniformVec3(std::string name, int size = 1) = 0;
+		virtual void createUniformVec4(std::string name, int size = 1) = 0;
+		virtual void createUniformTexture(std::string name, int size = 1) = 0;
+		
+		// scaler uniform setters (forward to array setters)
+		void setUniform(std::string name, float value) { setUniformArrayF(name, &value, 1); };
+		void setUniform(std::string name, Texture *sampler) { setUniformArrayTex(name, &sampler, 1); };
+		void setUniform(std::string name, int value) { setUniformArrayI(name, &value, 1); };
+		void setUniform(std::string name, bool value) { setUniform(name, (int)value); };
+		void setUniform(std::string name, float x, float y);
+		void setUniform(std::string name, float x, float y, float z);
+		void setUniform(std::string name, float x, float y, float z, float w);
+		
+		// array uniform setters
+		virtual void setUniformArrayI(std::string name, const int *values, int count) = 0;
+		virtual void setUniformArrayF(std::string name, const float *values, int count) = 0;
+		virtual void setUniformArray2F(std::string name, const float *values, int count) = 0;
+		virtual void setUniformArray3F(std::string name, const float *values, int count) = 0;
+		virtual void setUniformArray4F(std::string name, const float *values, int count) = 0;
+		void setUniformArrayTex(std::string name, Texture *const *samplers, int count);
+		void setUniformArrayTex(std::string name, const TextureList &textures);
 		
 		// geometry chunk data that is buffered and ready to be rendered.
 		// should be done in buffer objects

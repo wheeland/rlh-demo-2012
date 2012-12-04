@@ -37,7 +37,6 @@ class TerrainRenderer {
 		TerrainNode *rootNode;
 		
 		RenderBackend *backend;
-		bool createdTextureUniformArrays;
 		
 		// options
 		float _detailThreshold;
@@ -52,6 +51,7 @@ class TerrainRenderer {
 		void setLowestChunkSize(float lcs) { _lowestChunkSize = lcs; };
 		void setShowWireframe(bool wf) { backend->setShowWireframe(_showWireframe = wf); };
 		
+		void createUniforms();
 		void render();
 };
 

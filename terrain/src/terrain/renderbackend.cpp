@@ -1,5 +1,7 @@
 #include "renderbackend.h"
 
+#include <cstdio>
+
 
 namespace Terrain {
 
@@ -33,6 +35,7 @@ void RenderBackend::bindTexture(Texture *tex, int unit) {
 	boundTextures[unit].texture = tex;
 	boundTextures[unit].counter = textureBindCounter++;
 	tex->bind(unit);
+	printf("Bind to %d: %s\n", unit, tex->name().c_str());
 	doBindTexture(tex, unit);
 }
 
@@ -104,6 +107,37 @@ void RenderBackend::bindTextures(const TextureList &textures) {
 			bindTexture(textures[i], getBindSpot());
 		}
 	}
+}
+
+void RenderBackend::setUniform(std::string name, float x, float y) {
+	float vals[] = {x,y};
+	setUniformArray2F(name, vals, 1);
+}
+
+void RenderBackend::setUniform(std::string name, float x, float y, float z) {
+	float vals[] = {x,y,z};
+	setUniformArray3F(name, vals, 1);
+}
+
+void RenderBackend::setUniform(std::string name, float x, float y, float z, float w) {
+	float vals[] = {x,y,z,w};
+	setUniformArray4F(name, vals, 1);
+}
+
+void RenderBackend::setUniformArrayTex(std::string name, Texture *const *samplers, int count) {
+	// get bind locations
+	int *vals = new int[count];
+	for (int i = 0; i < count; i++) {
+		vals[i] = textureUnit(samplers[i]);
+//		printf("Sampled %d: %s\n", vals[i], samplers[i]->name().c_str());
+	}
+	
+	setUniformArrayI(name, vals, count);
+	delete vals;
+}
+
+void RenderBackend::setUniformArrayTex(std::string name, const RenderBackend::TextureList &textures) {
+	setUniformArrayTex(name, &textures.front(), textures.size());
 }
 
 RenderBackend::BufferedGeometry *RenderBackend::createGeometryBuffer(GeometryChunk *geom) {

@@ -26,16 +26,20 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		
 		virtual RenderInfo getRenderInfo();
 		
-		virtual void createUniformArrayTextures(std::string name, int size);
-		virtual void createUniformArrayFloats(std::string name, int size);
+		// these should be called before any rendering is done
+		virtual void createUniformFloat(std::string name, int size = 1);
+		virtual void createUniformInt(std::string name, int size = 1);
+		virtual void createUniformBool(std::string name, int size = 1);
+		virtual void createUniformVec2(std::string name, int size = 1);
+		virtual void createUniformVec3(std::string name, int size = 1);
+		virtual void createUniformVec4(std::string name, int size = 1);
+		virtual void createUniformTexture(std::string name, int size = 1);
 		
-		virtual void setUniform(std::string name, float value, int elem = -1);
-		virtual void setUniform(std::string name, int value, int elem = -1);
-		virtual void setUniform(std::string name, bool value, int elem = -1);
-		virtual void setUniform(std::string name, float x, float y, int elem = -1);
-		virtual void setUniform(std::string name, float x, float y, float z, int elem = -1);
-		virtual void setUniform(std::string name, float x, float y, float z, float w, int elem = -1);
-		virtual void setUniform(std::string name, Texture *sampler, int elem = -1);
+		virtual void setUniformArrayI(std::string name, const int *values, int count);
+		virtual void setUniformArrayF(std::string name, const float *values, int count);
+		virtual void setUniformArray2F(std::string name, const float *values, int count);
+		virtual void setUniformArray3F(std::string name, const float *values, int count);
+		virtual void setUniformArray4F(std::string name, const float *values, int count);
 		
 		virtual void render(BufferedGeometry *geom);
 		
@@ -45,18 +49,10 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		virtual void drawImplementation(osg::RenderInfo &renderInfo) const;
 		virtual osg::BoundingBox computeBound() const;
 		
-		virtual osg::Object *cloneType() const {
-			return new TerrainDrawable(NULL);
-		};
-		virtual osg::Object *clone(const osg::CopyOp& copyop) const {
-			return new TerrainDrawable(*this, copyop);
-		};
-		virtual bool isSameKindAs(const osg::Object* obj) const {
-			return dynamic_cast<const TerrainDrawable*>(obj) != NULL;
-		};
-		virtual const char* className() const {
-			return "TerrainDrawable";
-		};
+		virtual osg::Object *cloneType() const { return new TerrainDrawable(NULL); };
+		virtual osg::Object *clone(const osg::CopyOp& copyop) const { return new TerrainDrawable(*this, copyop); };
+		virtual bool isSameKindAs(const osg::Object* obj) const { return dynamic_cast<const TerrainDrawable*>(obj) != NULL; };
+		virtual const char* className() const { return "TerrainDrawable"; };
 		
 		/**
 		 * For statistics gathering
@@ -94,6 +90,9 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		mutable int currFrame;
 		mutable osg::RenderInfo *currRenderInfo;
 		mutable osg::State *currState;
+		mutable osg::ref_ptr<osg::GL2Extensions> _extensions;
+		
+		osg::ref_ptr<osg::Texture2D> texx;
 		
 		// for statistics gathering
 		int lastChunksDrawn;
@@ -102,18 +101,6 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		osg::ref_ptr<osg::Program> terrainProgram;
 		
 		static Texture *createTexture(osg::Image *image);
-		
-		// template implementation for uniform setting
-		template <class Type, osg::Uniform::Type TypeSpec>
-		void setUniformImpl(const std::string &name, const Type &val, int count) {
-			osg::StateSet *ss = new osg::StateSet();
-			osg::Uniform *u = ss->getOrCreateUniform(name, TypeSpec, (count > 0) ? count : 1);
-			if (count >= 0)
-				u->setElement(count, val);
-			else
-				u->set(val);
-			currState->apply(ss);
-		};
 };
 
 }

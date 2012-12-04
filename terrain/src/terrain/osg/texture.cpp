@@ -2,6 +2,7 @@
 
 #include <cstring>
 #include <osgDB/ReadFile>
+#include <cstdio>
 
 
 namespace Terrain {
@@ -13,15 +14,15 @@ void OsgTexture::setWrap(osg::Texture::WrapMode wrap) {
 }
 
 
-Texture *OsgTextureManager::createTexture(osg::Image *image) {
-	OsgTexture *tex = new OsgTexture();
+Texture *OsgTextureManager::createTexture(osg::Image *image, const std::string &name) {
+	OsgTexture *tex = new OsgTexture(name);
 	tex->texture = new osg::Texture2D(image);
 	return tex;
 }
 
 
 Texture *OsgTextureManager::loadTexture(const std::string &path) {
-	return createTexture(osgDB::readImageFile(path));
+	return createTexture(osgDB::readImageFile(path), path);
 }
 
 
@@ -40,7 +41,10 @@ Texture *OsgTextureManager::createTexture(const Bitmap *bitmap) {
 	img->allocateImage(bitmap->width(), bitmap->height(), 1, pixelFormat, GL_UNSIGNED_BYTE);
 	memcpy(img->data(), bitmap->pixels(), bitmap->memorySize());
 	
-	return createTexture(img);
+	char buff[128];
+	sprintf(buff, "Bitmap(%dx%d, %dbit)", bitmap->width(), bitmap->height(), bitmap->bytesPerPixel()*8);
+	
+	return createTexture(img, std::string(buff));
 }
 
 

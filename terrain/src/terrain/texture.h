@@ -11,9 +11,10 @@ namespace Terrain {
 class Texture {
 	private:
 		mutable int _bindSpot;
+		std::string _name;
 	
 	public:
-		Texture() : _bindSpot(-1) {};
+		Texture(const std::string &name = std::string("")) :_name(name), _bindSpot(-1) {};
 		
 		void bind(int unit) const { _bindSpot = unit; };
 		inline void unbind() const { _bindSpot = -1; };
@@ -23,6 +24,8 @@ class Texture {
 		virtual void wrapClampToEdge() = 0;
 		virtual void wrapMirror() = 0;
 		virtual void wrapRepeat() = 0;
+		
+		inline const std::string name() const { return _name; };
 };
 
 class TextureManager {

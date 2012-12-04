@@ -18,7 +18,6 @@ varying float terrainHeight;
 varying vec3 terrainNormal;
 varying vec2 positionInChunk;
 
-
 uniform sampler2D texx;
 
 void main()
@@ -37,10 +36,9 @@ void main()
 //			color += texture2D(surfaceTexture[i], terrainPosition / surfaceScale[i]);
 //		}
 //	}
-	color = texture2D(texx, vec2(0.5,0.5));
+	color = texture2D(texx, vec2(terrainPosition/64.0));
 	color.w = 1.0;
 	
-//	gl_FragColor = mix(vec4(0,1,0,1),vec4(1,0,0,1), relHeight);
-//	gl_FragColor = vec4(1,1,1,1) * terrainNormal.z;
+	gl_FragColor = mix(vec4(0,1,0,1),vec4(1,0,0,1), relHeight) * terrainNormal.z;
 	gl_FragColor = color;
 }

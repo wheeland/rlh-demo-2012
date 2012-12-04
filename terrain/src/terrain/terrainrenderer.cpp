@@ -81,7 +81,6 @@ TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 	, _detailThreshold(0.02f)
 	, _lowestChunkSize(GeometryChunk::SIZE)
 	, _showWireframe(false)
-	, createdTextureUniformArrays(false)
 {
 	rootNode = new TerrainNode(ChunkKey(), t);
 }
@@ -120,16 +119,21 @@ void TerrainRenderer::traverse(TerrainRenderer::TerrainNode *node, RenderInfo *r
 	}
 }
 
+void TerrainRenderer::createUniforms() {
+	backend->createUniformFloat("terrainMinHeight");
+	backend->createUniformFloat("terrainMaxHeight");
+	backend->createUniformInt("chunkSize");
+	backend->createUniformFloat("terrainVertexOffset");
+	backend->createUniformVec2("terrainVertexMultiplier");
+	backend->createUniformTexture(SURFACE_TEXTURES, 8);
+	backend->createUniformTexture(INTENSITY_MAPS, 8);
+	backend->createUniformFloat(SURFACE_SCALINGS, 8);
+}
+
 void TerrainRenderer::render() {
 	terrain->checkFinishedJobs();
 	
 	backend->startRendering();
-	
-	if (!createdTextureUniformArrays) {
-		backend->createUniformArrayTextures(SURFACE_TEXTURES, 8);
-		backend->createUniformArrayFloats(SURFACE_SCALINGS, 8);
-		backend->createUniformArrayTextures(INTENSITY_MAPS, 8);
-	}
 	
 	backend->setUniform("terrainMinHeight", terrain->minHeight());
 	backend->setUniform("terrainMaxHeight", terrain->maxHeight());
@@ -152,10 +156,19 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	
 	// gather all used textures
 	RenderBackend::TextureList usedTextures;
+	RenderBackend::TextureList surfTexs;
+	RenderBackend::TextureList intMaps;
+	std::vector<float> surfScalings;
 	const std::vector<SurfaceChunk::Detail> &details = node->surfaceChunk->details();
 	for (int i = 0; i < details.size(); i++) {
-		usedTextures.push_back(details[i].surface->terrainTexture().texture);
-		usedTextures.push_back(details[i].intensityMap);
+		Texture *surfaceTexture = details[i].surface->terrainTexture().texture;
+		Texture *intensityMap = details[i].intensityMap;
+		usedTextures.push_back(surfaceTexture);
+		usedTextures.push_back(intensityMap);
+		
+		surfTexs.push_back(surfaceTexture);
+		intMaps.push_back(intensityMap);
+		surfScalings.push_back(details[i].surface->terrainTexture().spacing);
 	}
 	backend->bindTextures(usedTextures);
 	
@@ -169,13 +182,11 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	float iOffsetY = (y-iy) / isize;
 	
 	// set surface textures and intensity map uniforms
-	for (int i = 0; i < details.size(); i++) {
-//		backend->setUniform(SURFACE_TEXTURES, details[i].surface->terrainTexture().texture, i);
-//		backend->setUniform(SURFACE_SCALINGS, details[i].surface->terrainTexture().spacing, i);
-//		backend->setUniform(INTENSITY_MAPS, details[i].intensityMap, i);
-//		backend->setUniform(INTENSITY_OFFSET, iOffsetX, iOffsetY, i);
-//		backend->setUniform(INTENSITY_SCALING, iScale, i);
-	}
+	backend->setUniformArrayTex(SURFACE_TEXTURES, surfTexs);
+	backend->setUniformArrayTex(INTENSITY_MAPS, intMaps);
+	backend->setUniformArrayF(SURFACE_SCALINGS, &surfScalings.front(), surfScalings.size());
+	backend->setUniform(INTENSITY_OFFSET, iOffsetX, iOffsetY);
+	backend->setUniform(INTENSITY_SCALING, iScale);
 	backend->setUniform("terrainSurfaceCount", (int)details.size());
 	
 	// make sure geometry is buffered
