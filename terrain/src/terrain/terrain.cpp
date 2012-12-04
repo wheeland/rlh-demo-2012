@@ -2,6 +2,8 @@
 #include "util/workerthread.h"
 
 #include <cmath>
+#include <cstring>
+#include <cstdlib>
 
 
 namespace Terrain {
@@ -13,14 +15,26 @@ Terrain::Terrain(HeightMap *hm)
 	,	chunkJobsDone(new JobQueue())
 {
 	_geometryChunkDB = new ChunkDB<GeometryChunk>(this, generateGeometryChunk, chunkJobsToDo);
+	_surfaceChunkDB = new ChunkDB<SurfaceChunk>(this, generateSurfaceChunk, chunkJobsToDo, 2);
 	
 	// create worker thread to process chunk requests in ChunkDB's
 	workerThreads.push_back(new WorkerThread(*chunkJobsToDo, *chunkJobsDone));
+	
+	// test: create new surface
+	Bitmap *bm = new Bitmap(1024,1024,1);
+	memset(bm->pixels(), 255, bm->memorySize());
+	Texture *tex = TextureManager::instance()->loadTexture("data/grass.jpg");
+	_surfaces.push_back(new Surface(bm, tex, 64));
 }
 
 
 GeometryChunk *Terrain::generateGeometryChunk(const Terrain *t, const ChunkKey &key) {
 	return new GeometryChunk(t, key);
+}
+
+
+SurfaceChunk *Terrain::generateSurfaceChunk(const Terrain *t, const ChunkKey &key) {
+	return new SurfaceChunk(t->_surfaces, key);
 }
 
 

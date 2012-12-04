@@ -7,6 +7,7 @@
 
 #include <terrain/terrain.h>
 #include <terrain/osg/drawable.h>
+#include <terrain/osg/texture.h>
 
 
 osg::Geometry *createQuad(float size) {
@@ -31,6 +32,9 @@ osg::Geometry *createQuad(float size) {
 
 int main (int argc, char const* argv[])
 {
+	// set texture manager
+	Terrain::TextureManager::setTextureManager(new Terrain::OsgTextureManager());
+	
     // create terrain
     Terrain::HeightMap *hm = Terrain::HeightMap::diamondSquare(1024, SDL_GetTicks(), 600, 1.2);
     hm->scale(0, 1);

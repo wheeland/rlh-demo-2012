@@ -34,8 +34,15 @@ set(sources
 	src/terrain/renderbackend.h
 	src/terrain/renderbackend.cpp
 	src/terrain/texture.h
+	src/terrain/texture.cpp
+	src/terrain/surface.h
+	src/terrain/surface.cpp
+	src/terrain/surfacechunk.h
+	src/terrain/surfacechunk.cpp
 	src/terrain/osg/drawable.h
 	src/terrain/osg/drawable.cpp
+	src/terrain/osg/texture.h
+	src/terrain/osg/texture.cpp
 	src/util/syncqueue.h
 	src/util/workerthread.h
 	src/util/job.h

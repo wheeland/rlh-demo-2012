@@ -25,12 +25,14 @@ void RenderBackend::bindTexture(Texture *tex, int unit) {
 			boundTextures[unit].counter = textureBindCounter++;
 			return;
 		}
+		boundTextures[unit].texture->unbind();
 		textureToUnit.erase(boundTextures[unit].texture);
 	}
 	
 	textureToUnit[tex] = unit;
 	boundTextures[unit].texture = tex;
 	boundTextures[unit].counter = textureBindCounter++;
+	tex->bind(unit);
 	doBindTexture(tex, unit);
 }
 
@@ -48,11 +50,20 @@ void RenderBackend::unbindTexture(int unit) {
 	if (boundTextures[unit].texture != NULL) {
 		textureToUnit.erase(boundTextures[unit].texture);
 		
+		boundTextures[unit].texture->unbind();
+		
 		boundTextures[unit].texture = NULL;
 		boundTextures[unit].counter = 0;
 		
 		doUnbindTexture(unit);
 	}
+}
+
+int RenderBackend::textureUnit(Texture *tex) {
+	if (textureToUnit.count(tex)) {
+		return textureToUnit[tex];
+	}
+	return -1;
 }
 
 int RenderBackend::getBindSpot() {
@@ -93,13 +104,6 @@ void RenderBackend::bindTextures(const TextureList &textures) {
 			bindTexture(textures[i], getBindSpot());
 		}
 	}
-}
-
-int RenderBackend::textureUnit(Texture *tex) {
-	if (textureToUnit.count(tex)) {
-		return textureToUnit[tex];
-	}
-	return -1;
 }
 
 RenderBackend::BufferedGeometry *RenderBackend::createGeometryBuffer(GeometryChunk *geom) {

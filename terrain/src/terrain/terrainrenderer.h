@@ -18,7 +18,9 @@ class TerrainRenderer {
 			TerrainNode *children[4];
 			
 			GeometryChunk *geometryChunk;
-			RenderBackend::BufferedGeometry *bufferdGeom;
+			RenderBackend::BufferedGeometry *bufferedGeom;
+			
+			SurfaceChunk *surfaceChunk;
 			
 			TerrainNode(const ChunkKey &k, Terrain *t);
 			~TerrainNode();
@@ -35,6 +37,7 @@ class TerrainRenderer {
 		TerrainNode *rootNode;
 		
 		RenderBackend *backend;
+		bool createdTextureUniformArrays;
 		
 		// options
 		float _detailThreshold;

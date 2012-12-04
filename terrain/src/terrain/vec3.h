@@ -13,8 +13,8 @@ public:
 	float y;
 	float z;
 
-	Vec3() : x(0.0f), y(0.0f), z(0.0f) {};
-	Vec3(float _x, float _y, float _z = 0) : x(_x), y(_y), z(_z) {};
+	inline Vec3() : x(0.0f), y(0.0f), z(0.0f) {};
+	inline Vec3(float _x, float _y, float _z = 0) : x(_x), y(_y), z(_z) {};
 
 	inline Vec3 operator+(const Vec3 &b) const { 
 		return Vec3(x+b.x, y+b.y, z+b.z);

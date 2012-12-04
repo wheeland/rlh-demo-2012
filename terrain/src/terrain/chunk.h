@@ -47,7 +47,8 @@ struct ChunkKey {
 		}
 	
 		// for the given total size, obtain the absolute extens of this chunk
-		void getAbsolutes(float totalSize, float &startX, float &startY, float &size) const {
+		template <class Type>
+		void getAbsolutes(Type totalSize, Type &startX, Type &startY, Type &size) const {
 			size = totalSize / (1 << _level);
 			startX = _x * size;
 			startY = _y * size;

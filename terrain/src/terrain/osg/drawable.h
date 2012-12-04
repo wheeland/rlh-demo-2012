@@ -26,16 +26,16 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		
 		virtual RenderInfo getRenderInfo();
 		
-		virtual Texture *loadTexture(const std::string &path);
-		virtual Texture *createTexture(const Bitmap *bitmap);
+		virtual void createUniformArrayTextures(std::string name, int size);
+		virtual void createUniformArrayFloats(std::string name, int size);
 		
-		virtual void setUniform(std::string name, int value);
-		virtual void setUniform(std::string name, bool value);
-		virtual void setUniform(std::string name, float value);
-		virtual void setUniform(std::string name, float x, float y);
-		virtual void setUniform(std::string name, float x, float y, float z);
-		virtual void setUniform(std::string name, float x, float y, float z, float w);
-		virtual void setUniform(std::string name, Texture *sampler);
+		virtual void setUniform(std::string name, float value, int elem = -1);
+		virtual void setUniform(std::string name, int value, int elem = -1);
+		virtual void setUniform(std::string name, bool value, int elem = -1);
+		virtual void setUniform(std::string name, float x, float y, int elem = -1);
+		virtual void setUniform(std::string name, float x, float y, float z, int elem = -1);
+		virtual void setUniform(std::string name, float x, float y, float z, float w, int elem = -1);
+		virtual void setUniform(std::string name, Texture *sampler, int elem = -1);
 		
 		virtual void render(BufferedGeometry *geom);
 		
@@ -74,10 +74,6 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		
 		virtual int frame() { return currFrame; };
 		
-		struct OsgTexture : public Texture {
-			osg::ref_ptr<osg::Texture2D> texture;
-		};
-		
 		struct OsgBuffer : public BufferedGeometry {
 			osg::ref_ptr<osg::Vec3Array> vertexArray;
 			osg::ref_ptr<osg::Vec3Array> normalArray;
@@ -106,6 +102,18 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		osg::ref_ptr<osg::Program> terrainProgram;
 		
 		static Texture *createTexture(osg::Image *image);
+		
+		// template implementation for uniform setting
+		template <class Type, osg::Uniform::Type TypeSpec>
+		void setUniformImpl(const std::string &name, const Type &val, int count) {
+			osg::StateSet *ss = new osg::StateSet();
+			osg::Uniform *u = ss->getOrCreateUniform(name, TypeSpec, (count > 0) ? count : 1);
+			if (count >= 0)
+				u->setElement(count, val);
+			else
+				u->set(val);
+			currState->apply(ss);
+		};
 };
 
 }

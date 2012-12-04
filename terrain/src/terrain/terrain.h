@@ -8,9 +8,11 @@ class Terrain;
 
 
 #include "geometrychunk.h"
+#include "surfacechunk.h"
 #include "heightmap.h"
 #include "chunkdb.h"
 #include "util/workerthread.h"
+#include "renderbackend.h"
 
 #include <vector>
 
@@ -22,13 +24,14 @@ class Terrain {
 	private:
 		HeightMap *heightMap;
 	
-	//	std::vector<TerrainSurface*> _surfaces;
+		std::vector<Surface*> _surfaces;
 	
 		// generate chunks with these methods
 		static GeometryChunk *generateGeometryChunk(const Terrain *t, const ChunkKey &key);
-	//	static Chunk *generateSurfaceChunk(Terrain *t, const ChunkKey &key);
+		static SurfaceChunk *generateSurfaceChunk(const Terrain *t, const ChunkKey &key);
 
 		ChunkDB<GeometryChunk> *_geometryChunkDB;
+		ChunkDB<SurfaceChunk> *_surfaceChunkDB;
 	
 		std::vector<WorkerThread*> workerThreads;
 		JobQueue *chunkJobsToDo;
@@ -39,6 +42,7 @@ class Terrain {
 		~Terrain();
 	
 		inline ChunkDB<GeometryChunk> *getGeometryChunkDB() { return _geometryChunkDB; };
+		inline ChunkDB<SurfaceChunk> *getSurfaceChunkDB() { return _surfaceChunkDB; };
 		inline int size() const { return heightMap->size(); };
 		inline float minHeight() const { return heightMap->minHeight(); };
 		inline float maxHeight() const { return heightMap->maxHeight(); };

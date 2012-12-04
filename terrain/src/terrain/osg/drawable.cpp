@@ -1,4 +1,5 @@
 #include "terrain/osg/drawable.h"
+#include "texture.h"
 
 #include <osgDB/ReadFile>
 #include <cstring>
@@ -96,74 +97,89 @@ RenderInfo TerrainDrawable::getRenderInfo() {
 }
 
 
-Texture *TerrainDrawable::createTexture(osg::Image *image) {
-	OsgTexture *tex = new OsgTexture();
-	tex->texture = new osg::Texture2D(image);
-	return tex;
+void TerrainDrawable::createUniformArrayTextures(std::string name, int size) {
+	osg::StateSet *ss = new osg::StateSet();
+	osg::Uniform *u = ss->getOrCreateUniform(name, osg::Uniform::SAMPLER_2D, size);
+	currState->apply(ss);
 }
 
-
-Texture *TerrainDrawable::loadTexture(const std::string &path) {
-	return createTexture(osgDB::readImageFile(path));
+void TerrainDrawable::createUniformArrayFloats(std::string name, int size) {
+	osg::StateSet *ss = new osg::StateSet();
+	osg::Uniform *u = ss->getOrCreateUniform(name, osg::Uniform::FLOAT, size);
+	currState->apply(ss);
 }
 
+/*
+void TerrainDrawable::setUniform(std::string name, int value, int elem) {
+	setUniformImpl<int, osg::Uniform::INT>(name, value, elem);
+}
 
-Texture *TerrainDrawable::createTexture(const Bitmap *bitmap) {
-	GLenum pixelFormat;
-	
-	switch (bitmap->bytesPerPixel()) {
-		case 1: pixelFormat = GL_RED; break;
-		case 2: pixelFormat = GL_RG; break;
-		case 3: pixelFormat = GL_RGB; break;
-		case 4: pixelFormat = GL_RGBA; break;
-		default: pixelFormat = GL_RED;
+void TerrainDrawable::setUniform(std::string name, bool value, int elem) {
+	setUniformImpl<bool, osg::Uniform::BOOL>(name, value, elem);
+}
+
+void TerrainDrawable::setUniform(std::string name, float value, int elem) {
+	setUniformImpl<float, osg::Uniform::FLOAT>(name, value, elem);
+}
+
+void TerrainDrawable::setUniform(std::string name, float x, float y, int elem) {
+	setUniformImpl<osg::Vec2f, osg::Uniform::FLOAT_VEC2>(name, osg::Vec2f(x, y), elem);
+}
+
+void TerrainDrawable::setUniform(std::string name, float x, float y, float z, int elem) {
+	setUniformImpl<osg::Vec3f, osg::Uniform::FLOAT_VEC3>(name, osg::Vec3f(x, y, z), elem);
+}
+
+void TerrainDrawable::setUniform(std::string name, float x, float y, float z, float w, int elem) {
+	setUniformImpl<osg::Vec4f, osg::Uniform::FLOAT_VEC4>(name, osg::Vec4f(x, y, z, w), elem);
+}
+
+void TerrainDrawable::setUniform(std::string name, Texture *sampler, int elem) {
+	int unit = textureUnit(sampler);
+	if (unit >= 0) {
+		setUniformImpl<int, osg::Uniform::SAMPLER_2D>(name, unit, elem);
 	}
-	
-	osg::Image *img = new osg::Image();
-	img->allocateImage(bitmap->width(), bitmap->height(), 1, pixelFormat, GL_UNSIGNED_BYTE);
-	memcpy(img->data(), bitmap->pixels(), bitmap->memorySize());
-	
-	return createTexture(img);
 }
+*/
 
 
-void TerrainDrawable::setUniform(std::string name, int value) {
+void TerrainDrawable::setUniform(std::string name, int value, int elem) {
 	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
 	sset->getOrCreateUniform(name, osg::Uniform::INT)->set(value);
 	currState->apply(sset);
 }
 
-void TerrainDrawable::setUniform(std::string name, bool value) {
+void TerrainDrawable::setUniform(std::string name, bool value, int elem) {
 	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
 	sset->getOrCreateUniform(name, osg::Uniform::BOOL)->set(value);
 	currState->apply(sset);
 }
 
-void TerrainDrawable::setUniform(std::string name, float value) {
+void TerrainDrawable::setUniform(std::string name, float value, int elem) {
 	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
 	sset->getOrCreateUniform(name, osg::Uniform::FLOAT)->set(value);
 	currState->apply(sset);
 }
 
-void TerrainDrawable::setUniform(std::string name, float x, float y) {
+void TerrainDrawable::setUniform(std::string name, float x, float y, int elem) {
 	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
 	sset->getOrCreateUniform(name, osg::Uniform::FLOAT_VEC2)->set(osg::Vec2f(x, y));
 	currState->apply(sset);
 }
 
-void TerrainDrawable::setUniform(std::string name, float x, float y, float z) {
+void TerrainDrawable::setUniform(std::string name, float x, float y, float z, int elem) {
 	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
 	sset->getOrCreateUniform(name, osg::Uniform::FLOAT_VEC3)->set(osg::Vec3f(x, y, z));
 	currState->apply(sset);
 }
 
-void TerrainDrawable::setUniform(std::string name, float x, float y, float z, float w) {
+void TerrainDrawable::setUniform(std::string name, float x, float y, float z, float w, int elem) {
 	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
 	sset->getOrCreateUniform(name, osg::Uniform::FLOAT_VEC4)->set(osg::Vec4f(x, y, z, w));
 	currState->apply(sset);
 }
 
-void TerrainDrawable::setUniform(std::string name, Texture *sampler) {
+void TerrainDrawable::setUniform(std::string name, Texture *sampler, int elem) {
 	int unit = textureUnit(sampler);
 	if (unit >= 0) {
 		osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
@@ -171,6 +187,7 @@ void TerrainDrawable::setUniform(std::string name, Texture *sampler) {
 		currState->apply(sset);
 	}
 }
+
 
 void TerrainDrawable::render(BufferedGeometry *buff) {
 	OsgBuffer *osgb = static_cast<OsgBuffer*>(buff);

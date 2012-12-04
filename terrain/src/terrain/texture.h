@@ -1,9 +1,37 @@
 #ifndef __TERRAIN_TEXTURE_H__
 #define __TERRAIN_TEXTURE_H__
 
+
+#include "bitmap.h"
+#include <string>
+
+
 namespace Terrain {
 
 class Texture {
+	private:
+		mutable int _bindSpot;
+	
+	public:
+		Texture() : _bindSpot(-1) {};
+		
+		void bind(int unit) const { _bindSpot = unit; };
+		inline void unbind() const { _bindSpot = -1; };
+		inline bool bound() const { return (_bindSpot >= 0); };
+		inline int unit() const { return _bindSpot; };
+		
+		virtual void wrapClampToEdge() = 0;
+		virtual void wrapMirror() = 0;
+		virtual void wrapRepeat() = 0;
+};
+
+class TextureManager {
+	public:
+		virtual Texture *loadTexture(const std::string &path) = 0;
+		virtual Texture *createTexture(const Bitmap *bitmap) = 0;
+		
+		static void setTextureManager(TextureManager *mgr);
+		static TextureManager* instance();
 };
 
 }

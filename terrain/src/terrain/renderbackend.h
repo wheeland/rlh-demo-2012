@@ -3,7 +3,6 @@
 
 
 #include "texture.h"
-#include "bitmap.h"
 #include "geometrychunk.h"
 
 #include <string>
@@ -29,16 +28,16 @@ class RenderBackend {
 		
 		virtual RenderInfo getRenderInfo() = 0;
 		
-		virtual Texture *loadTexture(const std::string &path) = 0;
-		virtual Texture *createTexture(const Bitmap *bitmap) = 0;
+		virtual void createUniformArrayTextures(std::string name, int size) = 0;
+		virtual void createUniformArrayFloats(std::string name, int size) = 0;
 		
-		virtual void setUniform(std::string name, float value) = 0;
-		virtual void setUniform(std::string name, int value) = 0;
-		virtual void setUniform(std::string name, bool value) = 0;
-		virtual void setUniform(std::string name, float x, float y) = 0;
-		virtual void setUniform(std::string name, float x, float y, float z) = 0;
-		virtual void setUniform(std::string name, float x, float y, float z, float w) = 0;
-		virtual void setUniform(std::string name, Texture *sampler) = 0;
+		virtual void setUniform(std::string name, float value, int elem = -1) = 0;
+		virtual void setUniform(std::string name, int value, int elem = -1) = 0;
+		virtual void setUniform(std::string name, bool value, int elem = -1) = 0;
+		virtual void setUniform(std::string name, float x, float y, int elem = -1) = 0;
+		virtual void setUniform(std::string name, float x, float y, float z, int elem = -1) = 0;
+		virtual void setUniform(std::string name, float x, float y, float z, float w, int elem = -1) = 0;
+		virtual void setUniform(std::string name, Texture *sampler, int elem = -1) = 0;
 		
 		typedef std::vector<Texture*> TextureList;
 		void bindTexture(Texture *tex, int unit);
@@ -46,6 +45,8 @@ class RenderBackend {
 		void unbindTexture(int unit);
 		void bindTextures(const TextureList &textures);
 		
+		// geometry chunk data that is buffered and ready to be rendered.
+		// should be done in buffer objects
 		struct BufferedGeometry {
 			GeometryChunk *geometryChunk;
 			BufferedGeometry(GeometryChunk *g) : geometryChunk(g) {};

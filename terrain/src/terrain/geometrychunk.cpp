@@ -19,7 +19,7 @@ GeometryChunk::GeometryChunk(const Terrain *terrain, const ChunkKey &k, int lUse
 	wireframeIndices.reserve((SIZE+1) * (SIZE+1) * 2);
 	
 	float x1, y1, totalSize;
-	getAbsolutes(terrain->size(), x1, y1, totalSize);
+	getAbsolutes((float) terrain->size(), x1, y1, totalSize);
 	float horscale = totalSize / SIZE;
 	
 	// create terrain vertices

@@ -25,8 +25,10 @@ class ChunkDB {
 	public:
 		typedef ChunkType* (*Generator)(const Terrain*,const ChunkKey&);
 		
-		ChunkDB(const Terrain *t, Generator gen, JobQueue *jq)
-			: terrain(t), generateChunk(gen), jobQueue(jq) {
+		// levelStep > 1: only give out chunks every X levels.
+		// e.g. for level 0,2,4...
+		ChunkDB(const Terrain *t, Generator gen, JobQueue *jq, int levelStep = 1)
+			: terrain(t), generateChunk(gen), jobQueue(jq), _levelStep(levelStep) {
 		};
 			
 		~ChunkDB() {
@@ -34,7 +36,11 @@ class ChunkDB {
 			clearChunkMap(cached);
 		};
 		
-		ChunkType *request(const ChunkKey &key, bool instant = true) {
+		ChunkType *request(ChunkKey key, bool instant = true) {
+			while (key.level() % _levelStep != 0) {
+				key = key.parentKey();
+			}
+			
 			// search active chunks first
 			if (active.count(key))
 				return active[key];
@@ -74,6 +80,7 @@ class ChunkDB {
 		const Terrain *terrain;
 		Generator generateChunk;
 		JobQueue *jobQueue;			// being worked on by external worker-threads
+		int _levelStep;
 		
 		ChunkMap<ChunkType*> active;
 		ChunkMap<ChunkType*> cached;
