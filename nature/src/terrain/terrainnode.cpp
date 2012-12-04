@@ -109,7 +109,6 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 	glNormalPointer(GL_FLOAT, 0, &chunkData->normals[0]);
 #endif
 
-#ifdef USE_SHADERS
 	ShaderProgram *p = program();
 	p->use();
 	glUniform2f(p->uniform("chunkPosition"), xStart, yStart);
@@ -147,30 +146,6 @@ void TerrainNode::renderChunkData(TerrainRenderOptions *options) {
 	}
 	glUniform1f(p->uniform("intensityScale"), intensityFac);
 	glUniform2f(p->uniform("intensityOffset"), intensityOffsetX, intensityOffsetY);
-
-#else
-	// activate the SurfaceChunk's blended texture
-	glEnable(GL_TEXTURE_2D);
-	glBindTexture(GL_TEXTURE_2D, surfaceChunk->blendedTexture()->glTexture());
-	
-	// enable automatic generation of texture coordinates
-	float planeX = 0.0f, planeY = 0.0f, planeFac = 1.0f / (ChunkData::CHUNK_SIZE);
-	if (key.level % 2) {
-		planeFac *= 0.5f;
-		if (key.x % 2)
-			planeX = 0.5f;
-		if (key.y % 2)
-			planeY = 0.5f;
-	}
-	glEnable(GL_TEXTURE_GEN_S);
-	glEnable(GL_TEXTURE_GEN_T);
-	glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
-	glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR);
-	float planeS[] = {planeFac, 0, 0, planeX};
-	float planeT[] = {0, planeFac, 0, planeY};
-	glTexGenfv(GL_S, GL_OBJECT_PLANE, planeS);
-	glTexGenfv(GL_T, GL_OBJECT_PLANE, planeT);
-#endif
 	
 	// draw terrain and ribbon
 	glDrawElements(GL_TRIANGLE_STRIP, chunkData->terrainIndices.size(), 

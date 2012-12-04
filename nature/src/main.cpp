@@ -144,6 +144,9 @@ int main(int argc, char** argv) {
 	int time_last = SDL_GetTicks();
 	currView = new MyScene();
 	
+	int frames = 0;
+	int timeFrames = 0;
+	
 	while (!done)
 	{
 		int time_draw = SDL_GetTicks() - time_last;
@@ -153,6 +156,13 @@ int main(int argc, char** argv) {
 		currView->time(time_draw);
 		
 		draw();
+		
+		frames++;
+		if ((timeFrames += time_draw) > 500) {
+			timeFrames -= 500;
+			printf("%dfps\n", frames*2);
+			frames = 0;
+		}
 	}
 	
 	delete currView;

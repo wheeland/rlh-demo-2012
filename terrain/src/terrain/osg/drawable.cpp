@@ -29,7 +29,7 @@ TerrainDrawable::TerrainDrawable(Terrain *t)
 	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::VERTEX, vertShaderSource()));
 	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::FRAGMENT, fragShaderSource()));
 	
-	getOrCreateStateSet()->setAttributeAndModes(terrainProgram.get());
+//	getOrCreateStateSet()->setAttributeAndModes(terrainProgram.get());
 }
 
 
@@ -53,6 +53,11 @@ TerrainDrawable::~TerrainDrawable() {
 void TerrainDrawable::startRendering() {
 	currState->checkGLErrors("start of TerrainDrawable::startRendering()");
 	
+	osg::StateSet *ss = new osg::StateSet();
+	ss->setAttributeAndModes(terrainProgram.get());
+	currState->pushStateSet(ss);
+	currState->apply();
+	
 	currState->unbindVertexBufferObject();
 	currState->unbindElementBufferObject();
 	currState->disableAllVertexArrays();
@@ -68,6 +73,8 @@ void TerrainDrawable::startRendering() {
 
 void TerrainDrawable::finishRendering() {
 	currState->checkGLErrors("start of TerrainDrawable::finishRendering()");
+	
+	currState->popStateSet();
 	
 //	currState->dirtyAllModes();
 //	currState->dirtyAllAttributes();
