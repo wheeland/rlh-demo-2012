@@ -4,6 +4,7 @@
 #include <osgViewer/CompositeViewer>
 #include <osgGA/GUIEventHandler>
 #include <osgGA/TrackballManipulator>
+#include <osgDB/ReadFile>
 
 #include <terrain/terrain.h>
 #include <terrain/osg/drawable.h>
@@ -25,15 +26,15 @@ osg::Geometry *createQuad(float size) {
 	g->setColorArray(cols);
 	
 	g->addPrimitiveSet(new osg::DrawArrays(GL_QUADS, 0, 4));
-	
 	return g;
 }
 
 
 int main (int argc, char const* argv[])
 {
-	// set texture manager
+	// set texture manager + shader paths
 	Terrain::TextureManager::setTextureManager(new Terrain::OsgTextureManager());
+    Terrain::TerrainDrawable::setShaderSource("data/terrain.frag", "data/terrain.vert");
 	
     // create terrain
     Terrain::HeightMap *hm = Terrain::HeightMap::diamondSquare(1024, SDL_GetTicks(), 600, 1.2);
@@ -44,7 +45,6 @@ int main (int argc, char const* argv[])
     Terrain::Terrain *terrain = new Terrain::Terrain(hm);
 
     Terrain::TerrainDrawable *drawable = new Terrain::TerrainDrawable(terrain);
-    drawable->setShaderSource("data/terrain.frag", "data/terrain.vert");    
     drawable->getRenderer()->setShowWireframe(false);
     
     osg::Geode *geode = new osg::Geode();

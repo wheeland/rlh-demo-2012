@@ -120,9 +120,16 @@ void RenderBackend::deleteGeometryBuffer(RenderBackend::BufferedGeometry *buffer
 	doDeleteGeometryBuffer(buffered);
 }
 
+static std::string _fragShaderSource;
+static std::string _vertShaderSource;
+
 void RenderBackend::setShaderSource(const std::string &frag, const std::string &vert) {
 	_fragShaderSource = frag;
 	_vertShaderSource = vert;
 }
+
+const std::string& RenderBackend::fragShaderSource() { return _fragShaderSource; };
+const std::string& RenderBackend::vertShaderSource() { return _vertShaderSource; };
+
 
 }

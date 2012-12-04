@@ -126,9 +126,9 @@ void TerrainRenderer::render() {
 	backend->startRendering();
 	
 	if (!createdTextureUniformArrays) {
-//		backend->createUniformArrayTextures(SURFACE_TEXTURES, 8);
-//		backend->createUniformArrayFloats(SURFACE_SCALINGS, 8);
-//		backend->createUniformArrayTextures(INTENSITY_MAPS, 8);
+		backend->createUniformArrayTextures(SURFACE_TEXTURES, 8);
+		backend->createUniformArrayFloats(SURFACE_SCALINGS, 8);
+		backend->createUniformArrayTextures(INTENSITY_MAPS, 8);
 	}
 	
 	backend->setUniform("terrainMinHeight", terrain->minHeight());
@@ -157,7 +157,7 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 		usedTextures.push_back(details[i].surface->terrainTexture().texture);
 		usedTextures.push_back(details[i].intensityMap);
 	}
-//	backend->bindTextures(usedTextures);
+	backend->bindTextures(usedTextures);
 	
 	// compute offset+scale for intensity map - one intensity map may be used
 	// by more than one chunk, so we may have to use only parts of the whole
@@ -176,7 +176,7 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 //		backend->setUniform(INTENSITY_OFFSET, iOffsetX, iOffsetY, i);
 //		backend->setUniform(INTENSITY_SCALING, iScale, i);
 	}
-//	backend->setUniform("terrainSurfaceCount", (int)details.size());
+	backend->setUniform("terrainSurfaceCount", (int)details.size());
 	
 	// make sure geometry is buffered
 	if (node->bufferedGeom == NULL)

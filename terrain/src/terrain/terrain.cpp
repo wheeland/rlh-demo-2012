@@ -24,6 +24,7 @@ Terrain::Terrain(HeightMap *hm)
 	Bitmap *bm = new Bitmap(1024,1024,1);
 	memset(bm->pixels(), 255, bm->memorySize());
 	Texture *tex = TextureManager::instance()->loadTexture("data/grass.jpg");
+	tex->wrapRepeat();
 	_surfaces.push_back(new Surface(bm, tex, 64));
 }
 

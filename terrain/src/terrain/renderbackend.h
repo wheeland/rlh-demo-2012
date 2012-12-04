@@ -57,7 +57,7 @@ class RenderBackend {
 		
 		virtual void render(BufferedGeometry *buffer) = 0;
 		
-		void setShaderSource(const std::string &frag, const std::string &vert);
+		static void setShaderSource(const std::string &frag, const std::string &vert);
 		
 		void setShowWireframe(bool sw) { _showWireframe = sw; };
 		bool showWireframe() const { return _showWireframe; };
@@ -74,8 +74,8 @@ class RenderBackend {
 		virtual void doDeleteGeometryBuffer(BufferedGeometry *buffered) = 0;
 		
 		int textureUnit(Texture *tex);
-		const std::string& fragShaderSource() const { return _fragShaderSource; };
-		const std::string& vertShaderSource() const { return _vertShaderSource; };
+		static const std::string& fragShaderSource();
+		static const std::string& vertShaderSource();
 		
 		static void normalRender(RenderBackend *rb, BufferedGeometry *buff) {
 			rb->render(buff);
@@ -100,9 +100,6 @@ class RenderBackend {
 		int textureBindCounter;
 		
 		ChunkMap<BufferedGeometry*> bufferedGeometry;
-		
-		std::string _fragShaderSource;
-		std::string _vertShaderSource;
 };
 
 }

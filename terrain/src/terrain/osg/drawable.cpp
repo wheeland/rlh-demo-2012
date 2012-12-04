@@ -16,6 +16,20 @@ TerrainDrawable::TerrainDrawable(Terrain *t)
 	, lastChunksDrawn(0)
 {
 	setUseDisplayList(false);
+	
+	// debug: use texure in unit 0
+    osg::Texture2D *tex = new osg::Texture2D(osgDB::readImageFile("data/rock.jpg"));
+    tex->setWrap(osg::Texture::WRAP_S, osg::Texture::REPEAT);
+    tex->setWrap(osg::Texture::WRAP_T, osg::Texture::REPEAT);
+    getOrCreateStateSet()->setTextureAttributeAndModes(0, tex);
+    getOrCreateStateSet()->getOrCreateUniform("texx", osg::Uniform::SAMPLER_2D)->set(0);
+	
+	// load shaders
+	terrainProgram = new osg::Program();
+	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::VERTEX, vertShaderSource()));
+	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::FRAGMENT, fragShaderSource()));
+	
+	getOrCreateStateSet()->setAttributeAndModes(terrainProgram.get());
 }
 
 
@@ -25,6 +39,7 @@ TerrainDrawable::TerrainDrawable(const TerrainDrawable &other, const osg::CopyOp
 	, renderer(other.renderer)
 	, currFrame(other.currFrame)
 	, lastChunksDrawn(0)
+	, terrainProgram(other.terrainProgram.get())
 {
 	setUseDisplayList(false);
 }
@@ -36,19 +51,7 @@ TerrainDrawable::~TerrainDrawable() {
 
 
 void TerrainDrawable::startRendering() {
-	// make sure shaders are loaded
-	if (!terrainProgram.valid()) {
-		terrainProgram = new osg::Program();
-		terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::VERTEX, vertShaderSource()));
-		terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::FRAGMENT, fragShaderSource()));
-	}
-	
-	// use shader program
-	osg::StateSet *ss = new osg::StateSet();
-	ss->setAttributeAndModes(terrainProgram.get());
-	
-	currState->pushStateSet(ss);
-	currState->apply();
+	currState->checkGLErrors("start of TerrainDrawable::startRendering()");
 	
 	currState->unbindVertexBufferObject();
 	currState->unbindElementBufferObject();
@@ -56,19 +59,21 @@ void TerrainDrawable::startRendering() {
 	currState->disableVertexAttribPointersAboveAndIncluding(0);
 	
 	setUniform("showWireframe", false);
-	setUniform("wireframeColor", 0, 0, 0, 1);
+	setUniform("wireframeColor", 0.0f, 0.0f, 0.0f, 1.0f);
 	
+	currState->checkGLErrors("end of TerrainDrawable::startRendering()");
 	chunksDrawn = 0;
 }
 
 
 void TerrainDrawable::finishRendering() {
-	currState->popStateSet();
+	currState->checkGLErrors("start of TerrainDrawable::finishRendering()");
 	
-	currState->dirtyAllModes();
-	currState->dirtyAllAttributes();
+//	currState->dirtyAllModes();
+//	currState->dirtyAllAttributes();
 	currState->dirtyAllVertexArrays();
 	currState->dirtyVertexPointer();
+	currState->dirtyNormalPointer();
 	currState->dirtyVertexAttribPointersAboveAndIncluding(0);
 	
 	currState->unbindVertexBufferObject();
@@ -77,6 +82,7 @@ void TerrainDrawable::finishRendering() {
 	currState->disableVertexAttribPointersAboveAndIncluding(0);
 
 	lastChunksDrawn = chunksDrawn;
+	currState->checkGLErrors("end of TerrainDrawable::finishRendering()");
 }
 
 
@@ -109,7 +115,6 @@ void TerrainDrawable::createUniformArrayFloats(std::string name, int size) {
 	currState->apply(ss);
 }
 
-/*
 void TerrainDrawable::setUniform(std::string name, int value, int elem) {
 	setUniformImpl<int, osg::Uniform::INT>(name, value, elem);
 }
@@ -140,53 +145,7 @@ void TerrainDrawable::setUniform(std::string name, Texture *sampler, int elem) {
 		setUniformImpl<int, osg::Uniform::SAMPLER_2D>(name, unit, elem);
 	}
 }
-*/
 
-
-void TerrainDrawable::setUniform(std::string name, int value, int elem) {
-	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
-	sset->getOrCreateUniform(name, osg::Uniform::INT)->set(value);
-	currState->apply(sset);
-}
-
-void TerrainDrawable::setUniform(std::string name, bool value, int elem) {
-	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
-	sset->getOrCreateUniform(name, osg::Uniform::BOOL)->set(value);
-	currState->apply(sset);
-}
-
-void TerrainDrawable::setUniform(std::string name, float value, int elem) {
-	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
-	sset->getOrCreateUniform(name, osg::Uniform::FLOAT)->set(value);
-	currState->apply(sset);
-}
-
-void TerrainDrawable::setUniform(std::string name, float x, float y, int elem) {
-	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
-	sset->getOrCreateUniform(name, osg::Uniform::FLOAT_VEC2)->set(osg::Vec2f(x, y));
-	currState->apply(sset);
-}
-
-void TerrainDrawable::setUniform(std::string name, float x, float y, float z, int elem) {
-	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
-	sset->getOrCreateUniform(name, osg::Uniform::FLOAT_VEC3)->set(osg::Vec3f(x, y, z));
-	currState->apply(sset);
-}
-
-void TerrainDrawable::setUniform(std::string name, float x, float y, float z, float w, int elem) {
-	osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
-	sset->getOrCreateUniform(name, osg::Uniform::FLOAT_VEC4)->set(osg::Vec4f(x, y, z, w));
-	currState->apply(sset);
-}
-
-void TerrainDrawable::setUniform(std::string name, Texture *sampler, int elem) {
-	int unit = textureUnit(sampler);
-	if (unit >= 0) {
-		osg::ref_ptr<osg::StateSet> sset = new osg::StateSet();
-		sset->getOrCreateUniform(name, osg::Uniform::SAMPLER_2D)->set((unsigned int) unit);
-		currState->apply(sset);
-	}
-}
 
 
 void TerrainDrawable::render(BufferedGeometry *buff) {
@@ -225,7 +184,11 @@ void TerrainDrawable::render(BufferedGeometry *buff) {
 
 void TerrainDrawable::doBindTexture(Texture *tex, int unit) {
 	OsgTexture *osgTex = static_cast<OsgTexture*>(tex);
-	currState->applyTextureAttribute(unit, osgTex->texture.get());
+	
+//	osg::StateSet *ss = new osg::StateSet();
+//	ss->setTextureAttributeAndModes(unit, osgTex->texture.get());
+//	currState->apply(ss);
+//	currState->applyTextureAttribute(unit, osgTex->texture.get());
 }
 
 void TerrainDrawable::doUnbindTexture(int unit) {
@@ -242,15 +205,9 @@ void TerrainDrawable::drawImplementation(osg::RenderInfo &renderInfo) const {
 	currState = renderInfo.getState();
 	
 	renderer->render();
-	
-	// reset state
-	currState->dirtyAllModes();
-	currState->dirtyAllAttributes();
-	currState->dirtyVertexPointer();
-	currState->dirtyNormalPointer();
-	currState->apply();
-	
 	currFrame++;
+	
+	currState->apply(); // reset state
 }
 
 
