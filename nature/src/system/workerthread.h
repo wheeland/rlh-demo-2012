@@ -36,6 +36,8 @@ protected:
 			}
 			thread->runTime += (SDL_GetTicks()-start);
 		}
+
+		return 0;
 	};
 
 public:

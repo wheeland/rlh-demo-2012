@@ -8,7 +8,9 @@ SurfaceChunk::SurfaceChunk(const SimpleList<TerrainSurface*> &surfaces, const Ch
 {
 	for (int i = 0; i < surfaces.size(); i++) {
 		Bitmap *intMap = surfaces[i]->intensityMap(key);
-		_surfaces.add(Surface(surfaces[i], new Texture2D(intMap, true)));
+		Texture2D *intTex = new Texture2D(intMap, true);
+		intTex->setWrap(GL_CLAMP_TO_EDGE);
+		_surfaces.add(Surface(surfaces[i], intTex));
 
 		_memorySize += intMap->memorySize() + 20;
 	}
@@ -121,6 +123,7 @@ void SurfaceChunk::buildBlendedTexture() {
 	bm->saveToBmp(buff);
 */
 	_blendedTexture = new Texture2D(bm, true);
+	_blendedTexture->setWrap(GL_CLAMP_TO_EDGE);
 }
 
 

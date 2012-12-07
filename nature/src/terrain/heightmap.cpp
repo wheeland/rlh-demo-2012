@@ -85,7 +85,7 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 	size++;
 	fa = new float[size*size];
 
-	ratio = (float) pow (2.,-h);
+	ratio = (float) pow (2.f,(float)-h);
 	scale = heightScale * ratio;
 
 	stride = subSize / 2;

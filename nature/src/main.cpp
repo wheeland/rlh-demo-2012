@@ -1,10 +1,15 @@
-#include <cstdlib>
+#ifdef WIN32
+#include <windows.h>
+#endif
+
 #include <SDL/SDL.h>
 #include <SDL/SDL_ttf.h>
 #include <SDL/SDL_image.h>
+#include <GL/glew.h>
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include <cmath>
+#include <cstdlib>
 
 #include <global.h>
 #include <flyview.h>
@@ -26,6 +31,7 @@ int init_graphics();
 void handle_events();
 void draw();
 
+static ShaderProgram *waterShader = 0;
 
 class MyScene : public FlyView {
 public:
@@ -48,6 +54,10 @@ public:
 		generateNewTerrain();
 		upDown[0] = upDown[1] = false;
 		wireframe = false;
+		if (waterShader == 0) {
+			waterShader = new ShaderProgram();
+			waterShader->addShader(new Shader(Shader::FRAGMENT, "data/water.frag"));
+		}
 	}
 	
 	virtual ~MyScene() {
@@ -86,27 +96,14 @@ public:
 	}
 	
 	virtual void renderScene() {
-		glEnable(GL_LIGHTING);
-		glEnable(GL_LIGHT1);
-		float ambient[] = {0.2f, 0.2f, 0.2f, 1.0f};
-		float diffuse[] = {0.5f, 0.5f, 0.4f, 1.0f};
-		float specular[] = {0.2f, 0.2f, 0.1f, 1.0f};
-		float lightPos[] = {2000,2000,4000,1};
-		glLightfv(GL_LIGHT1, GL_AMBIENT, ambient);
-		glLightfv(GL_LIGHT1, GL_DIFFUSE, diffuse);
-		glLightfv(GL_LIGHT1, GL_SPECULAR, specular);
-		glLightfv(GL_LIGHT1, GL_POSITION, lightPos);
-		
 		if (water) {
-			glDisable(GL_LIGHTING);
-			glColor3f(0.3, 0.5, 1);
+			waterShader->use();
 			glBegin(GL_QUADS);
 				glVertex3f(-10000,-10000, waterHeight);
 				glVertex3f(10000,-10000, waterHeight);
 				glVertex3f(10000,10000, waterHeight);
 				glVertex3f(-10000,10000, waterHeight);
 			glEnd();
-			glEnable(GL_LIGHTING);
 		}
 		
 		terrain->render(getPosition());
@@ -189,6 +186,13 @@ int init_sdl() {
 	SDL_WM_GrabInput(SDL_GRAB_ON);
 	SDL_ShowCursor(0);
 #endif
+
+	GLenum err = glewInit();
+	if (err != GLEW_OK) {
+		printf("glew init failed: %s\n", glewGetErrorString(err));
+		return 0;
+	}
+
 	
 	return 1;
 }

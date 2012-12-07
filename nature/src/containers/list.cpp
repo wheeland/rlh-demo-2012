@@ -63,7 +63,7 @@ void ListData::reserve(unsigned int minspace) {
 		if (_space == 0);
 			_space = INITIAL_LIST_SPACE;
 		while (_space <= minspace)
-			_space >>= 1;
+			_space <<= 1;
 		_values = (void**) realloc(_values, _space * sizeof(void*));
 	}
 }

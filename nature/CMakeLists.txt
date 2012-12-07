@@ -8,6 +8,7 @@ set(target nature)
 # Include QT4 libraries
 #find_package(Qt4 COMPONENTS QtCore QtGui QtOpenGL REQUIRED)
 find_package(OpenGL REQUIRED)
+find_package(GLEW REQUIRED)
 find_package(SDL REQUIRED)
 find_package(SDL_image REQUIRED)
 find_package(SDL_ttf REQUIRED)
@@ -63,6 +64,7 @@ target_link_libraries(${target}
     ${SDL_LIBRARY}
     ${SDLIMAGE_LIBRARY}
     ${SDLTTF_LIBRARY}
+    ${GLEW_LIBRARY}
 )
 
 set(CMAKE_CXX_FLAGS "-Os")

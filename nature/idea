@@ -165,3 +165,8 @@ dafür braucht es:
 Terrain-Rendering:
 erst zurückschalten auf höhere node, wenn der entsprechende ChunkData noch da ist!
 (ist er das nicht immer, solange children gerendert werden?)
+
+
+Texture2D: bind() ruft statische methoden, um automatisch in freie texture unit zu binden,
+returned texture unit ID.
+im shader signifikante detail texture stärker gewichten

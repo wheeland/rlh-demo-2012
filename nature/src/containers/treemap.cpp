@@ -396,5 +396,6 @@ AbstractTreeMap::TreeNode *AbstractTreeMap::Iterator::tryNext() {
 		
 	if (node == node->parent->left)
 		return node->parent;
+	return 0;
 }
 

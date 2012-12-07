@@ -26,38 +26,41 @@ public:
 	
 	void *at(unsigned int index) const;
 	void *&at(unsigned int index);
+	
+	inline const void ** data() const { return (const void **)_values; };
 };
 
 
 class AbstractPtrList {
 protected:
-	ListData *data;
+	ListData *_data;
 	
 public:
-	AbstractPtrList(int initialSpace = 0) : data(new ListData(initialSpace)) {};
-	AbstractPtrList(const AbstractPtrList &other) : data(other.data) {	data->refcount++; };
-	~AbstractPtrList() { if (--data->refcount == 0) delete data; };
-	void add(void *val) { ListData::assertMutability(&data); data->add(val); };
-	inline unsigned int size() const { return data->size(); };
-	void *operator[](unsigned int n) const { return data->at(n); };
-	void *&operator[](unsigned int n) { ListData::assertMutability(&data); return data->at(n); };
-	
+	AbstractPtrList(int initialSpace = 0) : _data(new ListData(initialSpace)) {};
+	AbstractPtrList(const AbstractPtrList &other) : _data(other._data) { _data->refcount++; };
+	~AbstractPtrList() { if (--_data->refcount == 0) delete _data; };
+	void add(void *val) { ListData::assertMutability(&_data); _data->add(val); };
+	inline unsigned int size() const { return _data->size(); };
+	void *operator[](unsigned int n) const { return _data->at(n); };
+	void *&operator[](unsigned int n) { ListData::assertMutability(&_data); return _data->at(n); };
+	inline const void ** data() const { return _data->data(); };
 };
 
 
-template <typename T> class List {
+template <typename T> class PtrList {
 protected:
 	AbstractPtrList list;
 	
 public:
-	List(int initialSpace = 0) : list(initialSpace) {};
-	List(const List<T> &other) : list(other.list) {};
-	~List() {};
+	PtrList(int initialSpace = 0) : list(initialSpace) {};
+	PtrList(const PtrList<T> &other) : list(other.list) {};
+	~PtrList() {};
 	
 	inline unsigned int size() const { return list.size(); };
 	inline void add(T *val) { list.add((void*) val); };
 	inline T *operator[](unsigned int n) const { return (T*)list[n]; };
 	inline T *&operator[](unsigned int n) { return (T*&)list[n]; };
+	inline const T ** data() const { return (const T**)list.data(); };
 };
 
 

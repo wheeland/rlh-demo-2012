@@ -8,7 +8,7 @@
 int ChunkData::memorySize() const {
 	return 
 		(CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3 * sizeof(float)
-#ifndef USE_SHADERS
+#ifdef CALC_TERRAIN_NORMALS
 		+ (CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3 * sizeof(float)	// normals array
 #endif
 		+ (CHUNK_SIZE+1) * (CHUNK_SIZE+1) * 2 * sizeof(short)
@@ -21,7 +21,7 @@ int ChunkData::memorySize() const {
 ChunkData::ChunkData(HeightMap *map, const ChunkKey &k, int lUsed, float scale)
 	: Chunk(k, lUsed),
 	  vertices((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
-#ifndef USE_SHADERS
+#ifdef CALC_TERRAIN_NORMALS
 	  normals((CHUNK_SIZE+1) * (CHUNK_SIZE+5) * 3),
 #endif
 	  wireframeIndices((CHUNK_SIZE+1) * (CHUNK_SIZE+1) * 2),
@@ -48,7 +48,7 @@ ChunkData::ChunkData(HeightMap *map, const ChunkKey &k, int lUsed, float scale)
 			
 			addToVector(vertices, i, j, height);	
 				
-#ifndef USE_SHADERS
+#ifdef CALC_TERRAIN_NORMALS
 			Vec3 &normal = map->normalAt(posX, posY);
 			addToVector(normals, normal.x, normal.y, normal.z);
 #endif
@@ -62,11 +62,11 @@ ChunkData::ChunkData(HeightMap *map, const ChunkKey &k, int lUsed, float scale)
 		addToVector(vertices, CHUNK_SIZE, i, lowHeight);
 		addToVector(vertices, CHUNK_SIZE-i, CHUNK_SIZE, lowHeight);
 		addToVector(vertices, 0, CHUNK_SIZE-i, lowHeight);
-#ifndef USE_SHADERS
-		addToVector(normals, 0, 0, 1);
-		addToVector(normals, 0, 0, 1);
-		addToVector(normals, 0, 0, 1);
-		addToVector(normals, 0, 0, 1);
+#ifdef CALC_TERRAIN_NORMALS
+		addNormalToVector(normals, i, 0);
+		addNormalToVector(normals, CHUNK_SIZE, i);
+		addNormalToVector(normals, CHUNK_SIZE-i, CHUNK_SIZE);
+		addNormalToVector(normals, 0, CHUNK_SIZE-i);
 #endif
 	}
 	
@@ -133,4 +133,9 @@ void ChunkData::addToVector(SimpleList<float> &vec, float x, float y, float z) {
 	vec.add(z);
 }
 
-
+void ChunkData::addNormalToVector(SimpleList<float> &vec, int x, int y) {
+	const float *pos = &normals[(y*(CHUNK_SIZE+1) + x) * 3];
+	vec.add(pos[0]);
+	vec.add(pos[1]);
+	vec.add(pos[2]);
+}

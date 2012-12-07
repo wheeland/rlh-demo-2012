@@ -1,7 +1,11 @@
 #ifndef __UTIL_H__
 #define __UTIL_H__
 
+#ifdef WIN32
+#include <windows.h>
+#endif
 
+#include <GL/glew.h>
 #include <GL/gl.h>
 #include <SDL/SDL.h>
 
