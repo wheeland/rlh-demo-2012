@@ -25,7 +25,7 @@ class OsgTexture : public Texture {
 class OsgTextureManager : public TextureManager{
 	public:
 		virtual Texture *loadTexture(const std::string &path);
-		virtual Texture *createTexture(const Bitmap *bitmap);
+		virtual Texture *createTexture(const Bitmap *bitmap, const std::string &name = "");
 		Texture *createTexture(osg::Image *image, const std::string &name);
 };
 

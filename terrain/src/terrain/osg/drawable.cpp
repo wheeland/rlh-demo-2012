@@ -17,11 +17,6 @@ TerrainDrawable::TerrainDrawable(Terrain *t)
 {
 	setUseDisplayList(false);
 	
-	// debug: use texure in unit 0
-//    texx = new osg::Texture2D(osgDB::readImageFile("data/rock.jpg"));
-//    texx->setWrap(osg::Texture::WRAP_S, osg::Texture::REPEAT);
-//    texx->setWrap(osg::Texture::WRAP_T, osg::Texture::REPEAT);
-	
 	// load shaders
 	terrainProgram = new osg::Program();
 	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::VERTEX, vertShaderSource()));
@@ -29,7 +24,6 @@ TerrainDrawable::TerrainDrawable(Terrain *t)
 	getOrCreateStateSet()->setAttributeAndModes(terrainProgram.get());
 	
 	renderer->createUniforms();
-//	createUniformTexture("texx");
 }
 
 
@@ -51,31 +45,21 @@ TerrainDrawable::~TerrainDrawable() {
 
 
 void TerrainDrawable::startRendering() {
-	currState->checkGLErrors("start of TerrainDrawable::startRendering()");
-	
 	currState->unbindVertexBufferObject();
 	currState->unbindElementBufferObject();
 	currState->disableAllVertexArrays();
 	currState->disableVertexAttribPointersAboveAndIncluding(0);
 
-//	currState->applyTextureAttribute(0, texx.get());
-//	setUniform("texx", (int)0);
-	
 	setUniform("showWireframe", false);
 	setUniform("wireframeColor", 0.0f, 0.0f, 0.0f, 1.0f);
 	
-	currState->checkGLErrors("end of TerrainDrawable::startRendering()");
 	chunksDrawn = 0;
 }
 
 
 void TerrainDrawable::finishRendering() {
-	currState->checkGLErrors("start of TerrainDrawable::finishRendering()");
-	
 	currState->popStateSet();
 	
-//	currState->dirtyAllModes();
-//	currState->dirtyAllAttributes();
 	currState->dirtyAllVertexArrays();
 	currState->dirtyVertexPointer();
 	currState->dirtyNormalPointer();
@@ -87,7 +71,6 @@ void TerrainDrawable::finishRendering() {
 	currState->disableVertexAttribPointersAboveAndIncluding(0);
 
 	lastChunksDrawn = chunksDrawn;
-	currState->checkGLErrors("end of TerrainDrawable::finishRendering()");
 }
 
 
@@ -197,7 +180,6 @@ void TerrainDrawable::render(BufferedGeometry *buff) {
 
 void TerrainDrawable::doBindTexture(Texture *tex, int unit) {
 	OsgTexture *osgTex = static_cast<OsgTexture*>(tex);
-	
 	currState->applyTextureAttribute(unit, osgTex->texture.get());
 }
 

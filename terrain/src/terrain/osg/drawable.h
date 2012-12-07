@@ -92,8 +92,6 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		mutable osg::State *currState;
 		mutable osg::ref_ptr<osg::GL2Extensions> _extensions;
 		
-		osg::ref_ptr<osg::Texture2D> texx;
-		
 		// for statistics gathering
 		int lastChunksDrawn;
 		int chunksDrawn;

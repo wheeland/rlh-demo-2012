@@ -18,8 +18,6 @@ varying float terrainHeight;
 varying vec3 terrainNormal;
 varying vec2 positionInChunk;
 
-uniform sampler2D texx;
-
 void main()
 {
 	if (showWireframe) {
@@ -27,18 +25,21 @@ void main()
 		return;
 	}
 	
-	vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
-	float relHeight = (terrainHeight - terrainMinHeight) / (terrainMaxHeight - terrainMinHeight);
+//	float relHeight = (terrainHeight - terrainMinHeight) / (terrainMaxHeight - terrainMinHeight);
 	
 	// gather surface colors
-//	for (int i = 0; i < MAX_SURFACES; i++) {
-//		if (i < terrainSurfaceCount) {
-//			color += texture2D(surfaceTexture[i], terrainPosition / surfaceScale[i]);
-//		}
-//	}
-	color = texture2D(texx, vec2(terrainPosition/64.0));
+	vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+	for (int i = 0; i < MAX_SURFACES; i++) {
+		if (i < terrainSurfaceCount) {
+			vec2 intTexCoords = surfaceIntensityOffset + terrainPosition/surfaceIntensityScale;
+			
+			vec4 surfaceColor = texture2D(surfaceTexture[i], terrainPosition / surfaceScale[i]);
+			float surfaceIntensity = texture2D(surfaceIntensity[i], intTexCoords).r;
+			
+			color += vec4(1,1,1,1) * surfaceIntensity;
+		}
+	}
 	color.w = 1.0;
 	
-	gl_FragColor = mix(vec4(0,1,0,1),vec4(1,0,0,1), relHeight) * terrainNormal.z;
-	gl_FragColor = color;
+	gl_FragColor = color;// * terrainNormal.z;
 }

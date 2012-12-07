@@ -26,7 +26,7 @@ Texture *OsgTextureManager::loadTexture(const std::string &path) {
 }
 
 
-Texture *OsgTextureManager::createTexture(const Bitmap *bitmap) {
+Texture *OsgTextureManager::createTexture(const Bitmap *bitmap, const std::string &name) {
 	GLenum pixelFormat;
 	
 	switch (bitmap->bytesPerPixel()) {
@@ -41,10 +41,15 @@ Texture *OsgTextureManager::createTexture(const Bitmap *bitmap) {
 	img->allocateImage(bitmap->width(), bitmap->height(), 1, pixelFormat, GL_UNSIGNED_BYTE);
 	memcpy(img->data(), bitmap->pixels(), bitmap->memorySize());
 	
-	char buff[128];
-	sprintf(buff, "Bitmap(%dx%d, %dbit)", bitmap->width(), bitmap->height(), bitmap->bytesPerPixel()*8);
+	std::string actualName = name;
 	
-	return createTexture(img, std::string(buff));
+	if (actualName == "") {
+		char buff[4096];
+		sprintf(buff, "Bitmap(%dx%d, %dbit)", bitmap->width(), bitmap->height(), bitmap->bytesPerPixel()*8);
+		actualName = buff;
+	}
+	
+	return createTexture(img, actualName);
 }
 
 

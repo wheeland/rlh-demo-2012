@@ -123,8 +123,8 @@ void TerrainRenderer::createUniforms() {
 	backend->createUniformFloat("terrainMinHeight");
 	backend->createUniformFloat("terrainMaxHeight");
 	backend->createUniformInt("chunkSize");
-	backend->createUniformFloat("terrainVertexOffset");
-	backend->createUniformVec2("terrainVertexMultiplier");
+	backend->createUniformVec2("terrainVertexOffset");
+	backend->createUniformFloat("terrainVertexMultiplier");
 	backend->createUniformTexture(SURFACE_TEXTURES, 8);
 	backend->createUniformTexture(INTENSITY_MAPS, 8);
 	backend->createUniformFloat(SURFACE_SCALINGS, 8);
@@ -159,10 +159,13 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	RenderBackend::TextureList surfTexs;
 	RenderBackend::TextureList intMaps;
 	std::vector<float> surfScalings;
+	
 	const std::vector<SurfaceChunk::Detail> &details = node->surfaceChunk->details();
+	
 	for (int i = 0; i < details.size(); i++) {
 		Texture *surfaceTexture = details[i].surface->terrainTexture().texture;
 		Texture *intensityMap = details[i].intensityMap;
+		
 		usedTextures.push_back(surfaceTexture);
 		usedTextures.push_back(intensityMap);
 		
@@ -180,6 +183,7 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	float iScale = isize / size;
 	float iOffsetX = (x-ix) / isize;
 	float iOffsetY = (y-iy) / isize;
+	
 	
 	// set surface textures and intensity map uniforms
 	backend->setUniformArrayTex(SURFACE_TEXTURES, surfTexs);

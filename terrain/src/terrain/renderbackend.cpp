@@ -35,7 +35,6 @@ void RenderBackend::bindTexture(Texture *tex, int unit) {
 	boundTextures[unit].texture = tex;
 	boundTextures[unit].counter = textureBindCounter++;
 	tex->bind(unit);
-	printf("Bind to %d: %s\n", unit, tex->name().c_str());
 	doBindTexture(tex, unit);
 }
 
@@ -73,14 +72,12 @@ int RenderBackend::getBindSpot() {
 	int oldestIndex = 0;
 	
 	// search for free spot or oldest texture
-	if (textureToUnit.size() < boundTextures.size()) {
-		for (int i = 0; i < boundTextures.size(); i++) {
-			if (boundTextures[i].texture == NULL)
-				return i;
-				
-			if (boundTextures[i].counter < boundTextures[oldestIndex].counter)
-				oldestIndex = i;
-		}
+	for (int i = 0; i < boundTextures.size(); i++) {
+		if (boundTextures[i].texture == NULL)
+			return i;
+			
+		if (boundTextures[i].counter < boundTextures[oldestIndex].counter)
+			oldestIndex = i;
 	}
 	
 	return oldestIndex;
@@ -93,11 +90,12 @@ void RenderBackend::bindTextures(const TextureList &textures) {
 	
 	// check what textures are already bound and make sure the according
 	// texture units are not used again. also update frame
-	for (TextureList::const_iterator it = textures.begin(); it != textures.end(); ++it) {
-		if (textureToUnit.count(*it)) {
-			int unit = textureToUnit[*it];
+	for (int i = 0; i < textures.size(); i++) {
+		if (textureToUnit.count(textures[i])) {
+			int unit = textureToUnit[textures[i]];
 			alreadyBound[unit] = true;
 			boundTextures[unit].counter = textureBindCounter++;
+			doBindTexture(textures[i], unit);
 		}
 	}
 	
@@ -129,7 +127,6 @@ void RenderBackend::setUniformArrayTex(std::string name, Texture *const *sampler
 	int *vals = new int[count];
 	for (int i = 0; i < count; i++) {
 		vals[i] = textureUnit(samplers[i]);
-//		printf("Sampled %d: %s\n", vals[i], samplers[i]->name().c_str());
 	}
 	
 	setUniformArrayI(name, vals, count);

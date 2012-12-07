@@ -22,10 +22,18 @@ Terrain::Terrain(HeightMap *hm)
 	
 	// test: create new surface
 	Bitmap *bm = new Bitmap(1024,1024,1);
-	memset(bm->pixels(), 255, bm->memorySize());
-	Texture *tex = TextureManager::instance()->loadTexture("data/grass.jpg");
+	for (int i = 0; i < 1024; i++)
+		 for (int j = 0; j < 1024; j++) {
+		 	int dx = (i % 160) - 80;
+		 	int dy = (j % 160) - 80;
+		 	float val = (dx*dx + dy*dy) / 13000.0f;
+		 	val = i/1024.0f;
+			bm->pixels()[i+1024*j] = 255*val;
+		}
+	
+	Texture *tex = TextureManager::instance()->loadTexture("data/foo.jpg");
 	tex->wrapRepeat();
-	_surfaces.push_back(new Surface(bm, tex, 64));
+	_surfaces.push_back(new Surface(bm, tex, 128));
 }
 
 

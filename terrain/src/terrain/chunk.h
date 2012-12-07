@@ -3,6 +3,8 @@
 
 
 #include <map>
+#include <string>
+#include <cstdio>
 
 
 namespace Terrain {
@@ -57,6 +59,12 @@ struct ChunkKey {
 		inline int x() const { return _x; };
 		inline int y() const { return _y; };
 		inline int level() const { return _level; };
+		
+		std::string keyToString() const {
+			char buf[128];
+			sprintf(buf, "x=%d, y=%d, level=%d", _x, _y, _level);
+			return std::string(buf);
+		};
 };
 
 

@@ -14,7 +14,13 @@ SurfaceChunk::SurfaceChunk(const std::vector<Surface*> &surfaces, const ChunkKey
 		Bitmap *intMap = surfaces[i]->intensityMap(k);
 		
 		if (intMap) {
-			Texture *tex = TextureManager::instance()->createTexture(intMap);
+			// create description name for intensity map
+			std::string name = surfaces[i]->terrainTexture().texture->name();
+			name += " intensity map for: ";
+			name += keyToString();
+			
+			// create texture
+			Texture *tex = TextureManager::instance()->createTexture(intMap, name);
 			tex->wrapClampToEdge();
 			delete intMap;
 			_details.push_back(Detail(surfaces[i], tex));
