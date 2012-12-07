@@ -78,7 +78,7 @@ void TerrainRenderer::TerrainNode::destroyChildren() {
 TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 	: terrain(t)
 	, backend(rb)
-	, _detailThreshold(0.02f)
+	, _detailThreshold(0.008f)
 	, _lowestChunkSize(GeometryChunk::SIZE)
 	, _showWireframe(false)
 {
@@ -180,7 +180,7 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	// texture
 	float ix, iy, isize;
 	node->surfaceChunk->getAbsolutes((float) terrain->size(), ix, iy, isize);
-	float iScale = isize / size;
+	float iScale = size / isize;
 	float iOffsetX = (x-ix) / isize;
 	float iOffsetY = (y-iy) / isize;
 	

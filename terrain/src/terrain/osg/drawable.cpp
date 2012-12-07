@@ -165,13 +165,13 @@ void TerrainDrawable::render(BufferedGeometry *buff) {
 	
 	// draw wireframe?
 	if (showWireframe()) {
-//		glDepthFunc(GL_LEQUAL);
-//		setUniform("showWireframe", true);
-//		glLineWidth(1.0);
-//		currState->glDrawElementsInstanced(GL_LINE_STRIP, osgb->wireframeIndicesCount,
-//				GL_UNSIGNED_SHORT, (void*) ofs3, 1);
-//		setUniform("showWireframe", false);
-//		glDepthFunc(GL_LESS);
+		glDepthFunc(GL_LEQUAL);
+		setUniform("showWireframe", true);
+		glLineWidth(1);
+		currState->glDrawElementsInstanced(GL_LINE_STRIP, osgb->wireframeIndicesCount,
+				GL_UNSIGNED_SHORT, (void*) ofs3, 1);
+		setUniform("showWireframe", false);
+		glDepthFunc(GL_LESS);
 	}
 	
 	chunksDrawn++;

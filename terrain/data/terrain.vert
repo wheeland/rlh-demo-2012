@@ -1,4 +1,5 @@
 uniform int chunkSize;
+uniform bool showWireframe;
 
 uniform float terrainMinHeight;
 uniform float terrainMaxHeight;
@@ -16,6 +17,11 @@ void main()
 {
 	terrainPosition = terrainVertexOffset + gl_Vertex.xy * terrainVertexMultiplier;
 	terrainHeight = gl_Vertex.z;
+	
+//	if (showWireframe) {
+//		float chunkDimensions = terrainVertexMultiplier * chunkSize;
+//		terrainHeight += (terrainMaxHeight - terrainMinHeight) / 400000.0 * chunkDimensions;
+//	}
 
 	gl_Position = gl_ModelViewProjectionMatrix * vec4(terrainPosition, terrainHeight, 1.0);
 	

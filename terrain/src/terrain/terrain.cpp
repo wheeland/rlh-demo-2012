@@ -27,10 +27,8 @@ Terrain::Terrain(HeightMap *hm)
 		 	int dx = (i % 160) - 80;
 		 	int dy = (j % 160) - 80;
 		 	float val = (dx*dx + dy*dy) / 13000.0f;
-		 	val = i/1024.0f;
 			bm->pixels()[i+1024*j] = 255*val;
 		}
-	
 	Texture *tex = TextureManager::instance()->loadTexture("data/foo.jpg");
 	tex->wrapRepeat();
 	_surfaces.push_back(new Surface(bm, tex, 128));

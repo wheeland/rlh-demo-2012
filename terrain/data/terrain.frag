@@ -25,21 +25,23 @@ void main()
 		return;
 	}
 	
-//	float relHeight = (terrainHeight - terrainMinHeight) / (terrainMaxHeight - terrainMinHeight);
-	
 	// gather surface colors
 	vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+	float totalColor = 0.0;
 	for (int i = 0; i < MAX_SURFACES; i++) {
 		if (i < terrainSurfaceCount) {
-			vec2 intTexCoords = surfaceIntensityOffset + terrainPosition/surfaceIntensityScale;
+			vec2 intTexCoords = surfaceIntensityOffset + positionInChunk*surfaceIntensityScale;
 			
 			vec4 surfaceColor = texture2D(surfaceTexture[i], terrainPosition / surfaceScale[i]);
 			float surfaceIntensity = texture2D(surfaceIntensity[i], intTexCoords).r;
 			
-			color += vec4(1,1,1,1) * surfaceIntensity;
+			color += surfaceColor * surfaceIntensity;
+			totalColor += surfaceIntensity;
 		}
 	}
+	if (totalColor > 0.0)
+		color /= totalColor;
 	color.w = 1.0;
 	
-	gl_FragColor = color;// * terrainNormal.z;
+	gl_FragColor = color * terrainNormal.z;
 }
