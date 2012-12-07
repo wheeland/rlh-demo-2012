@@ -1,0 +1,119 @@
+#ifndef __TEXGEN_VEC_H__
+#define __TEXGEN_VEC_H__
+
+#include <string>
+#include <sstream>
+#include <cstdio>
+#include <cstdarg>
+
+#include "random.h"
+
+namespace TexGen {
+
+void dbgPrint(const char *fmt, ...) {
+	char buf[4096];
+	va_list args;
+	va_start(args, fmt);
+		vsprintf(buf, fmt, args);
+	va_end(args);
+	printf("%s", buf);
+	fflush(stdout);
+};
+
+// Traits struct
+template <class Type>
+struct TypeTraits {};
+
+// Actual Traits for Float
+template <>
+struct TypeTraits<float> {
+	typedef float BigType;
+	static inline float max() { return 1.0f; };
+	static inline float mul(float a, float b) { return a*b; };
+	static unsigned char toByte(float a) {
+		float r = (a < 0.0f) ? 0.0f : ((a > 1) ? 1.0f : a);
+		return (unsigned char) (r*255.f);
+	};
+	static inline float rand(Random &r, float min = 0.0f, float max = 1.0f) {
+		return r.getFloat(min, max);
+	};
+};
+
+// Actual Traits for Byte
+template <>
+struct TypeTraits<unsigned char> {
+	typedef int BigType;
+	static inline unsigned char max() { return 255; };
+	static inline unsigned char mul(unsigned char a, unsigned char b) { return (a*b)/255; };
+	static inline unsigned char toByte(unsigned char a) { return a; };
+	static inline unsigned char rand(Random &r, unsigned char min = 0, unsigned char max = 255) {
+		return (unsigned char) r.getInt(min, max); 
+	};
+};
+
+// Vector of specified dimension, holding values
+template <class Type,unsigned int Dim>
+class VecType {
+	protected:
+		Type _vals[Dim];
+		
+	public:
+		inline Type operator[](unsigned int i) const {
+			return (i < Dim) ? _vals[i] : 0;
+		};
+		
+		std::string str() const {
+			std::stringstream stream("(", std::stringstream::out | std::stringstream::ate);
+			stream << _vals[0];
+			for (int i = 1; i < Dim; i++)
+				stream << "," << _vals[i];
+			stream << ")";
+			return stream.str();
+		};
+};
+
+// 1D-vector
+template <class Type>
+class Vec1 : public VecType<Type,1> {
+	public:
+		Vec1(Type t) {
+			Vec1::_vals[0] = t;
+		};
+};
+
+// 2D-vector
+template <class Type>
+class Vec2 : public VecType<Type,2> {
+	public:
+		Vec2(Type t1, Type t2) {
+			Vec2::_vals[0] = t1;
+			Vec2::_vals[1] = t2;
+		};
+};
+
+// 3D-vector
+template <class Type>
+class Vec3 : public VecType<Type,3> {
+	public:
+		Vec3(Type t1, Type t2, Type t3) {
+			Vec3::_vals[0] = t1;
+			Vec3::_vals[1] = t2;
+			Vec3::_vals[2] = t3;
+		};
+};
+
+// 4D-vector
+template <class Type>
+class Vec4 : public VecType<Type,4> {
+	public:
+		Vec4(Type t1, Type t2, Type t3, Type t4 = TypeTraits<Type>::max()) {
+			Vec4::_vals[0] = t1;
+			Vec4::_vals[1] = t2;
+			Vec4::_vals[2] = t3;
+			Vec4::_vals[3] = t4;
+		};
+};
+
+}
+
+#endif /* __TEXGEN_VEC_H__ */
