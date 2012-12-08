@@ -9,11 +9,14 @@ class Surface;
 
 #include "chunk.h"
 #include "texture.h"
+#include "vec3.h"
 
 #include <list>
 
 
 namespace Terrain {
+
+
 
 /**
  * This class represents a ground surface that can be used for the terrain,
@@ -41,8 +44,14 @@ class Surface {
 		Bitmap *_intensityMap;
 	
 	public:
+		// x,y range from 0..1
+		struct IntensityMapCallback {
+			virtual unsigned char operator()(float x, float y) const = 0;
+		};
+		
 		// The given bitmap has to be 2^x+1 * 2^x+1 in size!
 		Surface(Bitmap *intensityMap, Texture *groundTexture, float spacing);
+		Surface(const IntensityMapCallback &cb, unsigned int intMapSize, Texture *groundTexture, float spacing);
 		~Surface();
 	
 		// ground texture + details

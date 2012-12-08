@@ -1,4 +1,5 @@
 #include "surface.h"
+#include "util/math.h"
 
 
 namespace Terrain {
@@ -7,6 +8,24 @@ namespace Terrain {
 Surface::Surface(Bitmap *intensityMap, Texture *groundTexture, float spacing)
 	: _terrainTexture(groundTexture, spacing), _intensityMap(intensityMap)
 {
+}
+
+
+Surface::Surface(const Surface::IntensityMapCallback &cb, unsigned int intMapSize, Texture *groundTexture, float spacing)
+	: _terrainTexture(groundTexture, spacing)
+{
+	if (!MathUtil::isPowerOf2(intMapSize)) {
+		unsigned int newSize = 1;
+		while (newSize < intMapSize) newSize *= 2;
+		intMapSize = newSize;
+	}
+	
+	_intensityMap = new Bitmap(intMapSize, intMapSize, 1);
+	for (int i = 0; i < intMapSize; i++) {
+		for (int j = 0; j < intMapSize; j++) {
+			_intensityMap->at(i, j) = cb(i / (float) intMapSize, j / (float) intMapSize);
+		}
+	}
 }
 
 

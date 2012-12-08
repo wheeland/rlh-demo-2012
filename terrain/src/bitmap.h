@@ -2,6 +2,8 @@
 #define __BITMAP_H__
 
 
+#include <string>
+
 struct SDL_Surface;
 
 
@@ -18,7 +20,7 @@ class Bitmap {
 		Bitmap(int _w, int _h, int _bpp);
 		~Bitmap();
 	
-		void saveToBmp(const char *path);
+		void saveToBmp(const std::string &path) const;
 	
 		inline unsigned int width() const { return w; };
 		inline unsigned int height() const { return h; };
@@ -27,6 +29,8 @@ class Bitmap {
 		
 		inline unsigned char const *pixels() const { return data; };
 		inline unsigned char *pixels() { return data; };
+		
+		inline unsigned char &at(int x, int y) { return data[(x + w*y) * bpp]; };
 		
 };
 

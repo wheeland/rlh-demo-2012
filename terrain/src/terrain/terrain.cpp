@@ -1,5 +1,6 @@
 #include "terrain.h"
 #include "util/workerthread.h"
+#include "util/math.h"
 
 #include <cmath>
 #include <cstring>
@@ -7,6 +8,46 @@
 
 
 namespace Terrain {
+
+
+struct TerrainCallback : public Surface::IntensityMapCallback {
+	private:
+		Terrain *terrain;
+
+	protected:
+		Vec3 getNormal(float x, float y) const {
+			return terrain->getNormalAt(x*terrain->size(), y*terrain->size());
+		};
+
+		float getRelHeight(float x, float y) const {
+			return (terrain->heightAt(x*terrain->size(), y*terrain->size()) - terrain->minHeight())
+					/ (terrain->maxHeight() - terrain->minHeight());
+		};
+		
+		TerrainCallback(Terrain *t) : terrain(t) {};
+};
+				
+
+struct GrassIntensityCallback : public TerrainCallback {
+	public:
+		GrassIntensityCallback(Terrain *t) : TerrainCallback(t) {};
+		virtual unsigned char operator()(float x, float y) const {
+			float rh = getRelHeight(x, y);
+			Vec3 normal = getNormal(x, y);
+			float heightFac = 0.1 + MathUtil::fclamp(0.8 - 1.6*fabs(0.5-rh), 0.0, 0.8);
+			heightFac *= normal.z * normal.z * normal.z;
+			return heightFac*255;
+		};
+};
+
+struct RockIntensityCallback : public TerrainCallback {
+	public:
+		RockIntensityCallback(Terrain *t) : TerrainCallback(t) {};
+		virtual unsigned char operator()(float x, float y) const {
+			return 128;
+		};
+};
+		
 
 
 Terrain::Terrain(HeightMap *hm)
@@ -20,18 +61,13 @@ Terrain::Terrain(HeightMap *hm)
 	// create worker thread to process chunk requests in ChunkDB's
 	workerThreads.push_back(new WorkerThread(*chunkJobsToDo, *chunkJobsDone));
 	
-	// test: create new surface
-	Bitmap *bm = new Bitmap(1024,1024,1);
-	for (int i = 0; i < 1024; i++)
-		 for (int j = 0; j < 1024; j++) {
-		 	int dx = (i % 160) - 80;
-		 	int dy = (j % 160) - 80;
-		 	float val = (dx*dx + dy*dy) / 13000.0f;
-			bm->pixels()[i+1024*j] = 255*val;
-		}
-	Texture *tex = TextureManager::instance()->loadTexture("data/foo.jpg");
-	tex->wrapRepeat();
-	_surfaces.push_back(new Surface(bm, tex, 128));
+	// test: create new surfaces
+	Texture *tex1 = TextureManager::instance()->loadTexture("data/grass.jpg");
+	Texture *tex2 = TextureManager::instance()->loadTexture("data/rock.jpg");
+	tex1->wrapRepeat();
+	tex2->wrapRepeat();
+	_surfaces.push_back(new Surface(GrassIntensityCallback(this), 1024, tex1, 128));
+	_surfaces.push_back(new Surface(RockIntensityCallback(this), 1024, tex2, 32));
 }
 
 
@@ -50,7 +86,7 @@ float Terrain::heightAt(float x, float y) const {
 	int iy = (int) y;
 	
 	if (ix < 0 || iy < 0 || ix > size() || iy > size())
-		return 0.0f;
+		return minHeight();
 
 	return heightMap->at(ix, iy);
 }

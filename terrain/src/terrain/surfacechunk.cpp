@@ -15,9 +15,17 @@ SurfaceChunk::SurfaceChunk(const std::vector<Surface*> &surfaces, const ChunkKey
 		
 		if (intMap) {
 			// create description name for intensity map
-			std::string name = surfaces[i]->terrainTexture().texture->name();
-			name += " intensity map for: ";
+			std::string texName = surfaces[i]->terrainTexture().texture->name();
+			std::string name = texName + " intensity map for: ";
 			name += keyToString();
+			
+			
+			// debug: save img to HD
+//			std::string shortname = texName.substr(texName.find("/")+1);
+//			shortname = shortname.substr(0, shortname.find("."));
+//			char buf[4096];
+//			sprintf(buf, "_%d_%d_%d.bmp", x(), y(), level());
+//			intMap->saveToBmp(shortname + buf);
 			
 			// create texture
 			Texture *tex = TextureManager::instance()->createTexture(intMap, name);

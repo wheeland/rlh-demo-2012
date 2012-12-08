@@ -52,7 +52,7 @@ Bitmap::Bitmap(const SDL_Surface &surface) {
 }
 
 
-void Bitmap::saveToBmp(const char *path) {
+void Bitmap::saveToBmp(const std::string &path) const {
 	unsigned char *useData = data;
 	
 	if (bpp == 1) {
@@ -68,7 +68,7 @@ void Bitmap::saveToBmp(const char *path) {
 	}
 	
 	SDL_Surface *s = SDL_CreateRGBSurfaceFrom(useData, w, h, 24, 3*w, 0xFF, 0xFF00, 0xFF0000, 0);
-	SDL_SaveBMP(s, path);
+	SDL_SaveBMP(s, path.c_str());
 	SDL_FreeSurface(s);
 	
 	if (bpp == 1)

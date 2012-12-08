@@ -187,9 +187,9 @@ void TerrainDrawable::doUnbindTexture(int unit) {
 }
 
 int TerrainDrawable::maxTextureUnits() {
-	// #define GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS 0x8B4D
-	// glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS 0x8B4D, &units);
-	return 16;
+	int units;
+	glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &units);
+	return units;
 }
 
 void TerrainDrawable::drawImplementation(osg::RenderInfo &renderInfo) const {
