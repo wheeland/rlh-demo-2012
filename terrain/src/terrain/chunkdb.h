@@ -88,7 +88,7 @@ class ChunkDB {
 		// clear a map of chunks and delete all chunks therein
 		void clearChunkMap(ChunkMap<ChunkType*> &map) {
 			for (typename ChunkMap<ChunkType*>::iterator it = map.begin(); it != map.end(); ++it) {
-				delete it.second;
+				delete it->second;
 			}
 			map.clear();
 		};

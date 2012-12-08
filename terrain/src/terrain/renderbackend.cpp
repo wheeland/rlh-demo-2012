@@ -11,6 +11,12 @@ RenderBackend::RenderBackend() {
 	textureBindCounter = 1;
 }
 
+RenderBackend::~RenderBackend() {
+	for (typename ChunkMap<BufferedGeometry*>::iterator it = bufferedGeometry.begin(); it != bufferedGeometry.end(); ++it) {
+		delete it->second;
+	}
+}
+
 void RenderBackend::assertTextureArrays() {
 	if (!initializedTextureArrays) {
 		textureToUnit.clear();
@@ -148,7 +154,7 @@ void RenderBackend::deleteGeometryBuffer(RenderBackend::BufferedGeometry *buffer
 	if (bufferedGeometry.count(*buffered->geometryChunk)) {
 		bufferedGeometry.erase(*buffered->geometryChunk);
 	}
-	doDeleteGeometryBuffer(buffered);
+	delete buffered;
 }
 
 static std::string _fragShaderSource;

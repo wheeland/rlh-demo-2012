@@ -14,7 +14,7 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 	public:
 		TerrainDrawable(Terrain *t);
 		TerrainDrawable(const TerrainDrawable &other, const osg::CopyOp &copyop = osg::CopyOp::SHALLOW_COPY);
-		~TerrainDrawable();
+		virtual ~TerrainDrawable();
 
 		TerrainRenderer *getRenderer() { return renderer; };
 		
@@ -66,7 +66,6 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		virtual int maxTextureUnits();
 
 		virtual BufferedGeometry *doCreateGeometryBuffer(GeometryChunk *geom);
-		virtual void doDeleteGeometryBuffer(BufferedGeometry *buffered);
 		
 		virtual int frame() { return currFrame; };
 		
@@ -97,8 +96,6 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		int chunksDrawn;
 		
 		osg::ref_ptr<osg::Program> terrainProgram;
-		
-		static Texture *createTexture(osg::Image *image);
 };
 
 }

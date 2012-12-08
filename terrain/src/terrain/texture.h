@@ -15,6 +15,7 @@ class Texture {
 	
 	public:
 		Texture(const std::string &name = std::string("")) :_name(name), _bindSpot(-1) {};
+		virtual ~Texture() {};
 		
 		void bind(int unit) const { _bindSpot = unit; };
 		inline void unbind() const { _bindSpot = -1; };

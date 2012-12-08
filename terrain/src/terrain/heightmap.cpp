@@ -34,7 +34,7 @@ float &HeightMap::at(int x, int y) {
 }
 
 
-Vec3 HeightMap::getNormalAt(int x, int y) {
+Vec3 HeightMap::normalAt(int x, int y) {
 	if (!normalsComputed)
 		computeNormals();
 	return coordValid(x, y) ? normals[(y*(_size+1)+x)] : Vec3(0, 0, 1);

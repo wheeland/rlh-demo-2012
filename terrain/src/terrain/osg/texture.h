@@ -15,7 +15,10 @@ class OsgTexture : public Texture {
 		friend class OsgTextureManager;
 		
 	public:
+		virtual ~OsgTexture() {};
+	
 		osg::ref_ptr<osg::Texture2D> texture;
+		
 		virtual void wrapClampToEdge() { setWrap(osg::Texture::CLAMP_TO_EDGE); };
 		virtual void wrapMirror() { setWrap(osg::Texture::MIRROR); };
 		virtual void wrapRepeat() { setWrap(osg::Texture::REPEAT); };

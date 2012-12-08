@@ -26,7 +26,7 @@ namespace Terrain {
  * waves or whatever.
  *
  * Detail textures are textures that are laid on top of the actual texture
- * to create a good looking surface even when viewed from greater distance.
+ * to create a good looking surface even when viewed from greater distance. NOT
  */
 class Surface {
 	public:
@@ -40,7 +40,6 @@ class Surface {
 	
 	protected:
 		GroundTexture _terrainTexture;
-		std::list<GroundTexture> _detailTextures;
 		Bitmap *_intensityMap;
 	
 	public:
@@ -54,9 +53,8 @@ class Surface {
 		Surface(const IntensityMapCallback &cb, unsigned int intMapSize, Texture *groundTexture, float spacing);
 		~Surface();
 	
-		// ground texture + details
+		// ground texture
 		inline const GroundTexture &terrainTexture() const { return _terrainTexture; };
-		inline const std::list<GroundTexture> &detailTextures() const { return _detailTextures; };
 	
 		Bitmap *intensityMap(const Chunk &key) const;
 	

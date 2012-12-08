@@ -42,7 +42,7 @@ class HeightMap {
 		inline float heightRange() const { return highest-lowest; };
 	
 		float &at(int x, int y);
-		Vec3 getNormalAt(int x, int y);
+		Vec3 normalAt(int x, int y);
 		bool coordValid(int x, int y);
 	
 		static HeightMap *diamondSquare(int size, unsigned int seed, float heightScale, float h);

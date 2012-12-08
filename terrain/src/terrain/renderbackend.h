@@ -23,11 +23,6 @@ struct RenderInfo {
 // abstracts from underlying rendering system (OpenGL, DirectX, OpenSceneGraph)
 class RenderBackend {
 	public:
-		virtual void startRendering() = 0;
-		virtual void finishRendering() = 0;
-		
-		virtual RenderInfo getRenderInfo() = 0;
-		
 		// texture management
 		typedef std::vector<Texture*> TextureList;
 		void bindTexture(Texture *tex, int unit);
@@ -72,15 +67,22 @@ class RenderBackend {
 		BufferedGeometry *createGeometryBuffer(GeometryChunk *geom);
 		void deleteGeometryBuffer(BufferedGeometry *buffered);
 		
-		virtual void render(BufferedGeometry *buffer) = 0;
-		
-		static void setShaderSource(const std::string &frag, const std::string &vert);
-		
+		// wireframe turn on/off
 		void setShowWireframe(bool sw) { _showWireframe = sw; };
 		bool showWireframe() const { return _showWireframe; };
 		
+		// shader source, set once
+		static void setShaderSource(const std::string &frag, const std::string &vert);
+		
+		// actual rendering
+		virtual void startRendering() = 0;
+		virtual void finishRendering() = 0;
+		virtual void render(BufferedGeometry *buffer) = 0;
+		virtual RenderInfo getRenderInfo() = 0;
+		
 	protected:
 		RenderBackend();
+		virtual ~RenderBackend();
 		
 		virtual void doBindTexture(Texture *tex, int unit) = 0;
 		virtual void doUnbindTexture(int unit) = 0;
@@ -88,7 +90,6 @@ class RenderBackend {
 		virtual int frame() = 0;
 		
 		virtual BufferedGeometry *doCreateGeometryBuffer(GeometryChunk *geom) = 0;
-		virtual void doDeleteGeometryBuffer(BufferedGeometry *buffered) = 0;
 		
 		int textureUnit(Texture *tex);
 		static const std::string& fragShaderSource();

@@ -27,9 +27,14 @@ TerrainRenderer::TerrainNode::TerrainNode(const ChunkKey &k, Terrain *t)
 TerrainRenderer::TerrainNode::~TerrainNode() {
 	if (geometryChunk != NULL) {
 		geometryChunk->unref();
-		
 		terrain->getGeometryChunkDB()->release(geometryChunk);
 	}
+	
+	if (surfaceChunk != NULL) {
+		surfaceChunk->unref();
+		terrain->getSurfaceChunkDB()->release(surfaceChunk);
+	}
+	
 	destroyChildren();
 }
 

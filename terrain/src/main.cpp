@@ -13,20 +13,51 @@
 
 
 
+//class TerrainScene : public osg::Geode {
+//	protected:
+//		Terrain::Terrain *terrain;
+//		
+//};
+
+static Terrain::HeightMap* createHeightmap() {
+    Terrain::HeightMap *hm = Terrain::HeightMap::diamondSquare(1024, SDL_GetTicks(), 600, 1.2);
+    hm->scale(0, 1);
+    hm->flatten(500,500,200,600);
+    hm->scale(-50,250);
+    return hm;
+}
+
+class EventHandler : public osgGA::GUIEventHandler {
+	protected:
+		Terrain::TerrainRenderer *renderer;
+		bool wireframe;
+		int terrainSize;
+		
+	public:
+		EventHandler(Terrain::TerrainRenderer *r) : renderer(r), wireframe(false) {};
+		
+		virtual bool handle(const osgGA::GUIEventAdapter &ea, osgGA::GUIActionAdapter &aa) {
+			if (ea.getEventType() == osgGA::GUIEventAdapter::KEYUP) {
+				if (ea.getKey() == 'x') {
+					wireframe = !wireframe;
+					renderer->setShowWireframe(wireframe);
+				}
+				return true;
+			}
+			return false;
+		};
+};
+
+
+
 int main (int argc, char const* argv[])
 {
 	// set texture manager + shader paths
 	Terrain::TextureManager::setTextureManager(new Terrain::OsgTextureManager());
     Terrain::TerrainDrawable::setShaderSource("data/terrain.frag", "data/terrain.vert");
 	
-    // create terrain
-    Terrain::HeightMap *hm = Terrain::HeightMap::diamondSquare(1024, SDL_GetTicks(), 600, 1.2);
-    hm->scale(0, 1);
-    hm->flatten(500,500,200,600);
-    hm->scale(-50,250);
-    
-    Terrain::Terrain *terrain = new Terrain::Terrain(hm);
-
+	// create terrain + drawawble
+    Terrain::Terrain *terrain = new Terrain::Terrain(createHeightmap());
     Terrain::TerrainDrawable *drawable = new Terrain::TerrainDrawable(terrain);
     drawable->getRenderer()->setShowWireframe(false);
     
@@ -44,12 +75,16 @@ int main (int argc, char const* argv[])
 	frontView->addEventHandler(new osgViewer::WindowSizeHandler);
     frontView->addEventHandler(new osgViewer::StatsHandler);
 	frontView->addEventHandler(new osgViewer::ScreenCaptureHandler);
+	frontView->addEventHandler(new EventHandler(drawable->getRenderer()));
 	frontView->setCameraManipulator(new osgGA::TrackballManipulator());
 	frontView->setSceneData(root);
 
 	while (!viewer.done()) {
 		viewer.frame();
 	}
+	
+	root->removeChild(geode);
+	delete terrain;
 
     return 0;
 }

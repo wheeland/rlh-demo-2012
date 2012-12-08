@@ -34,8 +34,8 @@ class Terrain {
 		ChunkDB<SurfaceChunk> *_surfaceChunkDB;
 	
 		std::vector<WorkerThread*> workerThreads;
-		JobQueue *chunkJobsToDo;
-		JobQueue *chunkJobsDone;
+		JobQueue chunkJobsToDo;
+		JobQueue chunkJobsDone;
 		
 	public:
 		Terrain(HeightMap *hm);
@@ -48,7 +48,7 @@ class Terrain {
 		inline float maxHeight() const { return heightMap->maxHeight(); };
 	
 		float heightAt(float x, float y) const;
-		Vec3 getNormalAt(float x, float y) const;
+		Vec3 normalAt(float x, float y) const;
 		
 		void checkFinishedJobs();
 };

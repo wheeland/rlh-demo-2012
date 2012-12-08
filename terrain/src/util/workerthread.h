@@ -15,28 +15,42 @@ protected:
 	JobQueue &jobs;
 	JobQueue &finished;
 	bool done;
+	bool running;
 	unsigned int startTime;
 	unsigned int runTime;
 	
-	static int run(void *data) {
-		WorkerThread *thread = (WorkerThread*) data;
-		thread->startTime = SDL_GetTicks();
-		thread->runTime = 0;
+	void run() {
+		running = true;
+		startTime = SDL_GetTicks();
+		runTime = 0;
 		
-		while (!thread->done) {
-			Job *job = thread->jobs.get();
+		while (!done) {
+			Job *job = jobs.get();
 			
+			// job==NULL -> kill thread
+			if (job == NULL)
+				break;
+
 			int start = SDL_GetTicks();
 			job->run();
-			if (job->notifyPolicy == Job::INSTANTLY) {
-				job->done();
-				delete job;
-			} else {
-				thread->finished.add(job);
+		
+			if (!done) {
+				if (job->notifyPolicy == Job::INSTANTLY) {
+					job->done();
+					delete job;
+				} else {
+					finished.add(job);
+				}
 			}
-			thread->runTime += (SDL_GetTicks()-start);
+			runTime += (SDL_GetTicks()-start);
 		}
-
+		
+		running = false;
+	};
+	
+	static int threadFunc(void *data) {
+		WorkerThread *thread = (WorkerThread*) data;
+		thread->run();
 		return 0;
 	};
 
@@ -45,23 +59,33 @@ public:
 		: jobs(jobQueue), finished(finishedQueue)
 	{
 		done = false;
-		thread = SDL_CreateThread(run, this);
+		thread = SDL_CreateThread(threadFunc, this);
 	};
 	
 	~WorkerThread() {
-		terminate();
+		if (running)
+			terminate();
 	};
 	
-	void terminate(bool printInfo = false) {
+//	void terminate(bool printInfo = false) {
+//		done = true;
+//		int totalTime = SDL_GetTicks() - startTime;
+//		
+//		if (printInfo) {
+//			printf("WorkerThread: %d%% load in %d.%03d seconds.\n",
+//					(runTime*100) / totalTime, totalTime/1000, totalTime%1000);
+//		}
+//		
+//		SDL_KillThread(thread);
+//	};
+	
+	void terminate(bool hard = false) {
 		done = true;
-		int totalTime = SDL_GetTicks() - startTime;
-		
-		if (printInfo) {
-			printf("WorkerThread: %d%% load in %d.%03d seconds.\n",
-					(runTime*100) / totalTime, totalTime/1000, totalTime%1000);
-		}
-		
-		SDL_KillThread(thread);
+		jobs.add(NULL);
+	};
+	
+	void waitFor() {
+		SDL_WaitThread(thread, NULL);
 	};
 };
 

@@ -1,6 +1,7 @@
 #include "terrain.h"
 #include "util/workerthread.h"
 #include "util/math.h"
+#include "util/array2d.h"
 
 #include <cmath>
 #include <cstring>
@@ -10,64 +11,90 @@
 namespace Terrain {
 
 
-struct TerrainCallback : public Surface::IntensityMapCallback {
-	private:
-		Terrain *terrain;
+struct Tile {
+	float height;
+	float steep;
+	float sand;
+	float grass;
+	float vegetation;
+	float snow;
+	
+	void compute(float relHeight, const Vec3& normal) {
+		height = relHeight;
+		steep = normal.z;
 
-	protected:
-		Vec3 getNormal(float x, float y) const {
-			return terrain->getNormalAt(x*terrain->size(), y*terrain->size());
-		};
-
-		float getRelHeight(float x, float y) const {
-			return (terrain->heightAt(x*terrain->size(), y*terrain->size()) - terrain->minHeight())
-					/ (terrain->maxHeight() - terrain->minHeight());
-		};
-		
-		TerrainCallback(Terrain *t) : terrain(t) {};
+		sand = MathUtil::fclamp(1.3-4*(1-steep), 0, 1);
+		grass = sand * MathUtil::fclamp(1.0 - ((height-0.45)*(height-0.45)*8), 0, 1);
+		vegetation = (grass > 0.5) ? (grass*steep*steep) : 0.0;
+	
+		snow = MathUtil::fclamp((relHeight-0.8)*8*steep*steep*steep, 0, 1);
+	};
 };
-				
-
-struct GrassIntensityCallback : public TerrainCallback {
-	public:
-		GrassIntensityCallback(Terrain *t) : TerrainCallback(t) {};
-		virtual unsigned char operator()(float x, float y) const {
-			float rh = getRelHeight(x, y);
-			Vec3 normal = getNormal(x, y);
-			float heightFac = 0.1 + MathUtil::fclamp(0.8 - 1.6*fabs(0.5-rh), 0.0, 0.8);
-			heightFac *= normal.z * normal.z * normal.z;
-			return heightFac*255;
-		};
-};
-
-struct RockIntensityCallback : public TerrainCallback {
-	public:
-		RockIntensityCallback(Terrain *t) : TerrainCallback(t) {};
-		virtual unsigned char operator()(float x, float y) const {
-			return 128;
-		};
-};
-		
 
 
 Terrain::Terrain(HeightMap *hm)
 	:	heightMap(hm)
-	,	chunkJobsToDo(new JobQueue())
-	,	chunkJobsDone(new JobQueue())
 {
-	_geometryChunkDB = new ChunkDB<GeometryChunk>(this, generateGeometryChunk, chunkJobsToDo);
-	_surfaceChunkDB = new ChunkDB<SurfaceChunk>(this, generateSurfaceChunk, chunkJobsToDo, 2);
+	_geometryChunkDB = new ChunkDB<GeometryChunk>(this, generateGeometryChunk, &chunkJobsToDo);
+	_surfaceChunkDB = new ChunkDB<SurfaceChunk>(this, generateSurfaceChunk, &chunkJobsToDo, 2);
 	
 	// create worker thread to process chunk requests in ChunkDB's
-	workerThreads.push_back(new WorkerThread(*chunkJobsToDo, *chunkJobsDone));
+	workerThreads.push_back(new WorkerThread(chunkJobsToDo, chunkJobsDone));
+	
+	// create Tiles
+	Array2D<Tile> tiles(1024, 1024);
+	for (int i = 0; i < tiles.s(); i++) {
+		for (int j = 0; j < tiles.t(); j++) {
+			float x = (i / (float) tiles.s()) * size();
+			float y = (j / (float) tiles.t()) * size();
+			float rh = (heightAt(x,y)-minHeight()) / (maxHeight()-minHeight());
+			tiles.at(i,j).compute(rh, normalAt(x,y));
+		}
+	}
 	
 	// test: create new surfaces
-	Texture *tex1 = TextureManager::instance()->loadTexture("data/grass.jpg");
-	Texture *tex2 = TextureManager::instance()->loadTexture("data/rock.jpg");
-	tex1->wrapRepeat();
-	tex2->wrapRepeat();
-	_surfaces.push_back(new Surface(GrassIntensityCallback(this), 1024, tex1, 128));
-	_surfaces.push_back(new Surface(RockIntensityCallback(this), 1024, tex2, 32));
+	#define SURFACE_COUNT 4
+	const char *texNames[SURFACE_COUNT] = {"grass.jpg", "rock.jpg", "snow.jpg", "sand.jpg"};
+	Texture *tex[SURFACE_COUNT];
+	Bitmap *intMap[SURFACE_COUNT];
+	for (int i = 0; i < SURFACE_COUNT; i++) {
+		tex[i] = TextureManager::instance()->loadTexture(std::string("data/") + texNames[i]);
+		tex[i]->wrapRepeat();
+		intMap[i] = new Bitmap(1024,1024,1);
+	}
+	for (int i = 0; i < 1024; i++) {
+		for (int j = 0; j < 1024; j++) {
+			intMap[0]->at(i,j) = tiles.at(i,j).grass * 255;
+			intMap[1]->at(i,j) = 80;
+			intMap[2]->at(i,j) = tiles.at(i,j).snow * 255;
+			intMap[3]->at(i,j) = tiles.at(i,j).sand * 255;
+		}
+	}
+	for (int i = 0; i < SURFACE_COUNT; i++)
+		_surfaces.push_back(new Surface(intMap[i], tex[i], 32));
+}
+
+
+Terrain::~Terrain() {
+	// tell worker threads to stop
+	for (int i = 0; i < workerThreads.size(); i++) {
+		workerThreads[i]->terminate();
+	}
+	
+	// kill worker threads
+	for (int i = 0; i < workerThreads.size(); i++) {
+		workerThreads[i]->waitFor();
+		delete workerThreads[i];
+	}
+	
+	// delete surfaces
+	for (int i = 0; i < _surfaces.size(); i++) {
+		delete _surfaces[i];
+	}
+	
+	delete _geometryChunkDB;
+	delete _surfaceChunkDB;
+	delete heightMap;
 }
 
 
@@ -92,14 +119,14 @@ float Terrain::heightAt(float x, float y) const {
 }
 
 
-Vec3 Terrain::getNormalAt(float x, float y) const {
+Vec3 Terrain::normalAt(float x, float y) const {
 	int ix = (int) x;
 	int iy = (int) y;
 	
 	if (ix < 0 || iy < 0 || ix > size() || iy > size()) {
 		return Vec3(0, 0, 1);
 	} else {
-		return heightMap->getNormalAt(ix, iy);
+		return heightMap->normalAt(ix, iy);
 	}
 }
 
@@ -107,7 +134,7 @@ Vec3 Terrain::getNormalAt(float x, float y) const {
 void Terrain::checkFinishedJobs() {
 	Job *job;
 	
-	while (chunkJobsDone->tryGet(job))
+	while (chunkJobsDone.tryGet(job))
 		job->done();
 }
 

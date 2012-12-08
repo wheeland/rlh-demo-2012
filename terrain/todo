@@ -1,1 +1,2 @@
 * Surface::getIntensityBitmap -> ganz rechts abgeschnitten?
+* GeometryChunks in eigenem RenderBackend container speichern -> destructen durch ChunkDB

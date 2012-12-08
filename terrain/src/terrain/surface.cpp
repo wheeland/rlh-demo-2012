@@ -45,7 +45,7 @@ Bitmap *Surface::intensityMap(const Chunk &key) const {
 	
 	// texture size can be smaller than information space given by
 	// global intensity map
-	int texSize = (size <= 128) ? size : 128;
+	int texSize = (size <= 256) ? size : 256;
 	int stride = size / texSize;
 	
 	// we now have (size+1)^2 values that we want to fit into texSize^2 bitmap

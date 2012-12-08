@@ -237,13 +237,6 @@ TerrainDrawable::BufferedGeometry *TerrainDrawable::doCreateGeometryBuffer(Geome
 	return new OsgBuffer(geom);
 }
 
-void TerrainDrawable::doDeleteGeometryBuffer(TerrainDrawable::BufferedGeometry *buffered) {
-	if (buffered != NULL) {
-		OsgBuffer *vbo = static_cast<OsgBuffer*>(buffered);
-		delete vbo;
-	}
-}
-
 void TerrainDrawable::accept(osg::PrimitiveFunctor &pf) const {
 	int s = GeometryChunk::SIZE;
 	for (int i = 0; i < lastChunksDrawn; i++) {
