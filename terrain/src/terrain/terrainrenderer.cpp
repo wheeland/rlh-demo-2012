@@ -15,8 +15,8 @@ namespace {
 namespace Terrain {
 
 
-TerrainRenderer::TerrainNode::TerrainNode(const ChunkKey &k, Terrain *t)
-	: ChunkKey(k), terrain(t), geometryChunk(NULL), surfaceChunk(NULL), bufferedGeom(NULL)
+TerrainRenderer::TerrainNode::TerrainNode(const ChunkKey &k, TerrainRenderer *r)
+	: ChunkKey(k), renderer(r), geometryChunk(NULL), surfaceChunk(NULL), bufferedGeom(NULL)
 {
 	getChunks(false);
 	for (int i = 0; i < 4; i++) {
@@ -27,12 +27,16 @@ TerrainRenderer::TerrainNode::TerrainNode(const ChunkKey &k, Terrain *t)
 TerrainRenderer::TerrainNode::~TerrainNode() {
 	if (geometryChunk != NULL) {
 		geometryChunk->unref();
-		terrain->getGeometryChunkDB()->release(geometryChunk);
+		if (renderer->terrain) {
+			renderer->terrain->getGeometryChunkDB()->release(geometryChunk);
+		}
 	}
 	
 	if (surfaceChunk != NULL) {
 		surfaceChunk->unref();
-		terrain->getSurfaceChunkDB()->release(surfaceChunk);
+		if (renderer->terrain) {
+			renderer->terrain->getSurfaceChunkDB()->release(surfaceChunk);
+		}
 	}
 	
 	destroyChildren();
@@ -40,14 +44,14 @@ TerrainRenderer::TerrainNode::~TerrainNode() {
 
 bool TerrainRenderer::TerrainNode::getChunks(bool waitForCompletion) {
 	if (geometryChunk == NULL) {
-		geometryChunk = terrain->getGeometryChunkDB()->request(*this, waitForCompletion);
+		geometryChunk = renderer->terrain->getGeometryChunkDB()->request(*this, waitForCompletion);
 
 		if (geometryChunk != NULL)
 			geometryChunk->ref();
 	}
 	
 	if (surfaceChunk == NULL) {
-		surfaceChunk = terrain->getSurfaceChunkDB()->request(*this, waitForCompletion);
+		surfaceChunk = renderer->terrain->getSurfaceChunkDB()->request(*this, waitForCompletion);
 		
 		if (surfaceChunk != NULL)
 			surfaceChunk->ref();
@@ -60,7 +64,7 @@ bool TerrainRenderer::TerrainNode::canRenderChildren() {
 	bool canRender = true;
 	for (int i = 0; i < 4; i++) {
 		if (children[i] == NULL)
-			children[i] = new TerrainNode(childKey(i), terrain);
+			children[i] = new TerrainNode(childKey(i), renderer);
 		
 		if (!children[i]->getChunks(false)) {
 			canRender = false;
@@ -87,10 +91,11 @@ TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 	, _lowestChunkSize(GeometryChunk::SIZE)
 	, _showWireframe(false)
 {
-	rootNode = new TerrainNode(ChunkKey(), t);
+	rootNode = new TerrainNode(ChunkKey(), this);
 }
 
 TerrainRenderer::~TerrainRenderer() {
+	terrain = 0;
 	delete rootNode;
 }
 

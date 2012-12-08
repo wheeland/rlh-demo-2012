@@ -13,11 +13,24 @@
 
 
 
-//class TerrainScene : public osg::Geode {
-//	protected:
-//		Terrain::Terrain *terrain;
-//		
-//};
+class TerrainScene : public osg::Geode {
+	protected:
+		Terrain::Terrain *terrain;
+		osg::ref_ptr<Terrain::TerrainDrawable> drawable;
+		bool _wireframe;
+	
+	public:
+		TerrainScene() : _wireframe(false), terrain(0) {};
+		
+		~TerrainScene() {
+			removeDrawable(drawable.get());
+			drawable = 0;
+			delete terrain;
+		};
+		
+		
+		
+};
 
 static Terrain::HeightMap* createHeightmap() {
     Terrain::HeightMap *hm = Terrain::HeightMap::diamondSquare(1024, SDL_GetTicks(), 600, 1.2);

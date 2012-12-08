@@ -14,7 +14,7 @@ class TerrainRenderer {
 		// quadtree-structure to hold chunks of different levels that are
 		// currently needed
 		struct TerrainNode : public ChunkKey {
-			Terrain *terrain;
+			TerrainRenderer *renderer;
 			TerrainNode *children[4];
 			
 			GeometryChunk *geometryChunk;
@@ -22,7 +22,7 @@ class TerrainRenderer {
 			
 			SurfaceChunk *surfaceChunk;
 			
-			TerrainNode(const ChunkKey &k, Terrain *t);
+			TerrainNode(const ChunkKey &k, TerrainRenderer *r);
 			~TerrainNode();
 			
 			bool canRenderChildren();
