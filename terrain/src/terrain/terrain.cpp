@@ -8,6 +8,9 @@
 #include <cstdlib>
 
 
+using MathUtil::fclamp;
+
+
 namespace Terrain {
 
 
@@ -23,12 +26,12 @@ struct Tile {
 		height = relHeight;
 		steep = normal.z;
 
-		sand = MathUtil::fclamp(1.3-4*(1-steep), 0, 1);
-		grass = MathUtil::fclamp(1.1-2.5*(1-steep), 0, 1)
-				* MathUtil::fclamp(1.0 - ((height-0.45)*(height-0.45)*8), 0, 1);
+		sand = fclamp((4.0-5.0*height), 0, 1) * fclamp(1.3-4*(1-steep), 0, 1);
+		grass = fclamp(1.1-2.5*(1-steep), 0, 1)
+				* fclamp(1.0 - ((height-0.45)*(height-0.45)*8), 0, 1);
 		vegetation = (grass > 0.5) ? (grass*steep*steep) : 0.0;
 	
-		snow = MathUtil::fclamp((relHeight-0.8)*8*steep*steep*steep, 0, 1);
+		snow = fclamp((relHeight-0.8)*8*steep*steep*steep, 0, 1);
 	};
 };
 
@@ -65,10 +68,14 @@ Terrain::Terrain(HeightMap *hm)
 	}
 	for (int i = 0; i < 1024; i++) {
 		for (int j = 0; j < 1024; j++) {
-			intMap[0]->at(i,j) = tiles.at(i,j).grass * 255;
-			intMap[1]->at(i,j) = 80;
-			intMap[2]->at(i,j) = tiles.at(i,j).snow * 255;
-			intMap[3]->at(i,j) = tiles.at(i,j).sand * 255;
+			float sand = tiles.at(i,j).sand;
+			float grass = tiles.at(i,j).grass;
+			float snow = tiles.at(i,j).snow;
+			
+			intMap[0]->at(i,j) = grass * 255;
+			intMap[1]->at(i,j) = (1-snow) * (1-grass) * 120;
+			intMap[2]->at(i,j) = snow * 255;
+			intMap[3]->at(i,j) = (1-grass) * sand * 200;
 		}
 	}
 	for (int i = 0; i < SURFACE_COUNT; i++)

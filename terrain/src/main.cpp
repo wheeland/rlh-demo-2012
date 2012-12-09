@@ -30,10 +30,17 @@ class TerrainScene : public osg::Geode {
 		TerrainScene(int size, float h, int seed = SDL_GetTicks()) {
 			// create heightmap
 			printf("Creating new terrain(%dx%d): seed=%d ... ", size, size, seed); fflush(stdout);
+			printf("diamonSquare() ... "); fflush(stdout);
 			Terrain::HeightMap *hm = Terrain::HeightMap::diamondSquare(size, seed, size/2.0, h);
-//			hm->scale(0, 1);
-//			hm->flatten(500,500,200,600);
-			hm->scale(0,size/4.0*h*h);
+			printf("scale(0,1) ... "); fflush(stdout);
+			hm->scale(0,1);
+			printf("flatten() ... "); fflush(stdout);
+			hm->flatten(size/2,size/2,size/3.5,size/1.8);
+			printf("scale(0,%d) ... ", (int)(size/8.0*h*h)); fflush(stdout);
+			hm->scale(0,size/8.0*h*h);
+			printf("blur() ... "); fflush(stdout);
+			hm->blur(5);
+			hm->blur(10);
 			printf("done!\n");
 			
 			// create terrain + drawable
@@ -80,6 +87,10 @@ class TerrainScene : public osg::Geode {
 		void setWaterHeight(float h) { 
 			waterStateSet->getOrCreateUniform("waterHeight", osg::Uniform::FLOAT)->set(_waterHeight = h);
 		};
+		
+		float mulTerrainHeight(float fac) {
+			return drawable->getRenderer()->setHeightFactor(drawable->getRenderer()->heightFactor() * fac);
+		};
 };
 
 
@@ -106,7 +117,9 @@ class EventHandler : public osgGA::GUIEventHandler {
 				case 'l': currScene->setWaterHeight(currScene->waterHeight()-5); break;
 				case 'i': printf("h = %g\n", h += 0.1); break;
 				case 'k': printf("h = %g\n", h -= 0.1); break;
-				case 'n':
+				case 'u': printf("heightfactor = %g\n", currScene->mulTerrainHeight(1.05)); break;
+				case 'j': printf("heightfactor = %g\n", currScene->mulTerrainHeight(1/1.05)); break;
+				case 'n': 
 					{
 						root->removeChild(currScene.get());
 						currScene = new TerrainScene(size, h);

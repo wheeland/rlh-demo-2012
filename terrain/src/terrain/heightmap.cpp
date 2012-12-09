@@ -127,6 +127,66 @@ void HeightMap::scale(float low, float high) {
 }
 
 
+void HeightMap::blur(int radius) {
+	// build kernel
+	float kernelTotal = 0.0f, *kernel = new float[radius+1];
+	for (int i = 0; i <= radius; i++) {
+		kernel[i] = exp(-i*i);
+		kernelTotal += (i == 0) ? kernel[i] : 2.0f*kernel[i];
+	}
+	for (int i = 0; i <= radius; i++)
+		kernel[i] /= kernelTotal;
+	
+	// apply horizontally to newly allocated array
+	float *newData = new float[(_size+1) * (_size+1)];
+	for (int x = 0; x <= _size; x++) {
+		for (int y = 0; y <= _size; y++) {
+			float &result = newData[x + (_size+1)*y];
+			float blurTotal = kernel[0];
+			
+			result = at(x, y) * kernel[0];
+			for (int i = 1; i <= radius; i++) {
+				if (x + i <= _size) {
+					result += at(x+i, y) * kernel[i];
+					blurTotal += kernel[i];
+				}
+				if (x - i >= 0) {
+					result += at(x-i, y) * kernel[i];
+					blurTotal += kernel[i];
+				}
+			}
+			
+			result /= blurTotal;
+		}
+	}
+	
+	// apply vertically to original buffer
+	for (int x = 0; x <= _size; x++) {
+		for (int y = 0; y <= _size; y++) {
+			float &result = at(x, y);
+			float blurTotal = kernel[0];
+			
+			result = newData[x + (_size+1)*y] * kernel[0];
+			for (int i = 1; i <= radius; i++) {
+				if (y + i <= _size) {
+					result += newData[x + (_size+1)*(y+i)] * kernel[i];
+					blurTotal += kernel[i];
+				}
+				if (y - i >= 0) {
+					result += newData[x + (_size+1)*(y-i)] * kernel[i];
+					blurTotal += kernel[i];
+				}
+			}
+			
+			result /= blurTotal;
+		}
+	}
+	
+	delete kernel;
+	delete newData;
+}
+
+
 void HeightMap::addNormalIfPossible(Vec3 &dest, Vec3 *normals, int i, int j) {
 	if (i >= 0 && j >= 0 && i < _size && j < _size) {
 		dest += normals[j*_size + i];

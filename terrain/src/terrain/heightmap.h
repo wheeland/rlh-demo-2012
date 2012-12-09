@@ -49,6 +49,7 @@ class HeightMap {
 	
 		void flatten(float x, float y, float r1, float r2);
 		void scale(float low, float high);
+		void blur(int radius);
 	
 };
 

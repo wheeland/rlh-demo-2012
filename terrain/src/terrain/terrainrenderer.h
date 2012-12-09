@@ -42,6 +42,9 @@ class TerrainRenderer {
 		float _detailThreshold;
 		int _lowestChunkSize;	// how far should the quadtree be split?
 		bool _showWireframe;
+		
+		// adjustment
+		float _heightFactor;
 	
 	public:
 		TerrainRenderer(Terrain *t, RenderBackend *rb);
@@ -50,6 +53,9 @@ class TerrainRenderer {
 		void setDetailThreshold(float dt) { _detailThreshold = dt; };
 		void setLowestChunkSize(float lcs) { _lowestChunkSize = lcs; };
 		void setShowWireframe(bool wf) { backend->setShowWireframe(_showWireframe = wf); };
+		
+		float heightFactor() const { return _heightFactor; };
+		float setHeightFactor(float h) { return (_heightFactor = h); };
 		
 		void createUniforms();
 		void render();

@@ -20,9 +20,25 @@ varying vec2 positionInChunk;
 
 void main()
 {
+	// if we are in wireframe mode, just assign wireframe color and be done
 	if (showWireframe) {
 		gl_FragColor = wireframeColor;
 		return;
+	}
+	
+	float largestIntensity = -1.0;
+	float intensities[MAX_SURFACES];
+	vec2 intTexCoords = surfaceIntensityOffset + positionInChunk*surfaceIntensityScale;
+	
+	// find largest constributor and build final intensities, depending on the
+	// impact of the single intensities
+	for (int i = 0; i < MAX_SURFACES; i++) {
+		if (i < terrainSurfaceCount) {
+			float intensity = texture2D(surfaceIntensity[i], intTexCoords).r;
+			intensities[i] = intensity;
+
+			largestIntensity = max(largestIntensity, intensity);
+		}
 	}
 	
 	// gather surface colors
@@ -30,18 +46,17 @@ void main()
 	float totalColor = 0.0;
 	for (int i = 0; i < MAX_SURFACES; i++) {
 		if (i < terrainSurfaceCount) {
-			vec2 intTexCoords = surfaceIntensityOffset + positionInChunk*surfaceIntensityScale;
-			
+			float trueIntensity = clamp(intensities[i] - largestIntensity + 0.3, 0.0, 1.0);
 			vec4 surfaceColor = texture2D(surfaceTexture[i], terrainPosition / surfaceScale[i]);
-			float surfaceIntensity = texture2D(surfaceIntensity[i], intTexCoords).r;
 			
-			color += surfaceColor * surfaceIntensity;
-			totalColor += surfaceIntensity;
+			color += surfaceColor * trueIntensity;
+			totalColor += trueIntensity;
 		}
 	}
+	
 	if (totalColor > 0.0)
 		color /= totalColor;
-	color.w = 1.0;
+	color.a = 1.0;
 	
 	gl_FragColor = color * terrainNormal.z;
 }

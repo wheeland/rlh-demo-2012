@@ -92,6 +92,7 @@ TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 	, _detailThreshold(0.005f)
 	, _lowestChunkSize(GeometryChunk::SIZE)
 	, _showWireframe(false)
+	, _heightFactor(1.0f)
 {
 	rootNode = new TerrainNode(ChunkKey(), this);
 }
@@ -140,6 +141,7 @@ void TerrainRenderer::createUniforms() {
 	backend->createUniformInt("chunkSize");
 	backend->createUniformVec2("terrainVertexOffset");
 	backend->createUniformFloat("terrainVertexMultiplier");
+	backend->createUniformFloat("heightFactor");
 	backend->createUniformTexture(SURFACE_TEXTURES, 8);
 	backend->createUniformTexture(INTENSITY_MAPS, 8);
 	backend->createUniformFloat(SURFACE_SCALINGS, 8);
@@ -153,6 +155,7 @@ void TerrainRenderer::render() {
 	backend->setUniform("terrainMinHeight", terrain->minHeight());
 	backend->setUniform("terrainMaxHeight", terrain->maxHeight());
 	backend->setUniform("chunkSize", GeometryChunk::SIZE);
+	backend->setUniform("heightFactor", _heightFactor);
 	
 	RenderInfo info = backend->getRenderInfo();
 	traverse(rootNode, &info);
