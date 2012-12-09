@@ -24,7 +24,8 @@ struct Tile {
 		steep = normal.z;
 
 		sand = MathUtil::fclamp(1.3-4*(1-steep), 0, 1);
-		grass = sand * MathUtil::fclamp(1.0 - ((height-0.45)*(height-0.45)*8), 0, 1);
+		grass = MathUtil::fclamp(1.1-2.5*(1-steep), 0, 1)
+				* MathUtil::fclamp(1.0 - ((height-0.45)*(height-0.45)*8), 0, 1);
 		vegetation = (grass > 0.5) ? (grass*steep*steep) : 0.0;
 	
 		snow = MathUtil::fclamp((relHeight-0.8)*8*steep*steep*steep, 0, 1);
@@ -76,6 +77,8 @@ Terrain::Terrain(HeightMap *hm)
 
 
 Terrain::~Terrain() {
+	printf("~Terrain(%p)\n", this);
+	
 	// tell worker threads to stop
 	for (int i = 0; i < workerThreads.size(); i++) {
 		workerThreads[i]->terminate();

@@ -8,12 +8,13 @@
 namespace Terrain {
 
 
-TerrainDrawable::TerrainDrawable(Terrain *t)
+TerrainDrawable::TerrainDrawable(Terrain *t, bool ownTerrain)
 	: osg::Drawable()
 	, terrain(t)
 	, renderer(new TerrainRenderer(t, this))
 	, currFrame(0)
 	, lastChunksDrawn(0)
+	, _ownTerrain(ownTerrain)
 {
 	setUseDisplayList(false);
 	
@@ -40,6 +41,9 @@ TerrainDrawable::TerrainDrawable(const TerrainDrawable &other, const osg::CopyOp
 
 
 TerrainDrawable::~TerrainDrawable() {
+	printf("~Drawable(%p)\n", this);
+	if (_ownTerrain)
+		delete terrain;
 	delete renderer;
 }
 

@@ -18,6 +18,7 @@ namespace Terrain {
 TerrainRenderer::TerrainNode::TerrainNode(const ChunkKey &k, TerrainRenderer *r)
 	: ChunkKey(k), renderer(r), geometryChunk(NULL), surfaceChunk(NULL), bufferedGeom(NULL)
 {
+//	printf(" TerrainNode(%d,%d,%d) terrain=%p\n", level(), x(), y(), r->terrain);
 	getChunks(false);
 	for (int i = 0; i < 4; i++) {
 		children[i] = NULL;
@@ -25,16 +26,17 @@ TerrainRenderer::TerrainNode::TerrainNode(const ChunkKey &k, TerrainRenderer *r)
 }
 
 TerrainRenderer::TerrainNode::~TerrainNode() {
+//	printf("~TerrainNode(%d,%d,%d)\n", level(), x(), y());
 	if (geometryChunk != NULL) {
-		geometryChunk->unref();
 		if (renderer->terrain) {
+			geometryChunk->unref();
 			renderer->terrain->getGeometryChunkDB()->release(geometryChunk);
 		}
 	}
 	
 	if (surfaceChunk != NULL) {
-		surfaceChunk->unref();
 		if (renderer->terrain) {
+			surfaceChunk->unref();
 			renderer->terrain->getSurfaceChunkDB()->release(surfaceChunk);
 		}
 	}
@@ -87,7 +89,7 @@ void TerrainRenderer::TerrainNode::destroyChildren() {
 TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 	: terrain(t)
 	, backend(rb)
-	, _detailThreshold(0.008f)
+	, _detailThreshold(0.005f)
 	, _lowestChunkSize(GeometryChunk::SIZE)
 	, _showWireframe(false)
 {
@@ -95,6 +97,7 @@ TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 }
 
 TerrainRenderer::~TerrainRenderer() {
+	printf("~TerrainRenderer(%p)\n", this);
 	terrain = 0;
 	delete rootNode;
 }
@@ -122,7 +125,9 @@ void TerrainRenderer::traverse(TerrainRenderer::TerrainNode *node, RenderInfo *r
 	
 	// render this node
 	if (node->getChunks(true)) {
-		node->destroyChildren();
+		if (!renderChildren) {
+			node->destroyChildren();
+		}
 		node->geometryChunk->touch(renderInfo->frame);
 		node->surfaceChunk->touch(renderInfo->frame);
 		doRenderNode(node);

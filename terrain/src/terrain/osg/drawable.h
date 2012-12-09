@@ -12,7 +12,7 @@ namespace Terrain {
 
 class TerrainDrawable : public osg::Drawable, public RenderBackend {
 	public:
-		TerrainDrawable(Terrain *t);
+		TerrainDrawable(Terrain *t, bool ownTerrain = true);
 		TerrainDrawable(const TerrainDrawable &other, const osg::CopyOp &copyop = osg::CopyOp::SHALLOW_COPY);
 		virtual ~TerrainDrawable();
 
@@ -84,6 +84,7 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 		
 	private:
 		Terrain *terrain;
+		bool _ownTerrain;
 		TerrainRenderer *renderer;
 		
 		mutable int currFrame;

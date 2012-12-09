@@ -6,6 +6,7 @@
 #include <osgGA/TrackballManipulator>
 #include <osgDB/ReadFile>
 #include <osg/Timer>
+#include <osg/Depth>
 
 #include <terrain/terrain.h>
 #include <terrain/osg/drawable.h>
@@ -13,51 +14,109 @@
 
 
 
+//
+// Encapsulates Terrain/Heightmap/RenderBackend state into own OSG node
+// Can be used to build new terrains
+//
 class TerrainScene : public osg::Geode {
 	protected:
 		Terrain::Terrain *terrain;
 		osg::ref_ptr<Terrain::TerrainDrawable> drawable;
 		bool _wireframe;
+		osg::ref_ptr<osg::StateSet> waterStateSet;
+		float _waterHeight;
 	
 	public:
-		TerrainScene() : _wireframe(false), terrain(0) {};
+		TerrainScene(int size, float h, int seed = SDL_GetTicks()) {
+			// create heightmap
+			printf("Creating new terrain(%dx%d): seed=%d ... ", size, size, seed); fflush(stdout);
+			Terrain::HeightMap *hm = Terrain::HeightMap::diamondSquare(size, seed, size/2.0, h);
+//			hm->scale(0, 1);
+//			hm->flatten(500,500,200,600);
+			hm->scale(0,size/4.0*h*h);
+			printf("done!\n");
+			
+			// create terrain + drawable
+			terrain = new Terrain::Terrain(hm);
+			drawable = new Terrain::TerrainDrawable(terrain);
+			setWireframe(false);
+			
+			// create geometry
+			osg::Geometry *geom = new osg::Geometry();
+			osg::Vec3Array *vertices = new osg::Vec3Array();
+			vertices->push_back(osg::Vec3f(-size*4, -size*4, 0));
+			vertices->push_back(osg::Vec3f(5*size, -size*4, 0));
+			vertices->push_back(osg::Vec3f(5*size, 5*size, 0));
+			vertices->push_back(osg::Vec3f(-size*4, 5*size, 0));
+			geom->setVertexArray(vertices);
+			geom->addPrimitiveSet(new osg::DrawArrays(GL_QUADS, 0, 4));
+			waterStateSet = geom->getOrCreateStateSet();
+			waterStateSet->setAttributeAndModes(new osg::Depth());
+			
+			// water shaders
+			osg::Program *waterProgram = new osg::Program();
+			waterProgram->addShader(osg::Shader::readShaderFile(osg::Shader::VERTEX, "data/water.vert"));
+			waterProgram->addShader(osg::Shader::readShaderFile(osg::Shader::FRAGMENT, "data/water.frag"));
+			waterStateSet->setAttributeAndModes(waterProgram);
+			
+			// water uniforms
+			setWaterHeight(0.0f);
+			waterStateSet->getOrCreateUniform("center", osg::Uniform::FLOAT_VEC2)->set(osg::Vec2f(size/2,size/2));
+			waterStateSet->getOrCreateUniform("radius", osg::Uniform::FLOAT)->set(size*20.0f);
+			
+			addDrawable(drawable);
+			addDrawable(geom);
+		}
 		
 		~TerrainScene() {
-			removeDrawable(drawable.get());
+			printf("~TerrainScene\n");
 			drawable = 0;
-			delete terrain;
 		};
 		
+		bool wireframe() const { return _wireframe; };
+		bool setWireframe(bool w) { drawable->getRenderer()->setShowWireframe(_wireframe = w); };
 		
-		
+		float waterHeight() const { return _waterHeight; };
+		void setWaterHeight(float h) { 
+			waterStateSet->getOrCreateUniform("waterHeight", osg::Uniform::FLOAT)->set(_waterHeight = h);
+		};
 };
 
-static Terrain::HeightMap* createHeightmap() {
-    Terrain::HeightMap *hm = Terrain::HeightMap::diamondSquare(1024, SDL_GetTicks(), 600, 1.2);
-    hm->scale(0, 1);
-    hm->flatten(500,500,200,600);
-    hm->scale(-50,250);
-    return hm;
-}
+
 
 class EventHandler : public osgGA::GUIEventHandler {
 	protected:
-		Terrain::TerrainRenderer *renderer;
-		bool wireframe;
-		int terrainSize;
+		osg::ref_ptr<osg::Group> root;
+		osg::ref_ptr<TerrainScene> currScene;
+		int size;
+		float h;
 		
 	public:
-		EventHandler(Terrain::TerrainRenderer *r) : renderer(r), wireframe(false) {};
+		EventHandler(osg::Group *r, TerrainScene *s) : root(r), currScene(s), size(1024), h(1.0) {};
 		
 		virtual bool handle(const osgGA::GUIEventAdapter &ea, osgGA::GUIActionAdapter &aa) {
-			if (ea.getEventType() == osgGA::GUIEventAdapter::KEYUP) {
-				if (ea.getKey() == 'x') {
-					wireframe = !wireframe;
-					renderer->setShowWireframe(wireframe);
-				}
-				return true;
+			if (ea.getEventType() != osgGA::GUIEventAdapter::KEYUP)
+				return false;
+			
+			switch (ea.getKey()) {
+				case 'x': currScene->setWireframe(!currScene->wireframe()); break;
+				case '+': printf("Terrain Size: %d\n", size *= 2); break;
+				case '-': printf("Terrain Size: %d\n", size /= 2); break;
+				case 'o': currScene->setWaterHeight(currScene->waterHeight()+5); break;
+				case 'l': currScene->setWaterHeight(currScene->waterHeight()-5); break;
+				case 'i': printf("h = %g\n", h += 0.1); break;
+				case 'k': printf("h = %g\n", h -= 0.1); break;
+				case 'n':
+					{
+						root->removeChild(currScene.get());
+						currScene = new TerrainScene(size, h);
+						root->addChild(currScene.get());
+						break;
+					}
+				default: return false;
 			}
-			return false;
+			
+			return true;
 		};
 };
 
@@ -65,39 +124,34 @@ class EventHandler : public osgGA::GUIEventHandler {
 
 int main (int argc, char const* argv[])
 {
+	SDL_Init(0);
+	
 	// set texture manager + shader paths
 	Terrain::TextureManager::setTextureManager(new Terrain::OsgTextureManager());
     Terrain::TerrainDrawable::setShaderSource("data/terrain.frag", "data/terrain.vert");
 	
-	// create terrain + drawawble
-    Terrain::Terrain *terrain = new Terrain::Terrain(createHeightmap());
-    Terrain::TerrainDrawable *drawable = new Terrain::TerrainDrawable(terrain);
-    drawable->getRenderer()->setShowWireframe(false);
-    
-    osg::Geode *geode = new osg::Geode();
-    geode->addDrawable(drawable);
+	// create terrain scene
+	TerrainScene *ts = new TerrainScene(1024, 1.0);
     osg::Group *root = new osg::Group();
-    root->addChild(geode);
+    root->addChild(ts);
     
 	osgViewer::CompositeViewer viewer;
 	viewer.setKeyEventSetsDone(0);
 	osgViewer::View* frontView = new osgViewer::View;
 	viewer.addView(frontView);
 	frontView->setUpViewInWindow(50, 50, 800, 600);
-	//frontView->setUpViewOnSingleScreen(0);
 	frontView->addEventHandler(new osgViewer::WindowSizeHandler);
     frontView->addEventHandler(new osgViewer::StatsHandler);
 	frontView->addEventHandler(new osgViewer::ScreenCaptureHandler);
-	frontView->addEventHandler(new EventHandler(drawable->getRenderer()));
 	frontView->setCameraManipulator(new osgGA::TrackballManipulator());
+	
+	// set terrain data
+	frontView->addEventHandler(new EventHandler(root, ts));
 	frontView->setSceneData(root);
 
 	while (!viewer.done()) {
 		viewer.frame();
 	}
 	
-	root->removeChild(geode);
-	delete terrain;
-
     return 0;
 }
