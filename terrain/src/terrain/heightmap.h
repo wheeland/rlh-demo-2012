@@ -10,9 +10,6 @@ namespace Terrain {
 
 class HeightMap {
 	private:
-		// size must be power of 2
-		HeightMap(int size);
-	
 		void computeNormals();
 		void addNormalIfPossible(Vec3 &dest, Vec3 *normals, int i, int j);
 	
@@ -34,6 +31,8 @@ class HeightMap {
 		float highest;
 
 	public:
+		// size must be power of 2
+		HeightMap(int size);
 		~HeightMap();
 		
 		inline int size() const { return _size; };
@@ -46,6 +45,7 @@ class HeightMap {
 		bool coordValid(int x, int y);
 	
 		static HeightMap *diamondSquare(int size, unsigned int seed, float heightScale, float h);
+		static HeightMap *fromNoise(int size, float phases, float seed, float maxHeight = 1.0);
 	
 		void flatten(float x, float y, float r1, float r2);
 		void scale(float low, float high);

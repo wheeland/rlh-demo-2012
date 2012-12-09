@@ -27,8 +27,8 @@ GeometryChunk::GeometryChunk(const Terrain *terrain, const ChunkKey &k, int lUse
 	float highest = -FLT_MAX;		// highest terrain height
 	for (int j = 0; j <= SIZE; j++) {
 		for (int i = 0; i <= SIZE; i++) {
-			int posX = x1 + i * horscale;
-			int posY = y1 + j * horscale;
+			float posX = x1 + i * horscale;
+			float posY = y1 + j * horscale;
 			
 			float height = scale * terrain->heightAt(posX, posY);
 			if (lowest > height)

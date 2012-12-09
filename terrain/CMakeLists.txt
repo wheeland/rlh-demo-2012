@@ -50,6 +50,8 @@ set(sources
 	src/util/math.cpp
 	src/util/random.h
 	src/util/random.cpp
+	src/util/sdnoise1234.h
+	src/util/sdnoise1234.cpp
 	src/main.cpp
 
 )

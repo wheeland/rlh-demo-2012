@@ -8,16 +8,37 @@
 namespace Terrain {
 
 	
-void OsgTexture::setWrap(osg::Texture::WrapMode wrap) {
-	texture->setWrap(osg::Texture::WRAP_S, wrap);
-	texture->setWrap(osg::Texture::WRAP_T, wrap);
+OsgTexture::OsgTexture(std::string name, osg::Texture2D *tex)
+	: Texture(name)
+	, texture(tex)
+{
+}
+
+		
+void OsgTexture::setWrapMode(WrapMode mode) {
+	osg::Texture::WrapMode osgMode;
+	if (mode == CLAMP_TO_EDGE) osgMode = osg::Texture::CLAMP_TO_EDGE;
+	if (mode == MIRROR) osgMode = osg::Texture::MIRROR;
+	if (mode == REPEAT) osgMode = osg::Texture::REPEAT;
+	
+	texture->setWrap(osg::Texture::WRAP_S, osgMode);
+	texture->setWrap(osg::Texture::WRAP_T, osgMode);
+}
+
+
+void OsgTexture::setMinFilter(FilterMode mode) {
+//	osg::Texture::FilterMode osgMode;
+//	switch (mode) {
+//		case LINEAR: 
+}
+
+
+void OsgTexture::setMagFilter(FilterMode mode) {
 }
 
 
 Texture *OsgTextureManager::createTexture(osg::Image *image, const std::string &name) {
-	OsgTexture *tex = new OsgTexture(name);
-	tex->texture = new osg::Texture2D(image);
-	return tex;
+	return new OsgTexture(name, new osg::Texture2D(image));
 }
 
 

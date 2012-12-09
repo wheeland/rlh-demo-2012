@@ -1,6 +1,7 @@
 #include "heightmap.h"
 #include "util/math.h"
 #include "util/random.h"
+#include "util/sdnoise1234.h"
 
 #include <cmath>
 #include <cfloat>
@@ -20,6 +21,10 @@ HeightMap::HeightMap(int size) {
 	data = new float[(size+1) * (size+1)];
 	normals = new Vec3[(size+1) * (size+1)];
 	normalsComputed = false;
+	
+	// fill zero
+	for (int i = 0; i < (size+1)*(size+1); i++)
+		data[i] = 0.0f;
 }
 
 
@@ -337,6 +342,25 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 	
 	result->applyModifier(modNothing, 0);
 	
+	return result;
+}
+
+HeightMap *HeightMap::fromNoise(int size, float phases, float seed, float maxHeight) {
+	if (!MathUtil::isPowerOf2(size) || (size==1)) {
+		return NULL;
+	}
+	
+	HeightMap *result = new HeightMap(size);
+	float *data = result->data;
+	float mul = phases / size;
+	
+	for (int i = 0; i <= size; i++) {
+		for (int j = 0; j <= size; j++) {
+			data[i + j*(size+1)] = sdnoise3(i*mul, j*mul, seed, 0, 0, 0) * maxHeight;
+		}
+	}
+	
+	result->applyModifier(modNothing, 0);
 	return result;
 }
 

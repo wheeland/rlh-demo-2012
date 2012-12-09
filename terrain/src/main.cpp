@@ -28,23 +28,25 @@ class TerrainScene : public osg::Geode {
 	
 	public:
 		TerrainScene(int size, float h, int seed = SDL_GetTicks()) {
+			Terrain::HeightMap *hm;
+			
 			// create heightmap
 			printf("Creating new terrain(%dx%d): seed=%d ... ", size, size, seed); fflush(stdout);
 			printf("diamonSquare() ... "); fflush(stdout);
-			Terrain::HeightMap *hm = Terrain::HeightMap::diamondSquare(size, seed, size/2.0, h);
+			hm = Terrain::HeightMap::diamondSquare(size, seed, size/2.0, h);
 			printf("scale(0,1) ... "); fflush(stdout);
 			hm->scale(0,1);
 			printf("flatten() ... "); fflush(stdout);
 			hm->flatten(size/2,size/2,size/3.5,size/1.8);
 			printf("scale(0,%d) ... ", (int)(size/8.0*h*h)); fflush(stdout);
-			hm->scale(0,size/8.0*h*h);
+			hm->scale(0,size/6.0*h);
 			printf("blur() ... "); fflush(stdout);
 			hm->blur(5);
 			hm->blur(10);
 			printf("done!\n");
 			
 			// create terrain + drawable
-			terrain = new Terrain::Terrain(hm);
+			terrain = new Terrain::Terrain(hm, size/1500.0f);
 			drawable = new Terrain::TerrainDrawable(terrain);
 			setWireframe(false);
 			
@@ -103,7 +105,7 @@ class EventHandler : public osgGA::GUIEventHandler {
 		float h;
 		
 	public:
-		EventHandler(osg::Group *r, TerrainScene *s) : root(r), currScene(s), size(1024), h(1.0) {};
+		EventHandler(osg::Group *r, TerrainScene *s) : root(r), currScene(s), size(256), h(1.0) {};
 		
 		virtual bool handle(const osgGA::GUIEventAdapter &ea, osgGA::GUIActionAdapter &aa) {
 			if (ea.getEventType() != osgGA::GUIEventAdapter::KEYUP)
@@ -144,7 +146,7 @@ int main (int argc, char const* argv[])
     Terrain::TerrainDrawable::setShaderSource("data/terrain.frag", "data/terrain.vert");
 	
 	// create terrain scene
-	TerrainScene *ts = new TerrainScene(1024, 1.0);
+	TerrainScene *ts = new TerrainScene(256, 1.0);
     osg::Group *root = new osg::Group();
     root->addChild(ts);
     

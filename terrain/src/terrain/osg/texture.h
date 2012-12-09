@@ -10,18 +10,17 @@ namespace Terrain {
 
 class OsgTexture : public Texture {
 	protected:
-		void setWrap(osg::Texture::WrapMode mode);
-		OsgTexture(std::string name) : Texture(name) {};
+		OsgTexture(std::string name, osg::Texture2D *tex);
 		friend class OsgTextureManager;
 		
 	public:
 		virtual ~OsgTexture() {};
 	
 		osg::ref_ptr<osg::Texture2D> texture;
-		
-		virtual void wrapClampToEdge() { setWrap(osg::Texture::CLAMP_TO_EDGE); };
-		virtual void wrapMirror() { setWrap(osg::Texture::MIRROR); };
-		virtual void wrapRepeat() { setWrap(osg::Texture::REPEAT); };
+
+		virtual void setWrapMode(WrapMode mode);
+		virtual void setMinFilter(FilterMode mode);
+		virtual void setMagFilter(FilterMode mode);		
 };
 
 

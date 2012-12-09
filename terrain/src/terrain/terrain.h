@@ -38,7 +38,7 @@ class Terrain {
 		JobQueue chunkJobsDone;
 		
 	public:
-		Terrain(HeightMap *hm);
+		Terrain(HeightMap *hm, float texScale = 1.0f);
 		~Terrain();
 	
 		inline ChunkDB<GeometryChunk> *getGeometryChunkDB() { return _geometryChunkDB; };

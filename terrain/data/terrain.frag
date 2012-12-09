@@ -56,7 +56,6 @@ void main()
 	
 	if (totalColor > 0.0)
 		color /= totalColor;
-	color.a = 1.0;
 	
-	gl_FragColor = color * terrainNormal.z;
+	gl_FragColor = vec4(color.rgb * terrainNormal.z, 1.0);
 }

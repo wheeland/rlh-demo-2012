@@ -29,7 +29,7 @@ SurfaceChunk::SurfaceChunk(const std::vector<Surface*> &surfaces, const ChunkKey
 			
 			// create texture
 			Texture *tex = TextureManager::instance()->createTexture(intMap, name);
-			tex->wrapClampToEdge();
+			tex->setWrapMode(Texture::CLAMP_TO_EDGE);
 			delete intMap;
 			_details.push_back(Detail(surfaces[i], tex));
 		}

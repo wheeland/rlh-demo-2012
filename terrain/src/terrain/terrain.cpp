@@ -2,6 +2,7 @@
 #include "util/workerthread.h"
 #include "util/math.h"
 #include "util/array2d.h"
+#include "util/sdnoise1234.h"
 
 #include <cmath>
 #include <cstring>
@@ -36,7 +37,7 @@ struct Tile {
 };
 
 
-Terrain::Terrain(HeightMap *hm)
+Terrain::Terrain(HeightMap *hm, float texScale)
 	:	heightMap(hm)
 {
 	_geometryChunkDB = new ChunkDB<GeometryChunk>(this, generateGeometryChunk, &chunkJobsToDo);
@@ -59,11 +60,12 @@ Terrain::Terrain(HeightMap *hm)
 	// test: create new surfaces
 	#define SURFACE_COUNT 4
 	const char *texNames[SURFACE_COUNT] = {"grass.jpg", "rock.jpg", "snow.jpg", "sand.jpg"};
+	const float texScales[SURFACE_COUNT] = {0.5f, 1.0f, 1.5f, 2.0f};
 	Texture *tex[SURFACE_COUNT];
 	Bitmap *intMap[SURFACE_COUNT];
 	for (int i = 0; i < SURFACE_COUNT; i++) {
 		tex[i] = TextureManager::instance()->loadTexture(std::string("data/") + texNames[i]);
-		tex[i]->wrapRepeat();
+		tex[i]->setWrapMode(Texture::REPEAT);
 		intMap[i] = new Bitmap(1024,1024,1);
 	}
 	for (int i = 0; i < 1024; i++) {
@@ -79,7 +81,7 @@ Terrain::Terrain(HeightMap *hm)
 		}
 	}
 	for (int i = 0; i < SURFACE_COUNT; i++)
-		_surfaces.push_back(new Surface(intMap[i], tex[i], 32));
+		_surfaces.push_back(new Surface(intMap[i], tex[i], 16 * texScale * texScales[i]));
 }
 
 
@@ -118,14 +120,29 @@ SurfaceChunk *Terrain::generateSurfaceChunk(const Terrain *t, const ChunkKey &ke
 }
 
 
+static const float NOISE_FAC = 0.08f;
+
 float Terrain::heightAt(float x, float y) const {
 	int ix = (int) x;
 	int iy = (int) y;
 	
-	if (ix < 0 || iy < 0 || ix > size() || iy > size())
+	if (ix < 0 || iy < 0 || ix >= size() || iy >= size())
 		return minHeight();
 
-	return heightMap->at(ix, iy);
+	// interpolate between 4 values
+	float dx1 = x - ix;
+	float dy1 = y - iy;
+	float dx2 = 1.0 - dx1;
+	float dy2 = 1.0 - dy1;
+	float interpolated = (dx2 * dy2 * heightMap->at(ix, iy)
+	                    + dx1 * dy2 * heightMap->at(ix+1, iy)
+	                    + dx1 * dy1 * heightMap->at(ix+1, iy+1)
+	                    + dx2 * dy1 * heightMap->at(ix, iy+1));
+	
+	// add noise
+	interpolated += NOISE_FAC * (sdnoise2(x, y, 0, 0) - 0.5f);
+	
+	return interpolated;
 }
 
 
@@ -133,11 +150,32 @@ Vec3 Terrain::normalAt(float x, float y) const {
 	int ix = (int) x;
 	int iy = (int) y;
 	
-	if (ix < 0 || iy < 0 || ix > size() || iy > size()) {
+	if (ix < 0 || iy < 0 || ix >= size() || iy >= size())
 		return Vec3(0, 0, 1);
-	} else {
-		return heightMap->normalAt(ix, iy);
-	}
+
+	// interpolate between 4 values
+	float dx1 = x - ix;
+	float dy1 = y - iy;
+	float dx2 = 1.0 - dx1;
+	float dy2 = 1.0 - dy1;
+	Vec3 interpolated = (dx2 * dy2 * heightMap->normalAt(ix, iy)
+	                   + dx1 * dy2 * heightMap->normalAt(ix+1, iy)
+	                   + dx1 * dy1 * heightMap->normalAt(ix+1, iy+1)
+	                   + dx2 * dy1 * heightMap->normalAt(ix, iy+1));
+	
+	// make normal have z==1
+	interpolated *= 1.0f / interpolated.z;
+	
+	// calc noise normal
+	float nx, ny;
+	sdnoise2(x, y, &nx, &ny);
+	nx *= NOISE_FAC;
+	ny *= NOISE_FAC;
+	
+	Vec3 result(interpolated.x - nx, interpolated.y - ny, 1.0f);
+	result.normalize();
+	
+	return result;
 }
 
 

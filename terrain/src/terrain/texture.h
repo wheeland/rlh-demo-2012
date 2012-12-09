@@ -22,9 +22,12 @@ class Texture {
 		inline bool bound() const { return (_bindSpot >= 0); };
 		inline int unit() const { return _bindSpot; };
 		
-		virtual void wrapClampToEdge() = 0;
-		virtual void wrapMirror() = 0;
-		virtual void wrapRepeat() = 0;
+		enum WrapMode { CLAMP_TO_EDGE, MIRROR, REPEAT };
+		virtual void setWrapMode(WrapMode mode) = 0;
+		
+		enum FilterMode { NEAREST, LINEAR };
+		virtual void setMinFilter(FilterMode mode) = 0;
+		virtual void setMagFilter(FilterMode mode) = 0;
 		
 		inline const std::string name() const { return _name; };
 };
