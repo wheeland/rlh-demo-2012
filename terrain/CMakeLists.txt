@@ -28,6 +28,8 @@ set(sources
 	src/osg/osgtexture.cpp
 	src/osg/terraindrawable.h
 	src/osg/terraindrawable.cpp
+	src/osg/flymanipulator.h
+	src/osg/flymanipulator.cpp
 	src/terrain/chunkdb.h
 	src/terrain/chunk.h
 	src/terrain/geometrychunk.cpp

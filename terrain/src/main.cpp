@@ -13,10 +13,10 @@
 #include <osgGA/FlightManipulator>
 #include <osgGA/UFOManipulator>
 
-#include <terrain/terrain.h>
-#include <osg/terraindrawable.h>
-#include <osg/osgtexture.h>
-
+#include "terrain/terrain.h"
+#include "osg/terraindrawable.h"
+#include "osg/osgtexture.h"
+#include "osg/flymanipulator.h"
 
 
 //
@@ -120,8 +120,8 @@ class EventHandler : public osgGA::GUIEventHandler {
 				case 'x': currScene->setWireframe(!currScene->wireframe()); break;
 				case '+': printf("Terrain Size: %d\n", size *= 2); break;
 				case '-': printf("Terrain Size: %d\n", size /= 2); break;
-				case 'o': currScene->setWaterHeight(currScene->waterHeight()+5); break;
-				case 'l': currScene->setWaterHeight(currScene->waterHeight()-5); break;
+				case 'o': currScene->setWaterHeight(currScene->waterHeight()+size/500.0); break;
+				case 'l': currScene->setWaterHeight(currScene->waterHeight()-size/500.0); break;
 				case 'i': printf("h = %g\n", h += 0.1); break;
 				case 'k': printf("h = %g\n", h -= 0.1); break;
 				case 'u': printf("heightfactor = %g\n", currScene->mulTerrainHeight(1.05)); break;
@@ -163,7 +163,8 @@ int main (int argc, char const* argv[])
 	frontView->addEventHandler(new osgViewer::WindowSizeHandler);
     frontView->addEventHandler(new osgViewer::StatsHandler);
 	frontView->addEventHandler(new osgViewer::ScreenCaptureHandler);
-	frontView->setCameraManipulator(new osgGA::FirstPersonManipulator());
+
+	frontView->setCameraManipulator(new FlyManipulator(20));
 	
 	// set terrain data
 	frontView->addEventHandler(new EventHandler(root, ts));
