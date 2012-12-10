@@ -86,7 +86,7 @@ Terrain::Terrain(HeightMap *hm, float texScale)
 
 
 Terrain::~Terrain() {
-	printf("~Terrain(%p)\n", this);
+//	printf("~Terrain(%p)\n", this);
 	
 	// tell worker threads to stop
 	for (int i = 0; i < workerThreads.size(); i++) {

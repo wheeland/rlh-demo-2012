@@ -1,8 +1,6 @@
 #include "texture.h"
 
 
-namespace Terrain {
-
 TextureManager *_instance = 0;
 
 void TextureManager::setTextureManager(TextureManager *mgr) {
@@ -12,6 +10,4 @@ void TextureManager::setTextureManager(TextureManager *mgr) {
 
 TextureManager* TextureManager::instance() {
 	return _instance;
-}
-
 }

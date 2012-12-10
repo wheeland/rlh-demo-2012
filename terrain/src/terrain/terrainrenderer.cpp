@@ -98,7 +98,7 @@ TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 }
 
 TerrainRenderer::~TerrainRenderer() {
-	printf("~TerrainRenderer(%p)\n", this);
+//	printf("~TerrainRenderer(%p)\n", this);
 	terrain = 0;
 	delete rootNode;
 }

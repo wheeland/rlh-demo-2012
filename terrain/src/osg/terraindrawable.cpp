@@ -1,5 +1,5 @@
-#include "terrain/osg/drawable.h"
-#include "texture.h"
+#include "terraindrawable.h"
+#include "osgtexture.h"
 
 #include <osgDB/ReadFile>
 #include <cstring>
@@ -41,7 +41,7 @@ TerrainDrawable::TerrainDrawable(const TerrainDrawable &other, const osg::CopyOp
 
 
 TerrainDrawable::~TerrainDrawable() {
-	printf("~Drawable(%p)\n", this);
+//	printf("~Drawable(%p)\n", this);
 	if (_ownTerrain)
 		delete terrain;
 	delete renderer;

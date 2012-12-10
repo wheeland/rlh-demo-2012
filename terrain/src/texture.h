@@ -1,12 +1,10 @@
-#ifndef __TERRAIN_TEXTURE_H__
-#define __TERRAIN_TEXTURE_H__
+#ifndef __RLH_TEXTURE_H__
+#define __RLH_TEXTURE_H__
 
 
 #include "bitmap.h"
 #include <string>
 
-
-namespace Terrain {
 
 class Texture {
 	private:
@@ -41,7 +39,6 @@ class TextureManager {
 		static TextureManager* instance();
 };
 
-}
 
-#endif /* __TERRAIN_TEXTURE_H__ */
+#endif /* __RLH_TEXTURE_H__ */
 

@@ -1,11 +1,9 @@
-#ifndef __TERRAIN_VEC3_H__
-#define __TERRAIN_VEC3_H__
+#ifndef __RLH_VEC3__
+#define __RLH_VEC3__
 
 
 #include <cmath>
 
-
-namespace Terrain {
 
 class Vec3 {
 public:
@@ -86,7 +84,5 @@ public:
 	};
 };
 
-}
 
-
-#endif /* __TERRAIN_VEC3_H__ */
+#endif /* __RLH_VEC3__ */

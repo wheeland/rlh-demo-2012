@@ -1,16 +1,21 @@
 #include <cstdio>
+
 #include <osgViewer/CompositeViewer>
 #include <osgViewer/ViewerEventHandlers>
 #include <osgViewer/CompositeViewer>
-#include <osgGA/GUIEventHandler>
-#include <osgGA/TrackballManipulator>
 #include <osgDB/ReadFile>
 #include <osg/Timer>
 #include <osg/Depth>
 
+#include <osgGA/GUIEventHandler>
+#include <osgGA/TrackballManipulator>
+#include <osgGA/DriveManipulator>
+#include <osgGA/FlightManipulator>
+#include <osgGA/UFOManipulator>
+
 #include <terrain/terrain.h>
-#include <terrain/osg/drawable.h>
-#include <terrain/osg/texture.h>
+#include <osg/terraindrawable.h>
+#include <osg/osgtexture.h>
 
 
 
@@ -142,7 +147,7 @@ int main (int argc, char const* argv[])
 	SDL_Init(0);
 	
 	// set texture manager + shader paths
-	Terrain::TextureManager::setTextureManager(new Terrain::OsgTextureManager());
+	TextureManager::setTextureManager(new OsgTextureManager());
     Terrain::TerrainDrawable::setShaderSource("data/terrain.frag", "data/terrain.vert");
 	
 	// create terrain scene
@@ -158,7 +163,7 @@ int main (int argc, char const* argv[])
 	frontView->addEventHandler(new osgViewer::WindowSizeHandler);
     frontView->addEventHandler(new osgViewer::StatsHandler);
 	frontView->addEventHandler(new osgViewer::ScreenCaptureHandler);
-	frontView->setCameraManipulator(new osgGA::TrackballManipulator());
+	frontView->setCameraManipulator(new osgGA::FirstPersonManipulator());
 	
 	// set terrain data
 	frontView->addEventHandler(new EventHandler(root, ts));

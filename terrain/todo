@@ -1,2 +1,11 @@
 * Surface::getIntensityBitmap -> ganz rechts abgeschnitten?
 * GeometryChunks in eigenem RenderBackend container speichern -> destructen durch ChunkDB
+
+heightmap-koordinaten als grundlage für alle weiteren modelle nehmen
+  -> feinere unterteilungen werden dann nur fürs terrain-rendering gemacht
+	* wie hoch die sonne stehen muss, damit der punkt nicht verdeckt wird?
+	* humidity an diesem punkt (wind/wolken/regen)
+	* wärme an diesem punkt (abhängig von höhe und schattenwurf am tag)
+	-> daraus berechnen eines von mehreren grund-typen des terrains
+	   (wüste, schnee, tundra, steppe, wald, grassland)
+	-> daraus dann verschiedene texturen für ebenes/schroffes/steiles land generieren

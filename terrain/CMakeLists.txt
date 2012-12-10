@@ -18,42 +18,42 @@ include_directories("src")
 
 # Define source files
 set(sources
+	src/main.cpp
+	src/vec3.h
 	src/bitmap.h
 	src/bitmap.cpp
-	src/terrain/vec3.h
-	src/terrain/chunk.h
-	src/terrain/heightmap.h
-	src/terrain/heightmap.cpp
-	src/terrain/geometrychunk.h
-	src/terrain/geometrychunk.cpp
+	src/texture.h
+	src/texture.cpp
+	src/osg/osgtexture.h
+	src/osg/osgtexture.cpp
+	src/osg/terraindrawable.h
+	src/osg/terraindrawable.cpp
 	src/terrain/chunkdb.h
-	src/terrain/terrain.h
-	src/terrain/terrain.cpp
-	src/terrain/terrainrenderer.h
-	src/terrain/terrainrenderer.cpp
-	src/terrain/renderbackend.h
+	src/terrain/chunk.h
+	src/terrain/geometrychunk.cpp
+	src/terrain/geometrychunk.h
+	src/terrain/heightmap.cpp
+	src/terrain/heightmap.h
 	src/terrain/renderbackend.cpp
-	src/terrain/texture.h
-	src/terrain/texture.cpp
-	src/terrain/surface.h
-	src/terrain/surface.cpp
-	src/terrain/surfacechunk.h
+	src/terrain/renderbackend.h
 	src/terrain/surfacechunk.cpp
-	src/terrain/osg/drawable.h
-	src/terrain/osg/drawable.cpp
-	src/terrain/osg/texture.h
-	src/terrain/osg/texture.cpp
+	src/terrain/surfacechunk.h
+	src/terrain/surface.cpp
+	src/terrain/surface.h
+	src/terrain/terrain.cpp
+	src/terrain/terrain.h
+	src/terrain/terrainrenderer.cpp
+	src/terrain/terrainrenderer.h
+	src/util/array2d.h
+	src/util/job.h
+	src/util/math.cpp
+	src/util/math.h
+	src/util/random.cpp
+	src/util/random.h
+	src/util/sdnoise1234.cpp
+	src/util/sdnoise1234.h
 	src/util/syncqueue.h
 	src/util/workerthread.h
-	src/util/job.h
-	src/util/math.h
-	src/util/math.cpp
-	src/util/random.h
-	src/util/random.cpp
-	src/util/sdnoise1234.h
-	src/util/sdnoise1234.cpp
-	src/main.cpp
-
 )
 
 # Create executable

@@ -1,12 +1,10 @@
-#ifndef __TERRAIN_OSG_TEXTURE_H__
-#define __TERRAIN_OSG_TEXTURE_H__
+#ifndef __RLH_OSG_TEXTURE_H__
+#define __RLH_OSG_TEXTURE_H__
 
 
-#include "../texture.h"
+#include <texture.h>
 #include <osg/Texture2D>
 
-
-namespace Terrain {
 
 class OsgTexture : public Texture {
 	protected:
@@ -31,7 +29,6 @@ class OsgTextureManager : public TextureManager{
 		Texture *createTexture(osg::Image *image, const std::string &name);
 };
 
-}
 
-#endif /* __TERRAIN_OSG_TEXTURE_H__ */
+#endif /* __RLH_OSG_TEXTURE_H__ */
 

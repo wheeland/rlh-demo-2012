@@ -1,13 +1,10 @@
-#include "texture.h"
+#include "osgtexture.h"
 
 #include <cstring>
 #include <osgDB/ReadFile>
 #include <cstdio>
 
 
-namespace Terrain {
-
-	
 OsgTexture::OsgTexture(std::string name, osg::Texture2D *tex)
 	: Texture(name)
 	, texture(tex)
@@ -73,5 +70,3 @@ Texture *OsgTextureManager::createTexture(const Bitmap *bitmap, const std::strin
 	return createTexture(img, actualName);
 }
 
-
-}
