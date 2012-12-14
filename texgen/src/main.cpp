@@ -10,10 +10,10 @@ using namespace TexGen;
 
 
 void writeColorRandImage(const std::string &command, const Vec3<float> &color, const std::string &path) {
-	Layer<float,512> layer;
+	Layer<512> layer;
 	LayerParser parser(command);
 	parser.parseAllCommands(layer);
-	ImageRGB<float,512> *img = new ImageRGB<float,512>(layer, color);
+	ImageRGB<512> *img = new ImageRGB<512>(layer, color);
 	writeImage(*img, path);
 	delete img;
 }

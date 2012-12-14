@@ -8,22 +8,22 @@
 
 namespace TexGen {
 
-template <class Type, unsigned int Size>
-osg::Image *toOsgImage(const ImageRGB<Type,Size> &image) {
+template <unsigned int Size, class Type>
+osg::Image *toOsgImage(const ImageRGB<Size,Type> &image) {
 	osg::Image *img = new osg::Image();
 	img->setImage(Size, Size, 1, GL_RGB, GL_RGB, GL_UNSIGNED_BYTE, 
 				  image.createData(), osg::Image::USE_NEW_DELETE);
 	return img;
 };
 
-template <class Type, unsigned int Size>
-void writeImage(const ImageRGB<Type,Size> &image, const std::string &path) {
+template <unsigned int Size, class Type>
+void writeImage(const ImageRGB<Size,Type> &image, const std::string &path) {
 	osg::ref_ptr<osg::Image> img = toOsgImage(image);
 	osgDB::writeImageFile(*img, path);
 };
 
-template <class Type, unsigned int Size>
-void printImage(const ImageRGB<Type,Size> &image) {
+template <unsigned int Size, class Type>
+void printImage(const ImageRGB<Size,Type> &image) {
 	unsigned char *data = image.createData();
 	for (int i = 0; i < Size; i++) {
 		for (int j = 0; j < Size; j++) {
@@ -33,8 +33,8 @@ void printImage(const ImageRGB<Type,Size> &image) {
 	}
 };
 
-template <class Type, unsigned int Size>
-bool readImage(const std::string &path, ImageRGB<Type,Size> &into) {
+template <unsigned int Size, class Type>
+bool readImage(const std::string &path, ImageRGB<Size,Type> &into) {
 	osg::ref_ptr<osg::Image> img = osgDB::readImageFile(path);
 	
 	if (img->s() != Size || img->t() != Size)

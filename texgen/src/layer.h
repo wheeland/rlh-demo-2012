@@ -8,7 +8,7 @@
 namespace TexGen {
 
 // one layer to hold color component data
-template <class Type, unsigned int Size>
+template <unsigned int Size, class Type = float>
 class Layer {
 	protected:
 		Type _data[Size*Size];

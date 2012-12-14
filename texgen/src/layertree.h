@@ -12,7 +12,7 @@
 
 namespace TexGen {
 
-template <class Type, unsigned int Size>
+template <unsigned int Size, class Type = float>
 class LayerTree {
 	private:
 		struct Node;
@@ -24,7 +24,7 @@ class LayerTree {
 			NodeList children;
 			std::string name;
 			int id;
-			Layer layer;
+			Layer<Size,Type> layer;
 			
 			Node(LayerTree *t, Node *p, std::string n = "")
 				: tree(t), parent(p), name(n), id(tree.genId())
@@ -115,7 +115,7 @@ class LayerTree {
 			return (node);
 		};
 		
-		const Layer<Type,Size> &getLayer(const std::string &name) {
+		const Layer<Size,Type> &getLayer(const std::string &name) {
 			Node *node = findNode(name);
 			return node ? node->layer : 0;
 		};

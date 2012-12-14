@@ -99,8 +99,8 @@ class LayerParser {
 				delete random;
 		};
 		
-		template <class Type, unsigned int Size>
-		bool parseCommand(Layer<Type,Size> &layer) {
+		template <unsigned int Size, class Type>
+		bool parseCommand(Layer<Size,Type> &layer) {
 			if (!extractCommandAndArgs()) {
 				return false;
 			}
@@ -122,8 +122,8 @@ class LayerParser {
 			return true;
 		};
 		
-		template <class Type, unsigned int Size>
-		int parseAllCommands(Layer<Type,Size> &layer) {
+		template <unsigned int Size, class Type>
+		int parseAllCommands(Layer<Size,Type> &layer) {
 			int c = 0;
 			while (parseCommand(layer))
 				c++;

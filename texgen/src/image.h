@@ -9,10 +9,10 @@
 namespace TexGen {
 
 // an image of given Size with Dim color dimensions of Type
-template <class Type, unsigned int Size, unsigned int Dim>
+template <unsigned int Size, unsigned int Dim, class Type = float>
 class Image {
 	public:
-		typedef Layer<Type,Size> LayerType;
+		typedef Layer<Size,Type> LayerType;
 		enum { SIZE = Size };
 		
 		// constructors
@@ -41,27 +41,27 @@ class Image {
 		LayerType _layers[Dim];
 };
 
-template <class Type, unsigned int Size>
-class ImageRGB : public Image<Type,Size,3> {
+template <unsigned int Size, class Type = float>
+class ImageRGB : public Image<Size,3,Type> {
 	public:
 		ImageRGB() {};
-		ImageRGB(const Image<Type,Size,3> &other) : Image<Type,Size,3>(other) {};
+		ImageRGB(const Image<Size,3,Type> &other) : Image<Size,3,Type>(other) {};
 		
-		ImageRGB(const Layer<Type,Size> &layer, const Vec3<Type> &color) {
+		ImageRGB(const Layer<Size,Type> &layer, const Vec3<Type> &color) {
 			for (int i = 0; i < 3; i++) {
-				Image<Type,Size,3>::_layers[i] = layer;
-				Image<Type,Size,3>::_layers[i] *= color[i];
+				Image<Size,3,Type>::_layers[i] = layer;
+				Image<Size,3,Type>::_layers[i] *= color[i];
 			}
 		};
 		
-		inline typename Image<Type,Size,3>::LayerType& red() { return Image<Type,Size,3>::layer(0); }; 
-		inline typename Image<Type,Size,3>::LayerType& green() { return Image<Type,Size,3>::layer(1); };
-		inline typename Image<Type,Size,3>::LayerType& blue() { return Image<Type,Size,3>::layer(2); };
+		inline typename Image<Size,3,Type>::LayerType& red() { return Image<Size,3,Type>::layer(0); }; 
+		inline typename Image<Size,3,Type>::LayerType& green() { return Image<Size,3,Type>::layer(1); };
+		inline typename Image<Size,3,Type>::LayerType& blue() { return Image<Size,3,Type>::layer(2); };
 		
 		Vec3<Type> at(unsigned int x, unsigned int y) const {
-			return Vec3<Type>(Image<Type,Size,3>::_layers[0].at(x, y),
-							  Image<Type,Size,3>::_layers[1].at(x, y),
-							  Image<Type,Size,3>::_layers[2].at(x, y));
+			return Vec3<Type>(Image<Size,3,Type>::_layers[0].at(x, y),
+							  Image<Size,3,Type>::_layers[1].at(x, y),
+							  Image<Size,3,Type>::_layers[2].at(x, y));
 		};
 };
 

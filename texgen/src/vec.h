@@ -70,7 +70,7 @@ struct TypeTraits<unsigned char> {
 };
 
 // Vector of specified dimension, holding values
-template <class Type,unsigned int Dim>
+template <unsigned int Dim,class Type>
 class VecType {
 	protected:
 		Type _vals[Dim];
@@ -92,7 +92,7 @@ class VecType {
 
 // 1D-vector
 template <class Type>
-class Vec1 : public VecType<Type,1> {
+class Vec1 : public VecType<1,Type> {
 	public:
 		Vec1(Type t) {
 			Vec1::_vals[0] = t;
@@ -101,7 +101,7 @@ class Vec1 : public VecType<Type,1> {
 
 // 2D-vector
 template <class Type>
-class Vec2 : public VecType<Type,2> {
+class Vec2 : public VecType<2,Type> {
 	public:
 		Vec2(Type t1, Type t2) {
 			Vec2::_vals[0] = t1;
@@ -111,7 +111,7 @@ class Vec2 : public VecType<Type,2> {
 
 // 3D-vector
 template <class Type>
-class Vec3 : public VecType<Type,3> {
+class Vec3 : public VecType<3,Type> {
 	public:
 		Vec3(Type t1, Type t2, Type t3) {
 			Vec3::_vals[0] = t1;
@@ -122,7 +122,7 @@ class Vec3 : public VecType<Type,3> {
 
 // 4D-vector
 template <class Type>
-class Vec4 : public VecType<Type,4> {
+class Vec4 : public VecType<4,Type> {
 	public:
 		Vec4(Type t1, Type t2, Type t3, Type t4 = TypeTraits<Type>::max()) {
 			Vec4::_vals[0] = t1;
