@@ -17,7 +17,7 @@ class Layer {
 	public:
 		// constructors
 		Layer() {};
-		Layer(Type value) { fill(value); };
+		Layer(const Type &value) { fill(value); };
 		Layer(const Layer &other) { *this = other; };
 		~Layer() {};
 		
@@ -27,8 +27,8 @@ class Layer {
 		bool valid(unsigned int x, unsigned int y) const { return (x < Size) && (y < Size); };
 		Type *data() { return _data; };
 		const Type *data() const { return _data; };
-		Type at(unsigned int x, unsigned int y) const { return valid(x,y) ? _data[y*Size+x] : Type(); };
-		Type &at(unsigned int x, unsigned int y) { return valid(x,y) ? _data[y*Size+x] : _invalidPosition; };
+		const Type& at(unsigned int x, unsigned int y) const { return valid(x,y) ? _data[y*Size+x] : _invalidPosition; };
+		Type& at(unsigned int x, unsigned int y) { return valid(x,y) ? _data[y*Size+x] : _invalidPosition; };
 		
 		//
 		// Multiplication by static factor
@@ -53,7 +53,7 @@ class Layer {
 		//
 		// Generators
 		//
-		Layer& fill(Type value) {
+		Layer& fill(const Type &value) {
 			for (int i = 0; i < Size*Size; i++) _data[i] = value;
 		};
 		

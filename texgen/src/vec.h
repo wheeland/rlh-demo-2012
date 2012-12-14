@@ -40,6 +40,22 @@ struct TypeTraits<float> {
 	};
 };
 
+// Actual Traits for Double
+template <>
+struct TypeTraits<double> {
+	typedef double BigType;
+	static inline double max() { return 1.0; };
+	static inline double mul(float a, float b) { return a*b; };
+	static unsigned char toByte(double a) {
+		double r = (a < 0.0) ? 0.0 : ((a > 1.0) ? 1.0 : a);
+		return (unsigned char) (r*255.0);
+	};
+	static inline double fromByte(unsigned char b) { return b/255.0; };
+	static inline double rand(Random &r, double min = 0.0, double max = 1.0) {
+		return (double) r.getFloat(min, max);
+	};
+};
+
 // Actual Traits for Byte
 template <>
 struct TypeTraits<unsigned char> {
