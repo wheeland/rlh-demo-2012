@@ -60,8 +60,8 @@ class ImageRGB : public Image<Type,Size,3> {
 		
 		Vec3<Type> at(unsigned int x, unsigned int y) const {
 			return Vec3<Type>(Image<Type,Size,3>::_layers[0].at(x, y),
-			                  Image<Type,Size,3>::_layers[1].at(x, y),
-			                  Image<Type,Size,3>::_layers[2].at(x, y));
+							  Image<Type,Size,3>::_layers[1].at(x, y),
+							  Image<Type,Size,3>::_layers[2].at(x, y));
 		};
 };
 

@@ -34,6 +34,7 @@ struct TypeTraits<float> {
 		float r = (a < 0.0f) ? 0.0f : ((a > 1) ? 1.0f : a);
 		return (unsigned char) (r*255.f);
 	};
+	static inline float fromByte(unsigned char b) { return b/255.f; };
 	static inline float rand(Random &r, float min = 0.0f, float max = 1.0f) {
 		return r.getFloat(min, max);
 	};
@@ -46,6 +47,7 @@ struct TypeTraits<unsigned char> {
 	static inline unsigned char max() { return 255; };
 	static inline unsigned char mul(unsigned char a, unsigned char b) { return (a*b)/255; };
 	static inline unsigned char toByte(unsigned char a) { return a; };
+	static inline unsigned char fromByte(unsigned char b) { return b; };
 	static inline unsigned char rand(Random &r, unsigned char min = 0, unsigned char max = 255) {
 		return (unsigned char) r.getInt(min, max); 
 	};

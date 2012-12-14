@@ -12,6 +12,7 @@ template <class Type, unsigned int Size>
 class Layer {
 	protected:
 		Type _data[Size*Size];
+		Type _invalidPosition;
 	
 	public:
 		// constructors
@@ -23,8 +24,11 @@ class Layer {
 		//
 		// Getters
 		//
-		inline const Type *data() const { return _data; };
-		inline Type at(unsigned int x, unsigned int y) const { return _data[y*Size+x]; };
+		bool valid(unsigned int x, unsigned int y) const { return (x < Size) && (y < Size); };
+		Type *data() { return _data; };
+		const Type *data() const { return _data; };
+		Type at(unsigned int x, unsigned int y) const { return valid(x,y) ? _data[y*Size+x] : Type(); };
+		Type &at(unsigned int x, unsigned int y) { return valid(x,y) ? _data[y*Size+x] : _invalidPosition; };
 		
 		//
 		// Multiplication by static factor
