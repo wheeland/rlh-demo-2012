@@ -118,6 +118,14 @@ class Vec3 : public VecType<3,Type> {
 			Vec3::_vals[1] = t2;
 			Vec3::_vals[2] = t3;
 		};
+		
+		Vec3 operator*(float fac) {
+			Vec3 result(*this);
+			for (int i = 0; i < 3; i++)
+				result._vals[i] *= fac;
+			return result;
+		};
+		Vec3 operator/(float fac) { return operator*(1.0f / fac); };
 };
 
 // 4D-vector

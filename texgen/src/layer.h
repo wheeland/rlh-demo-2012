@@ -21,6 +21,17 @@ class Layer {
 		Layer(const Layer &other) { *this = other; };
 		~Layer() {};
 		
+		// shifted copy of another layer
+		Layer(const Layer &other, int shiftX, int shiftY) {
+			for (int i = 0; i < Size; i++) {
+				for (int j = 0; j < Size; j++) {
+					int nx = (i+Size-shiftX) % Size;
+					int ny = (j+Size-shiftY) % Size;
+					_data[i + Size*j] = other._data[nx + Size*ny];
+				}
+			}
+		};
+		
 		//
 		// Getters
 		//
