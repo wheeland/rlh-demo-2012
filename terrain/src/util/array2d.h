@@ -24,18 +24,18 @@ class Array2D {
 	
 	public:
 		// default constructor
-		Array2D() : _s(0), _t(0), _data(0) {};
+		Array2D() : _data(0), _s(0), _t(0) {};
 		
 		// copy constructor
 		Array2D(const Array2D &other)
-			: _s(other._s), _t(other._st), _data(new T[_s*_t])
+			: _data(new T[_s*_t]), _s(other._s), _t(other._st)
 		{
 			copyFrom(other);
 		};
 		
 		// size constructor
 		Array2D(unsigned int s, unsigned int t)
-			: _s(s), _t(t), _data(new T[s*t]) {};
+			: _data(new T[s*t]), _s(s), _t(t) {};
 		
 		// destructor	
 		~Array2D() { delete [] _data; };

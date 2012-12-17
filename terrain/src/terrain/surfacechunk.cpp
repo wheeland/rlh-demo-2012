@@ -8,7 +8,7 @@ namespace Terrain {
 SurfaceChunk::SurfaceChunk(const std::vector<Surface*> &surfaces, const ChunkKey &k, int lUsed)
 	: Chunk(k, lUsed)
 {
-	for (int i = 0; i < surfaces.size(); i++) {
+	for (unsigned int i = 0; i < surfaces.size(); i++) {
 		// get intensity map for each surface. if the surface is not "active"
 		// within the area, this may result in NULL
 		Bitmap *intMap = surfaces[i]->intensityMap(k);
@@ -38,7 +38,7 @@ SurfaceChunk::SurfaceChunk(const std::vector<Surface*> &surfaces, const ChunkKey
 
 
 SurfaceChunk::~SurfaceChunk() {
-	for (int i = 0; i < _details.size(); i++) {
+	for (unsigned int i = 0; i < _details.size(); i++) {
 		delete _details[i].intensityMap;
 	}
 }

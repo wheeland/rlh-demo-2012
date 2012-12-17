@@ -16,7 +16,7 @@ namespace Terrain {
 
 
 TerrainRenderer::TerrainNode::TerrainNode(const ChunkKey &k, TerrainRenderer *r)
-	: ChunkKey(k), renderer(r), geometryChunk(NULL), surfaceChunk(NULL), bufferedGeom(NULL)
+	: ChunkKey(k), renderer(r), geometryChunk(NULL), bufferedGeom(NULL), surfaceChunk(NULL)
 {
 //	printf(" TerrainNode(%d,%d,%d) terrain=%p\n", level(), x(), y(), r->terrain);
 	getChunks(false);
@@ -180,7 +180,7 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	
 	const std::vector<SurfaceChunk::Detail> &details = node->surfaceChunk->details();
 	
-	for (int i = 0; i < details.size(); i++) {
+	for (unsigned int i = 0; i < details.size(); i++) {
 		Texture *surfaceTexture = details[i].surface->terrainTexture().texture;
 		Texture *intensityMap = details[i].intensityMap;
 		

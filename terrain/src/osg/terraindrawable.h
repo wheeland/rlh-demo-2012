@@ -74,10 +74,10 @@ class TerrainDrawable : public osg::Drawable, public RenderBackend {
 			osg::ref_ptr<osg::Vec3Array> normalArray;
 			osg::ref_ptr<osg::DrawElementsUShort> indexArray;
 			
-			int normalOffset;
-			int terrainIndicesCount;
-			int ribbonIndicesCount;
-			int wireframeIndicesCount;
+			unsigned int normalOffset;
+			unsigned int terrainIndicesCount;
+			unsigned int ribbonIndicesCount;
+			unsigned int wireframeIndicesCount;
 			
 			OsgBuffer(GeometryChunk *geom);
 		};

@@ -48,6 +48,7 @@ class Terrain {
 		inline float maxHeight() const { return heightMap->maxHeight(); };
 	
 		float heightAt(float x, float y) const;
+		float heightAndNormalAt(float x, float y, Vec3 &normal) const;
 		Vec3 normalAt(float x, float y) const;
 		
 		void checkFinishedJobs();

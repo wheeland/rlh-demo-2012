@@ -48,8 +48,8 @@ Terrain::Terrain(HeightMap *hm, float texScale)
 	
 	// create Tiles
 	Array2D<Tile> tiles(1024, 1024);
-	for (int i = 0; i < tiles.s(); i++) {
-		for (int j = 0; j < tiles.t(); j++) {
+	for (unsigned int i = 0; i < tiles.s(); i++) {
+		for (unsigned int j = 0; j < tiles.t(); j++) {
 			float x = (i / (float) tiles.s()) * size();
 			float y = (j / (float) tiles.t()) * size();
 			float rh = (heightAt(x,y)-minHeight()) / (maxHeight()-minHeight());
@@ -63,13 +63,13 @@ Terrain::Terrain(HeightMap *hm, float texScale)
 	const float texScales[SURFACE_COUNT] = {0.5f, 1.0f, 1.5f, 2.0f};
 	Texture *tex[SURFACE_COUNT];
 	Bitmap *intMap[SURFACE_COUNT];
-	for (int i = 0; i < SURFACE_COUNT; i++) {
+	for (unsigned int i = 0; i < SURFACE_COUNT; i++) {
 		tex[i] = TextureManager::instance()->loadTexture(std::string("data/") + texNames[i]);
 		tex[i]->setWrapMode(Texture::REPEAT);
 		intMap[i] = new Bitmap(1024,1024,1);
 	}
-	for (int i = 0; i < 1024; i++) {
-		for (int j = 0; j < 1024; j++) {
+	for (unsigned int i = 0; i < 1024; i++) {
+		for (unsigned int j = 0; j < 1024; j++) {
 			float sand = tiles.at(i,j).sand;
 			float grass = tiles.at(i,j).grass;
 			float snow = tiles.at(i,j).snow;
@@ -80,7 +80,7 @@ Terrain::Terrain(HeightMap *hm, float texScale)
 			intMap[3]->at(i,j) = (1-grass) * sand * 200;
 		}
 	}
-	for (int i = 0; i < SURFACE_COUNT; i++)
+	for (unsigned int i = 0; i < SURFACE_COUNT; i++)
 		_surfaces.push_back(new Surface(intMap[i], tex[i], 16 * texScale * texScales[i]));
 }
 
@@ -89,18 +89,18 @@ Terrain::~Terrain() {
 //	printf("~Terrain(%p)\n", this);
 	
 	// tell worker threads to stop
-	for (int i = 0; i < workerThreads.size(); i++) {
+	for (unsigned int i = 0; i < workerThreads.size(); i++) {
 		workerThreads[i]->terminate();
 	}
 	
 	// kill worker threads
-	for (int i = 0; i < workerThreads.size(); i++) {
+	for (unsigned int i = 0; i < workerThreads.size(); i++) {
 		workerThreads[i]->waitFor();
 		delete workerThreads[i];
 	}
 	
 	// delete surfaces
-	for (int i = 0; i < _surfaces.size(); i++) {
+	for (unsigned int i = 0; i < _surfaces.size(); i++) {
 		delete _surfaces[i];
 	}
 	
@@ -197,6 +197,60 @@ Vec3 Terrain::normalAt(float x, float y) const {
 	result.normalize();
 	
 	return result;
+}
+
+
+float Terrain::heightAndNormalAt(float x, float y, Vec3 &normal) const {
+	int ix = (int) x;
+	int iy = (int) y;
+	
+	if (ix < 0 || iy < 0 || ix >= size() || iy >= size()) {
+		normal = Vec3(0, 0, 1);
+		return minHeight();
+	}
+	
+	float tx = x-ix;
+	float ty = y-iy;
+	
+	// interpolate between 16 height values - use bezier-curves.
+	// interpolate across x first, then among the interpolated values
+	float height = 0.0f, yHeight;
+	float facx[4], facy[4];
+	
+	getInterpolationFactors(tx, facx);
+	getInterpolationFactors(ty, facy);
+	
+	for (int i = 0; i < 4; i++) {
+		yHeight = 0.0f;
+		for (int j = 0; j < 4; j++)
+			yHeight += heightMap->at(ix+i-1, iy+j-1) * facy[j];
+		height += yHeight * facx[i];
+	}
+	
+	// interpolate between 4 normal values
+	float tx2 = 1.0 - tx;
+	float ty2 = 1.0 - ty;
+	Vec3 interpolated = (tx2 * ty2 * heightMap->normalAt(ix, iy)
+	                   + tx  * ty2 * heightMap->normalAt(ix+1, iy)
+	                   + tx  * ty  * heightMap->normalAt(ix+1, iy+1)
+	                   + tx2 * ty  * heightMap->normalAt(ix, iy+1));
+	
+	// make normal have z==1
+	interpolated *= 1.0f / interpolated.z;
+	
+	// calc noise normal
+	float heightNoise, nx, ny;
+	heightNoise = sdnoise2(x, y, &nx, &ny);
+	nx *= NOISE_FAC;
+	ny *= NOISE_FAC;
+	
+	normal = Vec3(interpolated.x - nx, interpolated.y - ny, 1.0f);
+	normal.normalize();
+	
+	// add noise to height
+	height += NOISE_FAC * (heightNoise - 0.5f);
+	
+	return height;
 }
 
 

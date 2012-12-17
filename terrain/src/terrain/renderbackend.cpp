@@ -78,7 +78,7 @@ int RenderBackend::getBindSpot() {
 	int oldestIndex = 0;
 	
 	// search for free spot or oldest texture
-	for (int i = 0; i < boundTextures.size(); i++) {
+	for (unsigned int i = 0; i < boundTextures.size(); i++) {
 		if (boundTextures[i].texture == NULL)
 			return i;
 			
@@ -96,7 +96,7 @@ void RenderBackend::bindTextures(const TextureList &textures) {
 	
 	// check what textures are already bound and make sure the according
 	// texture units are not used again. also update frame
-	for (int i = 0; i < textures.size(); i++) {
+	for (unsigned int i = 0; i < textures.size(); i++) {
 		if (textureToUnit.count(textures[i])) {
 			int unit = textureToUnit[textures[i]];
 			alreadyBound[unit] = true;
@@ -106,7 +106,7 @@ void RenderBackend::bindTextures(const TextureList &textures) {
 	}
 	
 	// bind textures that are unbound yet
-	for (int i = 0; i < textures.size(); i++) {
+	for (unsigned int i = 0; i < textures.size(); i++) {
 		if (!textureToUnit.count(textures[i])) {
 			bindTexture(textures[i], getBindSpot());
 		}

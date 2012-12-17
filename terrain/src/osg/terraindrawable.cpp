@@ -11,10 +11,10 @@ namespace Terrain {
 TerrainDrawable::TerrainDrawable(Terrain *t, bool ownTerrain)
 	: osg::Drawable()
 	, terrain(t)
+	, _ownTerrain(ownTerrain)
 	, renderer(new TerrainRenderer(t, this))
 	, currFrame(0)
 	, lastChunksDrawn(0)
-	, _ownTerrain(ownTerrain)
 {
 	setUseDisplayList(false);
 	
@@ -150,7 +150,6 @@ void TerrainDrawable::setUniformArray4F(std::string name, const float *values, i
 
 void TerrainDrawable::render(BufferedGeometry *buff) {
 	OsgBuffer *osgb = static_cast<OsgBuffer*>(buff);
-	GeometryChunk *geom = buff->geometryChunk;
 	int contextID = currState->getContextID();
 	
 	// bind vertex and element buffer objects
@@ -218,19 +217,19 @@ TerrainDrawable::OsgBuffer::OsgBuffer(GeometryChunk *geom)
 	
 	// create vertex attribute array
 	vertexArray = new osg::Vec3Array();
-	for (int i = 0; i < geom->vertices.size(); i += 3)
+	for (unsigned int i = 0; i < geom->vertices.size(); i += 3)
 		vertexArray->push_back(osg::Vec3f(geom->vertices[i], geom->vertices[i+1], geom->vertices[i+2]));
 	
 	normalArray = new osg::Vec3Array();
-	for (int i = 0; i < geom->normals.size(); i += 3) {
+	for (unsigned int i = 0; i < geom->normals.size(); i += 3) {
 		normalArray->push_back(osg::Vec3f(geom->normals[i], geom->normals[i+1], geom->normals[i+2]));
 	}
 	
 	// create index array
 	indexArray = new osg::DrawElementsUShort();
-	for (int i = 0; i < terrainIndicesCount; i++)	indexArray->push_back(geom->terrainIndices[i]);
-	for (int i = 0; i < ribbonIndicesCount; i++)	indexArray->push_back(geom->ribbonIndices[i]);
-	for (int i = 0; i < wireframeIndicesCount; i++)	indexArray->push_back(geom->wireframeIndices[i]);
+	for (unsigned int i = 0; i < terrainIndicesCount; i++)		indexArray->push_back(geom->terrainIndices[i]);
+	for (unsigned int i = 0; i < ribbonIndicesCount; i++)		indexArray->push_back(geom->ribbonIndices[i]);
+	for (unsigned int i = 0; i < wireframeIndicesCount; i++)	indexArray->push_back(geom->wireframeIndices[i]);
 	
 	vertexArray->setVertexBufferObject(new osg::VertexBufferObject());
 	normalArray->setVertexBufferObject(new osg::VertexBufferObject());

@@ -21,8 +21,8 @@ Surface::Surface(const Surface::IntensityMapCallback &cb, unsigned int intMapSiz
 	}
 	
 	_intensityMap = new Bitmap(intMapSize, intMapSize, 1);
-	for (int i = 0; i < intMapSize; i++) {
-		for (int j = 0; j < intMapSize; j++) {
+	for (unsigned int i = 0; i < intMapSize; i++) {
+		for (unsigned int j = 0; j < intMapSize; j++) {
 			_intensityMap->at(i, j) = cb(i / (float) intMapSize, j / (float) intMapSize);
 		}
 	}
@@ -36,7 +36,7 @@ Surface::~Surface() {
 
 
 Bitmap *Surface::intensityMap(const Chunk &key) const {
-	int mapSize = _intensityMap->width();
+	unsigned int mapSize = _intensityMap->width();
 	unsigned char *mapPixels = _intensityMap->pixels();
 	
 	// extens of the sub-map within the global intensity map
@@ -45,8 +45,8 @@ Bitmap *Surface::intensityMap(const Chunk &key) const {
 	
 	// texture size can be smaller than information space given by
 	// global intensity map
-	int texSize = (size <= 256) ? size : 256;
-	int stride = size / texSize;
+	unsigned int texSize = (size <= 256) ? size : 256;
+	unsigned int stride = size / texSize;
 	
 	// we now have (size+1)^2 values that we want to fit into texSize^2 bitmap
 	// bytes. that means for almost all values we have to merge two values
@@ -61,11 +61,11 @@ Bitmap *Surface::intensityMap(const Chunk &key) const {
 	unsigned char *line = mapPixels + (y1 * mapSize);
 	float facY = 0.0f;
 	
-	for (int j = 0; j < texSize; j++) {
+	for (unsigned int j = 0; j < texSize; j++) {
 		unsigned char *src = line + x1;
 		float facX = 0.0f;
 		
-		for (int i = 0; i < texSize; i++) {
+		for (unsigned int i = 0; i < texSize; i++) {
 			*(dest++) = 
 				(1-facX) * (1-facY) * src[0] +
 				(1-facX) * facY     * src[stride * mapSize] + 

@@ -38,8 +38,8 @@ Bitmap::Bitmap(const SDL_Surface &surface) {
 	else if (bpp == 3 && surface.format->Rmask > surface.format->Bmask) { // BGR
 		unsigned char *line = (unsigned char*) surface.pixels;
 		unsigned char *dest = data;
-		for (int j = 0; j < h; j++) {
-			for (int x = 0; x < w; x++) {
+		for (unsigned int j = 0; j < h; j++) {
+			for (unsigned int x = 0; x < w; x++) {
 				unsigned char *px = &line[x*3];
 				dest[0] = px[2];
 				dest[1] = px[1];

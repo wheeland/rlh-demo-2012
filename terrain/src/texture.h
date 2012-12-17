@@ -12,7 +12,7 @@ class Texture {
 		std::string _name;
 	
 	public:
-		Texture(const std::string &name = std::string("")) :_name(name), _bindSpot(-1) {};
+		Texture(const std::string &name = std::string("")) : _bindSpot(-1), _name(name) {};
 		virtual ~Texture() {};
 		
 		void bind(int unit) const { _bindSpot = unit; };

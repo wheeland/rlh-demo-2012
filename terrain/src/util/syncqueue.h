@@ -20,7 +20,7 @@ protected:
 
 public:
 	SyncQueue()
-		: mutex(SDL_CreateMutex()), available(SDL_CreateSemaphore(0)), head(0), tail(0)
+		: head(0), tail(0), mutex(SDL_CreateMutex()), available(SDL_CreateSemaphore(0))
 	{};
 	
 	~SyncQueue() {

@@ -14,6 +14,14 @@ find_package(SDL_image REQUIRED)
 find_package(SDL_ttf REQUIRED)
 find_package(OpenSceneGraph REQUIRED osgDB osgUtil osgViewer osgGA osgText)
 
+# compiler flags
+set(CMAKE_C_FLAGS "-Wall -O0 -ggdb")
+set(CMAKE_C_FLAGS_DEBUG "-Wall -O0 -ggdb")
+set(CMAKE_C_FLAGS_RELEASE "-Wall -O3")
+set(CMAKE_CXX_FLAGS "-Wall -O0 -ggdb")
+set(CMAKE_CXX_FLAGS_DEBUG "-Wall -O0 -ggdb")
+set(CMAKE_CXX_FLAGS_RELEASE "-Wall -O3")
+
 include_directories("src")
 
 # Define source files

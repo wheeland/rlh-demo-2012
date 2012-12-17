@@ -101,7 +101,7 @@ class TerrainScene : public osg::Geode {
 		};
 		
 		bool wireframe() const { return _wireframe; };
-		bool setWireframe(bool w) { drawable->getRenderer()->setShowWireframe(_wireframe = w); };
+		bool setWireframe(bool w) { drawable->getRenderer()->setShowWireframe(_wireframe = w); return w; };
 		
 		float waterHeight() const { return _waterHeight; };
 		void setWaterHeight(float h) { 
@@ -135,8 +135,8 @@ class EventHandler : public osgGA::GUIEventHandler {
 			, currScene(s)
 			, size(256)
 			, h(1.0)
-			, fm(m)
 			, lowestChunkSize(1.0f)
+			, fm(m)
 		{};
 		
 		virtual bool handle(const osgGA::GUIEventAdapter &ea, osgGA::GUIActionAdapter &aa) {
