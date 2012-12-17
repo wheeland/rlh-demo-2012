@@ -31,6 +31,18 @@ class TerrainScene : public osg::Geode {
 		osg::ref_ptr<osg::StateSet> waterStateSet;
 		float _waterHeight;
 	
+	// updates time
+	class UpdateCallback : public osg::NodeCallback {
+		private:
+			int startTime;
+			osg::ref_ptr<osg::Uniform> timeUniform;
+		public:
+			UpdateCallback(osg::Uniform *u) : startTime(SDL_GetTicks()), timeUniform(u) {};
+			virtual void operator() (osg::Node *node, osg::NodeVisitor *nv) {
+				timeUniform->set((SDL_GetTicks()-startTime)/1000.0f);
+			};
+	};
+	
 	public:
 		TerrainScene(int size, float h, int seed = SDL_GetTicks()) {
 			Terrain::HeightMap *hm;
@@ -77,6 +89,7 @@ class TerrainScene : public osg::Geode {
 			setWaterHeight(0.0f);
 			waterStateSet->getOrCreateUniform("center", osg::Uniform::FLOAT_VEC2)->set(osg::Vec2f(size/2,size/2));
 			waterStateSet->getOrCreateUniform("radius", osg::Uniform::FLOAT)->set(size*20.0f);
+			setUpdateCallback(new UpdateCallback(waterStateSet->getOrCreateUniform("time", osg::Uniform::FLOAT)));
 			
 			addDrawable(drawable);
 			addDrawable(geom);
@@ -108,9 +121,10 @@ class EventHandler : public osgGA::GUIEventHandler {
 		osg::ref_ptr<TerrainScene> currScene;
 		int size;
 		float h;
+		FlyManipulator *fm;
 		
 	public:
-		EventHandler(osg::Group *r, TerrainScene *s) : root(r), currScene(s), size(256), h(1.0) {};
+		EventHandler(osg::Group *r, TerrainScene *s, FlyManipulator *m) : root(r), currScene(s), size(256), h(1.0), fm(m) {};
 		
 		virtual bool handle(const osgGA::GUIEventAdapter &ea, osgGA::GUIActionAdapter &aa) {
 			if (ea.getEventType() != osgGA::GUIEventAdapter::KEYUP)
@@ -120,8 +134,8 @@ class EventHandler : public osgGA::GUIEventHandler {
 				case 'x': currScene->setWireframe(!currScene->wireframe()); break;
 				case '+': printf("Terrain Size: %d\n", size *= 2); break;
 				case '-': printf("Terrain Size: %d\n", size /= 2); break;
-				case 'o': currScene->setWaterHeight(currScene->waterHeight()+size/500.0); break;
-				case 'l': currScene->setWaterHeight(currScene->waterHeight()-size/500.0); break;
+				case 'o': currScene->setWaterHeight(currScene->waterHeight()+size/1500.0); break;
+				case 'l': currScene->setWaterHeight(currScene->waterHeight()-size/1500.0); break;
 				case 'i': printf("h = %g\n", h += 0.1); break;
 				case 'k': printf("h = %g\n", h -= 0.1); break;
 				case 'u': printf("heightfactor = %g\n", currScene->mulTerrainHeight(1.05)); break;
@@ -131,6 +145,7 @@ class EventHandler : public osgGA::GUIEventHandler {
 						root->removeChild(currScene.get());
 						currScene = new TerrainScene(size, h);
 						root->addChild(currScene.get());
+						fm->setSpeed(size/10.0);
 						break;
 					}
 				default: return false;
@@ -164,10 +179,11 @@ int main (int argc, char const* argv[])
     frontView->addEventHandler(new osgViewer::StatsHandler);
 	frontView->addEventHandler(new osgViewer::ScreenCaptureHandler);
 
-	frontView->setCameraManipulator(new FlyManipulator(20));
+	FlyManipulator *fm = new FlyManipulator(20);
+	frontView->setCameraManipulator(fm);
 	
 	// set terrain data
-	frontView->addEventHandler(new EventHandler(root, ts));
+	frontView->addEventHandler(new EventHandler(root, ts, fm));
 	frontView->setSceneData(root);
 
 	while (!viewer.done()) {
