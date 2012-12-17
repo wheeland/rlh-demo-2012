@@ -106,12 +106,12 @@ TerrainRenderer::~TerrainRenderer() {
 void TerrainRenderer::traverse(TerrainRenderer::TerrainNode *node, RenderInfo *renderInfo) {
 	// get position, extens of node
 	float x, y, size;
-	node->getAbsolutes((float) terrain->size(), x, y, size);
+	node->getAbsolutes((float) terrain->totalSize(), x, y, size);
 	
 	// check distance from viewer to this node
 	float nearx = MathUtil::fclamp(renderInfo->eye[0], x, x+size);
 	float neary = MathUtil::fclamp(renderInfo->eye[1], y, y+size);
-	float nearz = terrain->heightAt(nearx, neary);
+	float nearz = terrain->getHeightMap()->heightAt(nearx, neary);
 	float dist = MathUtil::fdist(nearx, neary, nearz, renderInfo->eye[0], renderInfo->eye[1], renderInfo->eye[2]);
 	
 	// should node be rendered directly?
@@ -152,8 +152,8 @@ void TerrainRenderer::render() {
 	
 	backend->startRendering();
 	
-	backend->setUniform("terrainMinHeight", terrain->minHeight());
-	backend->setUniform("terrainMaxHeight", terrain->maxHeight());
+	backend->setUniform("terrainMinHeight", terrain->getHeightMap()->minHeight());
+	backend->setUniform("terrainMaxHeight", terrain->getHeightMap()->maxHeight());
 	backend->setUniform("chunkSize", GeometryChunk::SIZE);
 	backend->setUniform("heightFactor", _heightFactor);
 	
@@ -166,7 +166,7 @@ void TerrainRenderer::render() {
 void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	float x, y, size;
 	
-	node->getAbsolutes((float) terrain->size(), x, y, size);
+	node->getAbsolutes((float) terrain->totalSize(), x, y, size);
 	
 	// set position/scale uniforms
 	backend->setUniform("terrainVertexMultiplier", size / GeometryChunk::SIZE);
@@ -197,7 +197,7 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	// by more than one chunk, so we may have to use only parts of the whole
 	// texture
 	float ix, iy, isize;
-	node->surfaceChunk->getAbsolutes((float) terrain->size(), ix, iy, isize);
+	node->surfaceChunk->getAbsolutes((float) terrain->totalSize(), ix, iy, isize);
 	float iScale = size / isize;
 	float iOffsetX = (x-ix) / isize;
 	float iOffsetY = (y-iy) / isize;

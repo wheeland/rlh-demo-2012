@@ -3,7 +3,7 @@
 
 
 namespace Terrain {
-	class Terrain;
+	class HeightMap;
 	class GeometryChunk;
 };
 
@@ -24,7 +24,7 @@ class GeometryChunk : public Chunk {
 		std::vector<unsigned short> ribbonIndices;
 		std::vector<unsigned short> wireframeIndices;
 	
-		GeometryChunk(const Terrain *terrain, const ChunkKey &k, int lUsed = 0, float scale = 1.0f);
+		GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed = 0);
 		virtual ~GeometryChunk() {};
 	
 	private:

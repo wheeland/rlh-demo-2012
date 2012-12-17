@@ -50,10 +50,11 @@ Terrain::Terrain(HeightMap *hm, float texScale)
 	Array2D<Tile> tiles(1024, 1024);
 	for (unsigned int i = 0; i < tiles.s(); i++) {
 		for (unsigned int j = 0; j < tiles.t(); j++) {
-			float x = (i / (float) tiles.s()) * size();
-			float y = (j / (float) tiles.t()) * size();
-			float rh = (heightAt(x,y)-minHeight()) / (maxHeight()-minHeight());
-			tiles.at(i,j).compute(rh, normalAt(x,y));
+			Vec3 normal;
+			float x = (i / (float) tiles.s()) * totalSize();
+			float y = (j / (float) tiles.t()) * totalSize();
+			float rh = (hm->heightAt(x, y, &normal)-hm->minHeight()) / (hm->maxHeight()-hm->minHeight());
+			tiles.at(i,j).compute(rh, normal);
 		}
 	}
 	
@@ -111,146 +112,12 @@ Terrain::~Terrain() {
 
 
 GeometryChunk *Terrain::generateGeometryChunk(const Terrain *t, const ChunkKey &key) {
-	return new GeometryChunk(t, key);
+	return new GeometryChunk(t->heightMap, key);
 }
 
 
 SurfaceChunk *Terrain::generateSurfaceChunk(const Terrain *t, const ChunkKey &key) {
 	return new SurfaceChunk(t->_surfaces, key);
-}
-
-
-static const float NOISE_FAC = 0.08f;
-
-
-static void getInterpolationFactors(float t, float *facs) {
-    float t2 = t * t;
-    float t3 = t2 * t;
-    float tmin = 1.0f - t;
-    
-    facs[0] = tmin*tmin*tmin / 6.0f;
-    facs[1] = (3.0f*t3 - 6.0f*t2 + 4.0f) / 6.0f;
-    facs[2] = (3.0f*(-t3 + t2 + t) + 1.0f) / 6.0f;
-    facs[3] = t3 / 6.0f;
-}
-
-
-float Terrain::heightAt(float x, float y) const {
-	int ix = (int) x;
-	int iy = (int) y;
-	
-	if (ix < 0 || iy < 0 || ix >= size() || iy >= size())
-		return minHeight();
-	
-	float tx = x-ix;
-	float ty = y-iy;
-	
-	// interpolate between 4 values - use bezier-curves.
-	// interpolate across x first, then among the interpolated values
-	float height = 0.0f, yHeight;
-	float facx[4], facy[4];
-	
-	getInterpolationFactors(tx, facx);
-	getInterpolationFactors(ty, facy);
-	
-	for (int i = 0; i < 4; i++) {
-		yHeight = 0.0f;
-		for (int j = 0; j < 4; j++)
-			yHeight += heightMap->at(ix+i-1, iy+j-1) * facy[j];
-		height += yHeight * facx[i];
-	}
-	
-	// add noise
-	height += NOISE_FAC * (sdnoise2(x, y, 0, 0) - 0.5f);
-	
-	return height;
-}
-
-
-Vec3 Terrain::normalAt(float x, float y) const {
-	int ix = (int) x;
-	int iy = (int) y;
-	
-	if (ix < 0 || iy < 0 || ix >= size() || iy >= size())
-		return Vec3(0, 0, 1);
-
-	// interpolate between 4 values
-	float dx1 = x - ix;
-	float dy1 = y - iy;
-	float dx2 = 1.0 - dx1;
-	float dy2 = 1.0 - dy1;
-	Vec3 interpolated = (dx2 * dy2 * heightMap->normalAt(ix, iy)
-	                   + dx1 * dy2 * heightMap->normalAt(ix+1, iy)
-	                   + dx1 * dy1 * heightMap->normalAt(ix+1, iy+1)
-	                   + dx2 * dy1 * heightMap->normalAt(ix, iy+1));
-	
-	// make normal have z==1
-	interpolated *= 1.0f / interpolated.z;
-	
-	// calc noise normal
-	float nx, ny;
-	sdnoise2(x, y, &nx, &ny);
-	nx *= NOISE_FAC;
-	ny *= NOISE_FAC;
-	
-	Vec3 result(interpolated.x - nx, interpolated.y - ny, 1.0f);
-	result.normalize();
-	
-	return result;
-}
-
-
-float Terrain::heightAndNormalAt(float x, float y, Vec3 &normal) const {
-	int ix = (int) x;
-	int iy = (int) y;
-	
-	if (ix < 0 || iy < 0 || ix >= size() || iy >= size()) {
-		normal = Vec3(0, 0, 1);
-		return minHeight();
-	}
-	
-	float tx = x-ix;
-	float ty = y-iy;
-	
-	// interpolate between 16 height values - use bezier-curves.
-	// interpolate across x first, then among the interpolated values
-	float height = 0.0f, yHeight;
-	float facx[4], facy[4];
-	
-	getInterpolationFactors(tx, facx);
-	getInterpolationFactors(ty, facy);
-	
-	for (int i = 0; i < 4; i++) {
-		yHeight = 0.0f;
-		for (int j = 0; j < 4; j++)
-			yHeight += heightMap->at(ix+i-1, iy+j-1) * facy[j];
-		height += yHeight * facx[i];
-	}
-	
-	// interpolate between 4 normal values
-	float tx2 = 1.0 - tx;
-	float ty2 = 1.0 - ty;
-	Vec3 interpolated = (tx2 * ty2 * heightMap->normalAt(ix, iy)
-	                   + tx  * ty2 * heightMap->normalAt(ix+1, iy)
-	                   + tx  * ty  * heightMap->normalAt(ix+1, iy+1)
-	                   + tx2 * ty  * heightMap->normalAt(ix, iy+1));
-	
-	// make normal have z==1
-	interpolated *= 1.0f / interpolated.z;
-	
-	// calc noise normal
-	float heightNoise, nx, ny;
-	heightNoise = sdnoise2(x, y, &nx, &ny);
-	nx *= NOISE_FAC;
-	ny *= NOISE_FAC;
-	
-	normal = Vec3(interpolated.x - nx, interpolated.y - ny, 1.0f);
-	normal.normalize();
-	
-	// add noise to height
-	height += NOISE_FAC * (heightNoise - 0.5f);
-	
-	return height;
 }
 
 

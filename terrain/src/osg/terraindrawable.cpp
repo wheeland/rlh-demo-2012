@@ -252,7 +252,10 @@ void TerrainDrawable::accept(osg::PrimitiveFunctor &pf) const {
 }
 
 osg::BoundingBox TerrainDrawable::computeBound() const {
-	return osg::BoundingBox(0, 0, terrain->minHeight(), terrain->size(), terrain->size(), terrain->maxHeight());
+	float hmin = terrain->getHeightMap()->minHeight();
+	float hmax = terrain->getHeightMap()->maxHeight();
+	float tsize = terrain->getHeightMap()->totalSize();
+	return osg::BoundingBox(0, 0, hmin, tsize, tsize, hmax);
 }
 		
 

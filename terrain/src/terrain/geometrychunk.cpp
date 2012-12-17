@@ -8,7 +8,7 @@
 namespace Terrain {
 
 
-GeometryChunk::GeometryChunk(const Terrain *terrain, const ChunkKey &k, int lUsed, float scale)
+GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed)
 	: Chunk(k, lUsed)
 {
 	// reserve enough space
@@ -19,25 +19,25 @@ GeometryChunk::GeometryChunk(const Terrain *terrain, const ChunkKey &k, int lUse
 	wireframeIndices.reserve((SIZE+1) * (SIZE+1) * 2);
 	
 	float x1, y1, totalSize;
-	getAbsolutes((float) terrain->size(), x1, y1, totalSize);
+	getAbsolutes((float) hm->totalSize(), x1, y1, totalSize);
 	float horscale = totalSize / (float)SIZE;
 	
 	// create terrain vertices
 	float lowest = FLT_MAX;			// lowest terrain height
 	float highest = -FLT_MAX;		// highest terrain height
+	Vec3 normal;
 	for (int j = 0; j <= SIZE; j++) {
 		for (int i = 0; i <= SIZE; i++) {
 			float posX = x1 + (float)i * horscale;
 			float posY = y1 + (float)j * horscale;
 			
-			float height = scale * terrain->heightAt(posX, posY);
+			float height = hm->heightAt(posX, posY, &normal);
 			if (lowest > height)
 				lowest = height;
 			if (highest < height)
 				highest = height;
 			
 			addToVector(vertices, i, j, height);
-			Vec3 normal = terrain->normalAt(posX, posY);
 			addToVector(normals, normal.x, normal.y, normal.z);
 		}
 	}

@@ -12,7 +12,7 @@ namespace Terrain {
 
 
 // size must be power of 2
-HeightMap::HeightMap(int size) {
+HeightMap::HeightMap(int size, float totalSize) {
 	if (!MathUtil::isPowerOf2(size)) {
 		fprintf(stderr, "try to create HeightMap(%d): not a power of 2!\n", size);
 	}
@@ -21,6 +21,7 @@ HeightMap::HeightMap(int size) {
 	data = new float[(size+1) * (size+1)];
 	normals = new Vec3[(size+1) * (size+1)];
 	normalsComputed = false;
+	scaleFactor = totalSize / size;
 	
 	// fill zero
 	for (int i = 0; i < (size+1)*(size+1); i++)
@@ -34,7 +35,7 @@ HeightMap::~HeightMap() {
 }
 
 
-float &HeightMap::at(int x, int y) {
+float& HeightMap::at(int x, int y) {
 	if (x < 0) x = 0;
 	if (x > _size) x = _size;
 	if (y < 0) y = 0;
@@ -43,15 +44,25 @@ float &HeightMap::at(int x, int y) {
 }
 
 
-Vec3 HeightMap::normalAt(int x, int y) {
-	if (!normalsComputed)
-		computeNormals();
-	return coordValid(x, y) ? normals[(y*(_size+1)+x)] : Vec3(0, 0, 1);
+float HeightMap::at(int x, int y) const {
+	if (x < 0) x = 0;
+	if (x > _size) x = _size;
+	if (y < 0) y = 0;
+	if (y > _size) y = _size;
+	return data[y*(_size+1)+x];
 }
 
 
-bool HeightMap::coordValid(int x, int y) {
-	return (x >= 0 && y >= 0 && x <= _size && y <= _size);
+const Vec3& HeightMap::normalAt(int x, int y) const {
+	if (!normalsComputed)
+		computeNormals();
+		
+	if (x < 0) x = 0;
+	if (x > _size) x = _size;
+	if (y < 0) y = 0;
+	if (y > _size) y = _size;
+	
+	return normals[(y*(_size+1)+x)];
 }
 
 
@@ -196,14 +207,14 @@ void HeightMap::blur(int radius) {
 }
 
 
-void HeightMap::addNormalIfPossible(Vec3 &dest, Vec3 *normals, int i, int j) {
+void HeightMap::addNormalIfPossible(Vec3 &dest, Vec3 *normals, int i, int j) const {
 	if (i >= 0 && j >= 0 && i < _size && j < _size) {
 		dest += normals[j*_size + i];
 	}
 }
 
 
-void HeightMap::computeNormals() {
+void HeightMap::computeNormals() const {
 	Vec3 *avgSquareNormals = new Vec3[_size*_size];
 	
 	for (int i = 0; i < _size; i++) {
@@ -245,6 +256,85 @@ void HeightMap::computeNormals() {
 	normalsComputed = true;
 	delete[] avgSquareNormals;
 }
+
+
+static const float NOISE_FAC = 0.12f;
+
+
+static void getInterpolationFactors(float t, float *facs) {
+    float t2 = t * t;
+    float t3 = t2 * t;
+    float tmin = 1.0f - t;
+    
+    facs[0] = tmin*tmin*tmin / 6.0f;
+    facs[1] = (3.0f*t3 - 6.0f*t2 + 4.0f) / 6.0f;
+    facs[2] = (3.0f*(-t3 + t2 + t) + 1.0f) / 6.0f;
+    facs[3] = t3 / 6.0f;
+}
+
+
+float HeightMap::heightAt(float x, float y, Vec3 *normal) const {
+	// normalize x,y
+	x /= scaleFactor;
+	y /= scaleFactor;
+	
+	// integer offsets into data
+	int ix = (int) x;
+	int iy = (int) y;
+	
+	// if its outside, return dummy values
+	if (ix < 0 || iy < 0 || ix > _size || iy > _size) {
+		if (normal) *normal = Vec3(0, 0, 1);
+		return minHeight();
+	}
+	
+	// relative offsets within one cell
+	float tx = x-ix;
+	float ty = y-iy;
+	
+	// interpolate between 16 height values - use bezier-curves.
+	// interpolate across x first, then among the interpolated values
+	float height = 0.0f, yHeight;
+	float facx[4], facy[4];
+	
+	getInterpolationFactors(tx, facx);
+	getInterpolationFactors(ty, facy);
+	
+	for (int i = 0; i < 4; i++) {
+		yHeight = 0.0f;
+		for (int j = 0; j < 4; j++)
+			yHeight += at(ix+i-1, iy+j-1) * facy[j];
+		height += yHeight * facx[i];
+	}
+	
+	// get noise together with the first derivative
+	float heightNoise, nx, ny;
+	heightNoise = sdnoise2(x, y, &nx, &ny);
+	nx *= NOISE_FAC;
+	ny *= NOISE_FAC;
+	
+	// add noise to height
+	height += NOISE_FAC * (heightNoise - 0.5f);
+		
+	if (normal) {
+		// interpolate between 4 normal values
+		float tx2 = 1.0 - tx;
+		float ty2 = 1.0 - ty;
+		Vec3 interpolated = (tx2 * ty2 * normalAt(ix, iy)
+			               + tx  * ty2 * normalAt(ix+1, iy)
+			               + tx  * ty  * normalAt(ix+1, iy+1)
+			               + tx2 * ty  * normalAt(ix, iy+1));
+	
+		// make normal have z==1
+		interpolated *= 1.0f / interpolated.z;
+	
+		*normal = Vec3(interpolated.x - nx, interpolated.y - ny, 1.0f);
+		normal->normalize();
+	}
+	
+	return height;
+}
+
 
 
 static float avgDiamondVals (int i, int j, int stride, int size, int subSize, float *fa) {
@@ -296,7 +386,7 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 		return NULL;
 	}
 	
-	HeightMap *result = new HeightMap(size);
+	HeightMap *result = new HeightMap(size, size);
 	float *fa = result->data;
 
 	subSize = size;
@@ -354,7 +444,7 @@ HeightMap *HeightMap::fromNoise(int size, float phases, float seed, float maxHei
 		return NULL;
 	}
 	
-	HeightMap *result = new HeightMap(size);
+	HeightMap *result = new HeightMap(size, size);
 	float *data = result->data;
 	float mul = phases / size;
 	

@@ -10,8 +10,8 @@ namespace Terrain {
 
 class HeightMap {
 	private:
-		void computeNormals();
-		void addNormalIfPossible(Vec3 &dest, Vec3 *normals, int i, int j);
+		void computeNormals() const;
+		void addNormalIfPossible(Vec3 &dest, Vec3 *normals, int i, int j) const;
 	
 		// modifies the height of a single grid position, based on certain parameters
 		typedef void (*HeightModifier)(float&,int,int,void*);
@@ -20,29 +20,43 @@ class HeightMap {
 		static void modNothing(float &height, int x, int y, void *params) {};
 		static void modFlatten(float &height, int x, int y, void *params);
 		static void modScale(float &height, int x, int y, void *params);
+		
+		// private accessors
+		float at(int x, int y) const;
+		float& at(int x, int y);
+		const Vec3& normalAt(int x, int y) const;
 	
 		int _size;
 		float *data;
+		
 		mutable Vec3 *normals;
 		mutable bool normalsComputed;
 	
 		// min/max height
 		float lowest;
 		float highest;
+		
+		float scaleFactor;
 
 	public:
 		// size must be power of 2
-		HeightMap(int size);
+		HeightMap(int resolution, float totalSize);
 		~HeightMap();
 		
-		inline int size() const { return _size; };
+		void setTotalSize(float s) { scaleFactor = s / _size; };
+		
+		// sizes / height ranges
+		inline float totalSize() const { return _size*scaleFactor; };
+		inline int resolution() const { return _size; };
 		inline float maxHeight() const { return highest; };
 		inline float minHeight() const { return lowest; };
 		inline float heightRange() const { return highest-lowest; };
 	
-		float &at(int x, int y);
-		Vec3 normalAt(int x, int y);
-		bool coordValid(int x, int y);
+		// accessors for heights and normals
+		float heightAt(float x, float y, Vec3 *normal = 0) const;
+		
+		// ruggedness from 0..1
+		float ruggedAt(float x, float y) const;
 	
 		static HeightMap *diamondSquare(int size, unsigned int seed, float heightScale, float h);
 		static HeightMap *fromNoise(int size, float phases, float seed, float maxHeight = 1.0);

@@ -17,8 +17,8 @@ class Layer {
 	public:
 		// constructors
 		Layer() {};
-		Layer(const Type &value) { fill(value); };
-		Layer(const Layer &other) { *this = other; };
+		explicit Layer(const Type &value) { fill(value); };
+		explicit Layer(const Layer &other) { *this = other; };
 		~Layer() {};
 		
 		// shifted copy of another layer

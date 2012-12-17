@@ -6,10 +6,12 @@ template <class T>
 class Array2D {
 	private:
 		T *_data;
-		int _s;
-		int _t;
+		T _invalidData;
+		unsigned int _s;
+		unsigned int _t;
+		bool _clampCoords;
 		
-		void resize(int s, int t) {
+		void resize(unsigned int s, unsigned int t) {
 			if (_data)
 				delete [] _data;
 			_s = s;
@@ -21,21 +23,36 @@ class Array2D {
 			for (int i = 0; i < _s * _t; i++)
 				_data[i] = other._data[i];
 		};
+		
+		// internal for at(x,y)..
+		T* getAt(unsigned int s, unsigned int t) {
+			if (_clampCoords) {
+				if (s < 0) s = 0;
+				if (s >= _s) s = _s-1;
+				if (t < 0) t = 0;
+				if (t >= _t) t = _t-1;
+			}
+			else if (!valid(s, t)) {
+				return &_invalidData;
+			}
+			
+			return &_data[s + t*_s];
+		};
 	
 	public:
 		// default constructor
-		Array2D() : _data(0), _s(0), _t(0) {};
+		Array2D() : _data(0), _s(0), _t(0), _clampCoords(true) {};
 		
 		// copy constructor
 		Array2D(const Array2D &other)
-			: _data(new T[_s*_t]), _s(other._s), _t(other._st)
+			: _data(new T[_s*_t]), _s(other._s), _t(other._st), _clampCoords(other._clampCoords)
 		{
 			copyFrom(other);
 		};
 		
 		// size constructor
 		Array2D(unsigned int s, unsigned int t)
-			: _data(new T[s*t]), _s(s), _t(t) {};
+			: _data(new T[s*t]), _s(s), _t(t), _clampCoords(true) {};
 		
 		// destructor	
 		~Array2D() { delete [] _data; };
@@ -53,12 +70,12 @@ class Array2D {
 		
 		// const access
 		inline const T& at(unsigned int s, unsigned int t) const {
-			return _data[s + t*_s];
+			return *getAt(s, t);
 		};
 		
 		// access
-		inline T& at(unsigned int s, unsigned int t) {
-			return _data[s + t*_s];
+		T& at(unsigned int s, unsigned int t) {
+			return *getAt(s, t);
 		};
 		
 		// size getters

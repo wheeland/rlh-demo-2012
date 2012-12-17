@@ -9,3 +9,5 @@ heightmap-koordinaten als grundlage für alle weiteren modelle nehmen
 	-> daraus berechnen eines von mehreren grund-typen des terrains
 	   (wüste, schnee, tundra, steppe, wald, grassland)
 	-> daraus dann verschiedene texturen für ebenes/schroffes/steiles land generieren
+
+globale textur mit 

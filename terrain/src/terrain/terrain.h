@@ -41,16 +41,11 @@ class Terrain {
 		Terrain(HeightMap *hm, float texScale = 1.0f);
 		~Terrain();
 	
+		inline float totalSize() const { return heightMap->totalSize(); };
+		inline const HeightMap *getHeightMap() const { return heightMap; };
 		inline ChunkDB<GeometryChunk> *getGeometryChunkDB() { return _geometryChunkDB; };
 		inline ChunkDB<SurfaceChunk> *getSurfaceChunkDB() { return _surfaceChunkDB; };
-		inline int size() const { return heightMap->size(); };
-		inline float minHeight() const { return heightMap->minHeight(); };
-		inline float maxHeight() const { return heightMap->maxHeight(); };
 	
-		float heightAt(float x, float y) const;
-		float heightAndNormalAt(float x, float y, Vec3 &normal) const;
-		Vec3 normalAt(float x, float y) const;
-		
 		void checkFinishedJobs();
 };
 
