@@ -20,15 +20,15 @@ GeometryChunk::GeometryChunk(const Terrain *terrain, const ChunkKey &k, int lUse
 	
 	float x1, y1, totalSize;
 	getAbsolutes((float) terrain->size(), x1, y1, totalSize);
-	float horscale = totalSize / SIZE;
+	float horscale = totalSize / (float)SIZE;
 	
 	// create terrain vertices
 	float lowest = FLT_MAX;			// lowest terrain height
 	float highest = -FLT_MAX;		// highest terrain height
 	for (int j = 0; j <= SIZE; j++) {
 		for (int i = 0; i <= SIZE; i++) {
-			float posX = x1 + i * horscale;
-			float posY = y1 + j * horscale;
+			float posX = x1 + (float)i * horscale;
+			float posY = y1 + (float)j * horscale;
 			
 			float height = scale * terrain->heightAt(posX, posY);
 			if (lowest > height)

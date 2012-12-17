@@ -29,7 +29,7 @@ class Terrain {
 		// generate chunks with these methods
 		static GeometryChunk *generateGeometryChunk(const Terrain *t, const ChunkKey &key);
 		static SurfaceChunk *generateSurfaceChunk(const Terrain *t, const ChunkKey &key);
-
+		
 		ChunkDB<GeometryChunk> *_geometryChunkDB;
 		ChunkDB<SurfaceChunk> *_surfaceChunkDB;
 	

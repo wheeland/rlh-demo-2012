@@ -122,27 +122,48 @@ SurfaceChunk *Terrain::generateSurfaceChunk(const Terrain *t, const ChunkKey &ke
 
 static const float NOISE_FAC = 0.08f;
 
+
+static void getInterpolationFactors(float t, float *facs) {
+    float t2 = t * t;
+    float t3 = t2 * t;
+    float tmin = 1.0f - t;
+    
+    facs[0] = tmin*tmin*tmin / 6.0f;
+    facs[1] = (3.0f*t3 - 6.0f*t2 + 4.0f) / 6.0f;
+    facs[2] = (3.0f*(-t3 + t2 + t) + 1.0f) / 6.0f;
+    facs[3] = t3 / 6.0f;
+}
+
+
 float Terrain::heightAt(float x, float y) const {
 	int ix = (int) x;
 	int iy = (int) y;
 	
 	if (ix < 0 || iy < 0 || ix >= size() || iy >= size())
 		return minHeight();
-
-	// interpolate between 4 values
-	float dx1 = x - ix;
-	float dy1 = y - iy;
-	float dx2 = 1.0 - dx1;
-	float dy2 = 1.0 - dy1;
-	float interpolated = (dx2 * dy2 * heightMap->at(ix, iy)
-	                    + dx1 * dy2 * heightMap->at(ix+1, iy)
-	                    + dx1 * dy1 * heightMap->at(ix+1, iy+1)
-	                    + dx2 * dy1 * heightMap->at(ix, iy+1));
+	
+	float tx = x-ix;
+	float ty = y-iy;
+	
+	// interpolate between 4 values - use bezier-curves.
+	// interpolate across x first, then among the interpolated values
+	float height = 0.0f, yHeight;
+	float facx[4], facy[4];
+	
+	getInterpolationFactors(tx, facx);
+	getInterpolationFactors(ty, facy);
+	
+	for (int i = 0; i < 4; i++) {
+		yHeight = 0.0f;
+		for (int j = 0; j < 4; j++)
+			yHeight += heightMap->at(ix+i-1, iy+j-1) * facy[j];
+		height += yHeight * facx[i];
+	}
 	
 	// add noise
-	interpolated += NOISE_FAC * (sdnoise2(x, y, 0, 0) - 0.5f);
+	height += NOISE_FAC * (sdnoise2(x, y, 0, 0) - 0.5f);
 	
-	return interpolated;
+	return height;
 }
 
 

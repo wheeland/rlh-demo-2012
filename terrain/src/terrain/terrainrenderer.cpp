@@ -90,7 +90,7 @@ TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 	: terrain(t)
 	, backend(rb)
 	, _detailThreshold(0.01f)
-	, _lowestChunkSize(GeometryChunk::SIZE/8)
+	, _lowestChunkSize(GeometryChunk::SIZE)
 	, _showWireframe(false)
 	, _heightFactor(1.0f)
 {

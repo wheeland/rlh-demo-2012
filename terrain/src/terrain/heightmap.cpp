@@ -35,6 +35,10 @@ HeightMap::~HeightMap() {
 
 
 float &HeightMap::at(int x, int y) {
+	if (x < 0) x = 0;
+	if (x > _size) x = _size;
+	if (y < 0) y = 0;
+	if (y > _size) y = _size;
 	return data[y*(_size+1)+x];
 }
 

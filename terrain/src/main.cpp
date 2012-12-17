@@ -111,6 +111,11 @@ class TerrainScene : public osg::Geode {
 		float mulTerrainHeight(float fac) {
 			return drawable->getRenderer()->setHeightFactor(drawable->getRenderer()->heightFactor() * fac);
 		};
+		
+		float setLcs(float lcs) {
+			drawable->getRenderer()->setLowestChunkSize(lcs * Terrain::GeometryChunk::SIZE);
+			return lcs;
+		};
 };
 
 
@@ -121,10 +126,18 @@ class EventHandler : public osgGA::GUIEventHandler {
 		osg::ref_ptr<TerrainScene> currScene;
 		int size;
 		float h;
+		float lowestChunkSize;
 		FlyManipulator *fm;
 		
 	public:
-		EventHandler(osg::Group *r, TerrainScene *s, FlyManipulator *m) : root(r), currScene(s), size(256), h(1.0), fm(m) {};
+		EventHandler(osg::Group *r, TerrainScene *s, FlyManipulator *m)
+			: root(r)
+			, currScene(s)
+			, size(256)
+			, h(1.0)
+			, fm(m)
+			, lowestChunkSize(1.0f)
+		{};
 		
 		virtual bool handle(const osgGA::GUIEventAdapter &ea, osgGA::GUIActionAdapter &aa) {
 			if (ea.getEventType() != osgGA::GUIEventAdapter::KEYUP)
@@ -140,10 +153,13 @@ class EventHandler : public osgGA::GUIEventHandler {
 				case 'k': printf("h = %g\n", h -= 0.1); break;
 				case 'u': printf("heightfactor = %g\n", currScene->mulTerrainHeight(1.05)); break;
 				case 'j': printf("heightfactor = %g\n", currScene->mulTerrainHeight(1/1.05)); break;
+				case 'z': printf("lcs = %g\n", currScene->setLcs(lowestChunkSize /= 2)); break;
+				case 'h': printf("lcs = %g\n", currScene->setLcs(lowestChunkSize *= 2)); break;
 				case 'n': 
 					{
 						root->removeChild(currScene.get());
 						currScene = new TerrainScene(size, h);
+						currScene->setLcs(lowestChunkSize);
 						root->addChild(currScene.get());
 						fm->setSpeed(size/10.0);
 						break;
