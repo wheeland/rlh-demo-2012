@@ -48,6 +48,7 @@ class TerrainRenderer {
 		
 		// noise texture
 		Texture *noise2D;
+		Texture *precipitation;
 	
 	public:
 		TerrainRenderer(Terrain *t, RenderBackend *rb);

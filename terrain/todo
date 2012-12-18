@@ -14,4 +14,4 @@ heightmap-koordinaten als grundlage für alle weiteren modelle nehmen
 - feuchtigkeitmap erstellen
 - auf basis dieser -> erosionen (von bewuchs abhängig)
 
-- globale textur, die 
+- globale textur, die niederschlag, temperatur, biome speichert

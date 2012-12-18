@@ -37,8 +37,95 @@ struct Tile {
 };
 
 
+//
+// Create map that tells how humid each coordinate on the island is.
+// do this by tracing rain-clouds from the ocean across the island.
+// they lose water and may get stuck at mountains. assume steady west-wind.
+//
+void Terrain::buildPrecipitationMap(unsigned int size, float loss, float waterHeight, float cloudBlockHeight) {
+	if (_precipitationMap)
+		return;
+	
+	_precipitationMap = new Bitmap(size, size, 1);
+	float *rainFront = new float[size];
+	float *swapArray = new float[size];
+	
+	float scaleFac = totalSize() / size;
+	float revloss = loss / size;
+	
+	for (unsigned int i = 0; i < size; i++) rainFront[i] = 1.0f;
+	
+	// move clouds east
+	for (unsigned int i = 0; i < size; i++) {
+		// advance clouds
+		for (unsigned int j = 0; j < size; j++) {
+			// fill map with current values
+			_precipitationMap->at(i, j) = 255*rainFront[j];
+			
+			float height = heightMap->heightAt(i*scaleFac, j*scaleFac);
+			
+			// if we are over water, recharge
+			if (height < waterHeight) {
+				swapArray[j] = 1.0f;
+			}
+			else {
+				unsigned int upper = (j > 0) ? (j-1) : 0;
+				unsigned int lower = (j < size-1) ? (j+1) : (size-1);
+				
+				// adjust to neighboring humidity
+				float aimVal = MathUtil::fmax(rainFront[j], rainFront[upper], rainFront[lower]);
+				swapArray[j] = (aimVal + rainFront[j]) / 2.0f;
+				
+				// calculate loss
+				float loss = revloss;
+				if (height > cloudBlockHeight) {
+					float relheight = (height - cloudBlockHeight) / (heightMap->maxHeight() - cloudBlockHeight);
+					loss *= relheight * 5.0f;
+				}
+				swapArray[j] = fclamp(swapArray[j] - loss, 0.0f, 1.0f);
+			}
+		}
+		
+		std::swap(rainFront, swapArray);
+	}
+	
+	for (unsigned int i = 0; i < size; i++) rainFront[i] = 1.0f;
+	
+	// from the west comes humidity too, albeit only for short distances
+	for (int i = size-1; i >= 0; i--) {
+		// advance clouds
+		for (unsigned int j = 0; j < size; j++) {
+			// fill map with current values
+			unsigned char val = 255*rainFront[j];
+			if (val > _precipitationMap->at(i, j))
+				_precipitationMap->at(i, j) = val;
+			
+			// if we are over water, recharge
+			if (heightMap->heightAt(i*scaleFac, j*scaleFac) < waterHeight) {
+				swapArray[j] = 1.0f;
+			}
+			else {
+				unsigned int upper = (j > 0) ? (j-1) : 0;
+				unsigned int lower = (j < size-1) ? (j+1) : (size-1);
+				
+				// adjust to neighboring humidity
+				float aimVal = MathUtil::fmax(rainFront[j], rainFront[upper], rainFront[lower]);
+				swapArray[j] = (aimVal + rainFront[j]) / 2.0f;
+				swapArray[j] = fclamp(rainFront[j] - revloss*4.0f, 0.0f, 1.0f);
+			}
+		}
+		
+		std::swap(rainFront, swapArray);
+	}
+	
+	delete rainFront;
+	delete swapArray;
+}
+
+
 Terrain::Terrain(HeightMap *hm, float texScale)
 	:	heightMap(hm)
+	,	_precipitationMap(0)
 {
 	_geometryChunkDB = new ChunkDB<GeometryChunk>(this, generateGeometryChunk, &chunkJobsToDo);
 	_surfaceChunkDB = new ChunkDB<SurfaceChunk>(this, generateSurfaceChunk, &chunkJobsToDo, 2);
@@ -57,6 +144,8 @@ Terrain::Terrain(HeightMap *hm, float texScale)
 			tiles.at(i,j).compute(rh, normal);
 		}
 	}
+	
+	buildPrecipitationMap(128, 1.2, hm->relHeight(0.05f), hm->relHeight(0.75f));
 	
 	// test: create new surfaces
 	#define SURFACE_COUNT 4

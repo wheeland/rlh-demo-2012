@@ -11,8 +11,9 @@ class Terrain;
 #include "surfacechunk.h"
 #include "heightmap.h"
 #include "chunkdb.h"
-#include "util/workerthread.h"
 #include "renderbackend.h"
+#include "util/workerthread.h"
+#include "bitmap.h"
 
 #include <vector>
 
@@ -25,6 +26,9 @@ class Terrain {
 		HeightMap *heightMap;
 	
 		std::vector<Surface*> _surfaces;
+		
+		Bitmap *_precipitationMap;
+		void buildPrecipitationMap(unsigned int size, float loss, float waterHeight, float cloudBlockHeight);
 	
 		// generate chunks with these methods
 		static GeometryChunk *generateGeometryChunk(const Terrain *t, const ChunkKey &key);
@@ -47,6 +51,7 @@ class Terrain {
 		inline ChunkDB<SurfaceChunk> *getSurfaceChunkDB() { return _surfaceChunkDB; };
 	
 		void checkFinishedJobs();
+		const Bitmap* getPrecipitation() const { return _precipitationMap; };
 };
 
 

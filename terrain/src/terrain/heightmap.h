@@ -51,6 +51,7 @@ class HeightMap {
 		inline float maxHeight() const { return highest; };
 		inline float minHeight() const { return lowest; };
 		inline float heightRange() const { return highest-lowest; };
+		inline float relHeight(float t) const { return lowest + t*(highest-lowest); };
 	
 		// accessors for heights and normals
 		float heightAt(float x, float y, Vec3 *normal = 0) const;

@@ -96,6 +96,8 @@ TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 {
 	rootNode = new TerrainNode(ChunkKey(), this);
 	noise2D = TextureManager::instance()->generateNoiseTexture(512, 4, 4.0);
+	precipitation = TextureManager::instance()->createTexture(t->getPrecipitation(), "Precipitation map");
+	precipitation->setWrapMode(Texture::CLAMP_TO_EDGE);
 }
 
 TerrainRenderer::~TerrainRenderer() {
@@ -157,6 +159,7 @@ void TerrainRenderer::render() {
 	backend->setUniform("terrainMaxHeight", terrain->getHeightMap()->maxHeight());
 	backend->setUniform("chunkSize", GeometryChunk::SIZE);
 	backend->setUniform("heightFactor", _heightFactor);
+	backend->setUniform("terrainSize", terrain->totalSize());
 	
 	RenderInfo info = backend->getRenderInfo();
 	traverse(rootNode, &info);
@@ -195,6 +198,7 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	
 	// bind textures
 	usedTextures.push_back(noise2D);
+	usedTextures.push_back(precipitation);
 	backend->bindTextures(usedTextures);
 	
 	// compute offset+scale for intensity map - one intensity map may be used
@@ -214,6 +218,7 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	backend->setUniform(INTENSITY_SCALING, iScale);
 	backend->setUniform("terrainSurfaceCount", (int)details.size());
 	backend->setUniform("noiseTexture", noise2D);
+	backend->setUniform("precipitationMap", precipitation);
 	
 	// make sure geometry is buffered
 	if (node->bufferedGeom == NULL)

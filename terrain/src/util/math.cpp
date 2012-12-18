@@ -31,4 +31,8 @@ float fclamp(float x, float min, float max) {
 	return (x < min) ? min : ((x > max) ? max : x);
 }
 
+float fmax(float a, float b, float c) {
+	return (a > b) ? ((a > c) ? a : c) : ((b > c) ? b : c);
+}
+
 }
