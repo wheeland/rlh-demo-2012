@@ -30,7 +30,7 @@ class Bitmap {
 		inline unsigned char const *pixels() const { return data; };
 		inline unsigned char *pixels() { return data; };
 		
-		inline unsigned char &at(int x, int y) { return data[(x + w*y) * bpp]; };
+		inline unsigned char &at(int x, int y, int component = 0) { return data[(x + w*y) * bpp + component]; };
 		
 };
 

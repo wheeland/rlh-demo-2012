@@ -58,8 +58,8 @@ class TerrainScene : public osg::Geode {
 			printf("scale(0,%d) ... ", (int)(size/8.0*h*h)); fflush(stdout);
 			hm->scale(0,size/6.0*h);
 			printf("blur() ... "); fflush(stdout);
-			hm->blur(5);
-			hm->blur(10);
+//			hm->blur(5);
+//			hm->blur(10);
 			printf("done!\n");
 			
 			// create terrain + drawable
@@ -161,7 +161,7 @@ class EventHandler : public osgGA::GUIEventHandler {
 						currScene = new TerrainScene(size, h);
 						currScene->setLcs(lowestChunkSize);
 						root->addChild(currScene.get());
-						fm->setSpeed(size/10.0);
+						fm->setSpeed(size/5.0);
 						break;
 					}
 				default: return false;

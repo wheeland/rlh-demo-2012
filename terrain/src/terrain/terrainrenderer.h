@@ -45,6 +45,9 @@ class TerrainRenderer {
 		
 		// adjustment
 		float _heightFactor;
+		
+		// noise texture
+		Texture *noise2D;
 	
 	public:
 		TerrainRenderer(Terrain *t, RenderBackend *rb);

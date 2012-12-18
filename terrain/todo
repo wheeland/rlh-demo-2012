@@ -10,4 +10,8 @@ heightmap-koordinaten als grundlage für alle weiteren modelle nehmen
 	   (wüste, schnee, tundra, steppe, wald, grassland)
 	-> daraus dann verschiedene texturen für ebenes/schroffes/steiles land generieren
 
-globale textur mit 
+- heightmap aus diamond-square erstellen
+- feuchtigkeitmap erstellen
+- auf basis dieser -> erosionen (von bewuchs abhängig)
+
+- globale textur, die 

@@ -95,11 +95,12 @@ TerrainRenderer::TerrainRenderer(Terrain *t, RenderBackend *rb)
 	, _heightFactor(1.0f)
 {
 	rootNode = new TerrainNode(ChunkKey(), this);
+	noise2D = TextureManager::instance()->generateNoiseTexture(512, 4, 4.0);
 }
 
 TerrainRenderer::~TerrainRenderer() {
-//	printf("~TerrainRenderer(%p)\n", this);
 	terrain = 0;
+	delete noise2D;
 	delete rootNode;
 }
 
@@ -191,6 +192,9 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 		intMaps.push_back(intensityMap);
 		surfScalings.push_back(details[i].surface->terrainTexture().spacing);
 	}
+	
+	// bind textures
+	usedTextures.push_back(noise2D);
 	backend->bindTextures(usedTextures);
 	
 	// compute offset+scale for intensity map - one intensity map may be used
@@ -202,7 +206,6 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	float iOffsetX = (x-ix) / isize;
 	float iOffsetY = (y-iy) / isize;
 	
-	
 	// set surface textures and intensity map uniforms
 	backend->setUniformArrayTex(SURFACE_TEXTURES, surfTexs);
 	backend->setUniformArrayTex(INTENSITY_MAPS, intMaps);
@@ -210,6 +213,7 @@ void TerrainRenderer::doRenderNode(TerrainNode *node) {
 	backend->setUniform(INTENSITY_OFFSET, iOffsetX, iOffsetY);
 	backend->setUniform(INTENSITY_SCALING, iScale);
 	backend->setUniform("terrainSurfaceCount", (int)details.size());
+	backend->setUniform("noiseTexture", noise2D);
 	
 	// make sure geometry is buffered
 	if (node->bufferedGeom == NULL)
