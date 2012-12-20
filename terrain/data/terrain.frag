@@ -52,11 +52,10 @@ void main()
 	
 	int choice = largestIntensity;
 	float intFac = intensities[secLargestIntensity] / intensities[largestIntensity];
-	if (intFac > 0.6) {
-		intFac += 0.9 * texture2D(noiseTexture, (terrainPosition/128.0));
-		if (intFac > 1.0)
-			choice = secLargestIntensity;
-	}
+	float randfac = 0.9 * texture2D(noiseTexture, (terrainPosition/128.0));
+	intFac += clamp(4.0*intFac - 3.0, 0.0, 0.8) * texture2D(noiseTexture, (terrainPosition/128.0));
+	if (intFac > 1.0)
+		choice = secLargestIntensity;
 	
 	// gather surface colors
 	vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
@@ -93,5 +92,5 @@ void main()
 	float prec = texture2D(precipitationMap, terrainRelPosition).r;
 	
 	gl_FragColor = vec4(color.rgb * illumination, 1.0);
-	gl_FragColor = vec4(mix(vec3(1,0,0), vec3(0,1,0), prec) * illumination, 1.0);
+//	gl_FragColor = vec4(mix(vec3(1,0,0), vec3(0,1,0), prec) * illumination, 1.0);
 }
