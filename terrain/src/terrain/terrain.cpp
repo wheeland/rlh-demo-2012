@@ -217,5 +217,24 @@ void Terrain::checkFinishedJobs() {
 		job->done();
 }
 
+struct ConstErosionParameters : public HeightMap::ErosionParameters {
+	private:
+		float kr, ks, ke, kc;
+	public:
+		ConstErosionParameters(float r, float s, float e, float c)
+			: kr(r), ks(s), ke(e), kc(c)
+		{};
+		
+		virtual float getRain(float x, float y) const { return kr; };
+		virtual float getSolubility(float x, float y) const { return ks; };
+		virtual float getEvaporation(float x, float y) const { return ke; };
+		virtual float getSedimentCapacity(float x, float y) const { return kc; };
+};
+
+void Terrain::erode(int count) {
+	ConstErosionParameters params(0.01, 0.01, 0.5, 0.01);
+	heightMap->erode(params, count);
+}
+
 }
 

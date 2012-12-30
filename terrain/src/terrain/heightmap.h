@@ -65,6 +65,17 @@ class HeightMap {
 		void flatten(float x, float y, float r1, float r2);
 		void scale(float low, float high);
 		void blur(int radius);
+
+		// parameters for hydraulic erosion algorithm may be varying
+		// (influenced by temperature, humidity, river springs...)
+		struct ErosionParameters {
+			virtual float getRain(float x, float y) const = 0;
+			virtual float getSolubility(float x, float y) const = 0;
+			virtual float getEvaporation(float x, float y) const = 0;
+			virtual float getSedimentCapacity(float x, float y) const = 0;
+		};
+		
+		void erode(const ErosionParameters &params, unsigned int iterations);
 };
 
 

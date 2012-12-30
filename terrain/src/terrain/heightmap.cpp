@@ -1,7 +1,9 @@
 #include "heightmap.h"
+
 #include "util/math.h"
 #include "util/random.h"
 #include "util/sdnoise1234.h"
+#include "util/array2d.h"
 
 #include <cmath>
 #include <cfloat>
@@ -204,6 +206,124 @@ void HeightMap::blur(int radius) {
 	
 	delete kernel;
 	delete newData;
+}
+
+
+void HeightMap::erode(const ErosionParameters &params, unsigned int iterations) {
+	Array2D<float> kR(_size+1, _size+1);
+	Array2D<float> kS(_size+1, _size+1);
+	Array2D<float> kE(_size+1, _size+1);
+	Array2D<float> kC(_size+1, _size+1);
+	
+	// fill 2D arrays with given values
+	for (unsigned int i = 0; i <= _size; i++) {
+		for (unsigned int j = 0; j <= _size; j++) {
+			kR.at(i,j) = params.getRain(i*scaleFactor, j*scaleFactor);
+			kR.at(i,j) = params.getSolubility(i*scaleFactor, j*scaleFactor);
+			kE.at(i,j) = params.getEvaporation(i*scaleFactor, j*scaleFactor);
+			kC.at(i,j) = params.getSedimentCapacity(i*scaleFactor, j*scaleFactor);
+		}
+	}
+	
+	// water and sediment maps for each cell
+	Array2D<float> water(_size+1, _size+1, 0.0f);
+	Array2D<float> sediment(_size+1, _size+1, 0.0f);
+	
+	// delta for each iteration
+	Array2D<float> dWater(_size+1, _size+1, 0.0f);
+	Array2D<float> dSediment(_size+1, _size+1, 0.0f);
+	
+	while (iterations--) {
+		// add water, erode terrain (create sediment)
+		for (unsigned int i = 0; i <= _size; i++) {
+			for (unsigned int j = 0; j <= _size; j++) {
+				float w = (water.at(i, j) += kR.at(i, j));
+				float sed = kS.at(i, j) * w;
+				
+				sediment.at(i, j) += sed;
+				at(i, j) -= sed;
+			}
+		}
+		
+		dWater.fill(0.0f);
+		dSediment.fill(0.0f);
+		
+		// transport water and sediment to neighboring cells
+		for (unsigned int i = 0; i <= _size; i++) {
+			for (unsigned int j = 0; j <= _size; j++) {
+				float w = water.at(i, j);
+				float a = at(i, j) + w;
+				float m = sediment.at(i, j);
+				
+				// boundaries
+				unsigned int startX = (i == 0) ? 0 : (i-1);
+				unsigned int endX = (i == _size) ? _size : (i+1);
+				unsigned int startY = (j == 0) ? 0 : (j-1);
+				unsigned int endY = (j == _size) ? _size : (j+1);
+				
+				// count total a, total d
+				float aTotal = 0.0f, dTotal = 0.0f;
+				float d[9];
+				int count = 0;
+				
+				for (unsigned int x = startX; x <= endX; x++) {
+					for (unsigned int y = startY; y <= endY; y++) {
+						if (x == i && y == j)
+							continue;
+
+						float aXY = at(x, y) + water.at(x, y);
+						aTotal += aXY;
+						
+						float dXY = a - aXY;
+						d[count++] = dXY;
+						
+						if (dXY > 0.0f) {
+							dTotal += dXY;
+						}
+					}
+				}
+				
+				float aAvg = aTotal / count;
+				float distr = (w < aAvg) ? w : aAvg;
+				count = 0;
+				
+				for (unsigned int x = startX; x <= endX; x++) {
+					for (unsigned int y = startY; y <= endY; y++) {
+						if (x == i && y == j)
+							continue;
+						
+						float dXY = d[count++];
+						
+						if (dXY > 0.0f) {
+							float dw = distr * dXY / dTotal;
+							float dm = m * dw / w;
+							dWater.at(x, y) += dw;
+							dSediment.at(x, y) += dm;
+						}
+					}
+				}
+			}
+		}
+		
+		// evaporation (also add water and sediment deltas from last step)
+		for (unsigned int x = 0; x <= _size; x++) {
+			for (unsigned int y = 0; y <= _size; y++) {
+				water.at(x, y) += dWater.at(x, y);
+				sediment.at(x, y) += dSediment.at(x, y);
+				
+				float w = (water.at(x, y) *= (1.0f - kE.at(x,y)));
+				float mMax = w*kC.at(x, y);
+				float dm = sediment.at(x, y) - mMax;
+				if (dm > 0.0f) {
+					sediment.at(x, y) -= dm;
+					at(x, y) += dm;
+				}
+			}
+		}
+		
+		dWater.fill(0.0f);
+		dSediment.fill(0.0f);
+	}
 }
 
 

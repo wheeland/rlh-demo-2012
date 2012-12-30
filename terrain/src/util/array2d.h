@@ -27,9 +27,7 @@ class Array2D {
 		// internal for at(x,y)..
 		T* getAt(unsigned int s, unsigned int t) {
 			if (_clampCoords) {
-				if (s < 0) s = 0;
 				if (s >= _s) s = _s-1;
-				if (t < 0) t = 0;
 				if (t >= _t) t = _t-1;
 			}
 			else if (!valid(s, t)) {
@@ -51,8 +49,11 @@ class Array2D {
 		};
 		
 		// size constructor
-		Array2D(unsigned int s, unsigned int t)
-			: _data(new T[s*t]), _s(s), _t(t), _clampCoords(true) {};
+		Array2D(unsigned int s, unsigned int t, const T &defaultVal = T())
+			: _data(new T[s*t]), _s(s), _t(t), _clampCoords(true)
+		{
+			fill(defaultVal);
+		};
 		
 		// destructor	
 		~Array2D() { delete [] _data; };
@@ -61,6 +62,12 @@ class Array2D {
 		const Array2D& operator=(const Array2D& other) {
 			resize(other._s, other._t);
 			copyFrom(other);
+		};
+		
+		// fill with const value
+		void fill(const T &value) {
+			for (unsigned int i = 0; i < _s*_t; i++)
+				_data[i] = value;
 		};
 		
 		// coord validity
@@ -74,7 +81,7 @@ class Array2D {
 		};
 		
 		// access
-		T& at(unsigned int s, unsigned int t) {
+		inline T& at(unsigned int s, unsigned int t) {
 			return *getAt(s, t);
 		};
 		

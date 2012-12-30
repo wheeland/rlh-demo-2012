@@ -49,6 +49,8 @@ class Terrain {
 		inline const HeightMap *getHeightMap() const { return heightMap; };
 		inline ChunkDB<GeometryChunk> *getGeometryChunkDB() { return _geometryChunkDB; };
 		inline ChunkDB<SurfaceChunk> *getSurfaceChunkDB() { return _surfaceChunkDB; };
+		
+		void erode(int count = 1);
 	
 		void checkFinishedJobs();
 		const Bitmap* getPrecipitation() const { return _precipitationMap; };
