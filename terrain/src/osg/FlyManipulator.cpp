@@ -1,24 +1,25 @@
-#include "flymanipulator.h"
+#include "FlyManipulator.h"
 
 #include <cstdio>
 
 
-FlyManipulator::FlyManipulator(float speed)
-	: position(0, 0, 0)
-	, to(1, 0, 0)
+FlyManipulator::FlyManipulator(float speed, const osg::Vec3f &start, const osg::Vec3f &lookTo)
+	: position(start)
+	, to(lookTo)
 	, up(0, 0, 1)
-	, angleX(0)
-	, angleY(0)
+	, angle(0, 0)
 	, maxAngleY(89/360.0f * (2.0f*3.141592f))
 	, _speed(speed)
-	, _rotSpeed(0.006f)
+	, _rotSpeed(0.006f, 0.003f)
 	, lastTime(-1.0)
+	, lastMousePos(0, 0)
 	, pressedForward(false)
 	, pressedBack(false)
 	, pressedStrafeLeft(false)
 	, pressedStrafeRight(false)
 	, pressedUp(false)
 	, pressedDown(false)
+	, pressedSlowButton(false)
 {
 }
 
@@ -51,24 +52,22 @@ void FlyManipulator::moveBy(const osg::Vec3f &viewDir) {
 }
 
 
-void FlyManipulator::moveMouse(float destX, float destY) {
-	float dx = destX - lastMouseX;
-	float dy = destY - lastMouseY;
-	lastMouseX = destX;
-	lastMouseY = destY;
+void FlyManipulator::moveMouse(const osg::Vec2f &newPos) {
+    osg::Vec2f delta = newPos - lastMousePos;
+	lastMousePos = newPos;
+	if (pressedSlowButton)
+	    delta *= 0.2f;
+	angle += componentMultiply(delta, _rotSpeed);
 	
-	angleX += dx * _rotSpeed;
-	angleY += dy * _rotSpeed;
-	
-	if (angleY < -maxAngleY)
-		angleY = -maxAngleY;
-	if (angleY > maxAngleY)
-		angleY = maxAngleY;
+	if (angle.y() < -maxAngleY)
+		angle.y() = -maxAngleY;
+	if (angle.y() > maxAngleY)
+		angle.y() = maxAngleY;
 	
 	// adjust position
-	osg::Vec3f horDir = osg::Vec3f(sin(angleX), cos(angleX), 0);
-	osg::Vec3f lookDir = (horDir * cos(angleY)) + osg::Vec3f(0, 0, sin(angleY));
-	up = -horDir * sin(angleY) + osg::Vec3f(0, 0, cos(angleY));
+	osg::Vec3f horDir = osg::Vec3f(sin(angle.x()), cos(angle.x()), 0);
+	osg::Vec3f lookDir = (horDir * cos(angle.y())) + osg::Vec3f(0, 0, sin(angle.y()));
+	up = -horDir * sin(angle.y()) + osg::Vec3f(0, 0, cos(angle.y()));
 	to = position + lookDir;
 }
 
@@ -81,6 +80,7 @@ bool FlyManipulator::key(int which, bool down) {
 		case osgGA::GUIEventAdapter::KEY_Right: pressedStrafeRight = down; break;
 		case osgGA::GUIEventAdapter::KEY_Shift_R: pressedUp = down; break;
 		case osgGA::GUIEventAdapter::KEY_Control_R: pressedDown = down; break;
+		case osgGA::GUIEventAdapter::KEY_Space: pressedSlowButton = down; break;
 		default: return false;
 	}
 	return true;
@@ -123,7 +123,7 @@ bool FlyManipulator::handle(const osgGA::GUIEventAdapter& ea,osgGA::GUIActionAda
 			return true;
 		
 		case (osgGA::GUIEventAdapter::MOVE):
-			moveMouse(ea.getX(), ea.getY());
+			moveMouse(osg::Vec2f(ea.getX(), ea.getY()));
 			return true;
 
 		default:

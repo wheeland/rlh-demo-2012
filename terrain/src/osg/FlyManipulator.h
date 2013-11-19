@@ -10,16 +10,14 @@ class FlyManipulator : public osgGA::CameraManipulator {
 		osg::Vec3f position;
 		osg::Vec3f to;
 		osg::Vec3f up;
-		float angleX;
-		float angleY;
+		osg::Vec2f angle;
 		float maxAngleY;
 		
 		float _speed;
-		float _rotSpeed;
+		osg::Vec2f _rotSpeed;
 
 		double lastTime;
-		float lastMouseX;
-		float lastMouseY;
+		osg::Vec2f lastMousePos;
 		
 		bool pressedForward;
 		bool pressedBack;
@@ -27,8 +25,9 @@ class FlyManipulator : public osgGA::CameraManipulator {
 		bool pressedStrafeRight;
 		bool pressedUp;
 		bool pressedDown;
+		bool pressedSlowButton;
 		
-		void moveMouse(float dx, float dy);
+		void moveMouse(const osg::Vec2f &newPos);
 		void moveBy(const osg::Vec3f &viewDir);
 		bool key(int which, bool down);
 		void frame(double thisTime);
@@ -37,7 +36,7 @@ class FlyManipulator : public osgGA::CameraManipulator {
 		virtual ~FlyManipulator() {};
 		
 	public:
-		FlyManipulator(float speed);
+		FlyManipulator(float speed, const osg::Vec3f &start = osg::Vec3f(0,0,0), const osg::Vec3f &lookTo = osg::Vec3f(1,0,0));
 
 		virtual const char* className() const { return "FlyManipulator"; }
 
