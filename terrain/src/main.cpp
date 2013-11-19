@@ -16,7 +16,7 @@
 #include "terrain/terrain.h"
 #include "osg/terraindrawable.h"
 #include "osg/osgtexture.h"
-#include "osg/flymanipulator.h"
+#include "osg/FlyManipulator.h"
 
 
 //
