@@ -3,7 +3,7 @@
 
 #include <cmath>
 
-#include "random.h"
+#include "TerrainUtil/random.h"
 
 namespace TexGen {
 

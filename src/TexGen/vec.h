@@ -6,7 +6,7 @@
 #include <cstdio>
 #include <cstdarg>
 
-#include "random.h"
+#include "TerrainUtil/random.h"
 
 namespace TexGen {
 
