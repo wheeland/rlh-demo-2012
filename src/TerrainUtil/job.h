@@ -1,7 +1,7 @@
 #ifndef __SYSTEM_JOB_H__
 #define __SYSTEM_JOB_H__
 
-#include <util/syncqueue.h>
+#include "TerrainUtil/syncqueue.h"
 
 class Job {
 public:

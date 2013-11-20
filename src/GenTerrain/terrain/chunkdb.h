@@ -10,7 +10,7 @@ namespace Terrain {
 
 #include "chunk.h"
 #include "terrain.h"
-#include "util/job.h"
+#include "TerrainUtil/job.h"
 #include <SDL/SDL.h>
 
 

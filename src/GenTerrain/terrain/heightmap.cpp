@@ -1,9 +1,9 @@
 #include "heightmap.h"
 
-#include "util/math.h"
-#include "util/random.h"
-#include "util/sdnoise1234.h"
-#include "util/array2d.h"
+#include "TerrainUtil/mathutil.h"
+#include "TerrainUtil/random.h"
+#include "TerrainUtil/sdnoise1234.h"
+#include "TerrainUtil/array2d.h"
 
 #include <cmath>
 #include <cfloat>

@@ -1,6 +1,6 @@
-#include "util/math.h"
+#include "TerrainUtil/mathutil.h"
 
-#include <math.h>
+#include <cmath>
 
 namespace MathUtil {
 

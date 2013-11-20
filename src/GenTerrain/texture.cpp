@@ -1,6 +1,6 @@
 #include "texture.h"
-#include "util/sdnoise1234.h"
-#include "util/math.h"
+#include "TerrainUtil/sdnoise1234.h"
+#include "TerrainUtil/mathutil.h"
 
 #include <cstdio>
 

@@ -56,6 +56,15 @@ class FlyManipulator : public osgGA::CameraManipulator {
 		
 		float speed() const { return _speed; };
 		void setSpeed(float s) { _speed = s; };
+		
+		/** Used to update flying speed relative to position */
+		struct SpeedUpdater {
+			virtual float updateSpeed(const osg::Vec3f &position, float currSpeed) = 0;
+		};
+		void setSpeedUpdater(SpeedUpdater *updater);
+	
+	private:
+		SpeedUpdater *_speedUpdater;
 };
 
 

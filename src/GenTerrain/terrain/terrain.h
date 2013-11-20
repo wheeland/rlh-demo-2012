@@ -12,7 +12,7 @@ class Terrain;
 #include "heightmap.h"
 #include "chunkdb.h"
 #include "renderbackend.h"
-#include "util/workerthread.h"
+#include "TerrainUtil/workerthread.h"
 #include "bitmap.h"
 
 #include <vector>

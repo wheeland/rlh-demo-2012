@@ -20,6 +20,7 @@ FlyManipulator::FlyManipulator(float speed, const osg::Vec3f &start, const osg::
 	, pressedUp(false)
 	, pressedDown(false)
 	, pressedSlowButton(false)
+	, _speedUpdater(NULL)
 {
 }
 
@@ -105,6 +106,10 @@ void FlyManipulator::frame(double thisTime) {
 	if (pressedDown) dz -= 1.0f;
 	if (pressedUp) dz += 1.0f;
 	
+	if (_speedUpdater != NULL) {
+		_speed = _speedUpdater->updateSpeed(position, _speed);
+	}
+	
 	moveBy(osg::Vec3f(dx, dy, dz) * deltaTime * _speed);
 }
 
@@ -130,3 +135,9 @@ bool FlyManipulator::handle(const osgGA::GUIEventAdapter& ea,osgGA::GUIActionAda
 			return false;
 	}
 }
+
+
+void FlyManipulator::setSpeedUpdater(SpeedUpdater *updater) {
+	_speedUpdater = updater;
+}
+

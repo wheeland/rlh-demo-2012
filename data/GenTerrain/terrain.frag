@@ -52,8 +52,8 @@ void main()
 	
 	int choice = largestIntensity;
 	float intFac = intensities[secLargestIntensity] / intensities[largestIntensity];
-	float randfac = 0.9 * texture2D(noiseTexture, (terrainPosition/128.0));
-	intFac += clamp(4.0*intFac - 3.0, 0.0, 0.8) * texture2D(noiseTexture, (terrainPosition/128.0));
+	float randfac = 0.9 * texture2D(noiseTexture, (terrainPosition/128.0)).r;
+	intFac += clamp(4.0*intFac - 3.0, 0.0, 0.8) * texture2D(noiseTexture, (terrainPosition/128.0)).r;
 	if (intFac > 1.0)
 		choice = secLargestIntensity;
 	

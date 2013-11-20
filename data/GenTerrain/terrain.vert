@@ -26,6 +26,6 @@ void main()
 //		terrainHeight += (terrainMaxHeight - terrainMinHeight) / 400000.0 * chunkDimensions;
 //	}
 
-	positionInChunk = vec2(gl_Vertex) / chunkSize;
+	positionInChunk = vec2(gl_Vertex) / float(chunkSize);
 	gl_Position = gl_ModelViewProjectionMatrix * vec4(terrainPosition, terrainHeight, 1.0);
 }

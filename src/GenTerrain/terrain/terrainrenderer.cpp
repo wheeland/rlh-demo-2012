@@ -1,5 +1,5 @@
 #include "terrainrenderer.h"
-#include "util/math.h"
+#include "TerrainUtil/mathutil.h"
 
 
 // uniform names

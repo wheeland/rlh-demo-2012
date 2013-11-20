@@ -1,8 +1,8 @@
 #include "terrain.h"
-#include "util/workerthread.h"
-#include "util/math.h"
-#include "util/array2d.h"
-#include "util/sdnoise1234.h"
+#include "TerrainUtil/workerthread.h"
+#include "TerrainUtil/mathutil.h"
+#include "TerrainUtil/array2d.h"
+#include "TerrainUtil/sdnoise1234.h"
 
 #include <cmath>
 #include <cstring>
@@ -154,7 +154,7 @@ Terrain::Terrain(HeightMap *hm, float texScale)
 	Texture *tex[SURFACE_COUNT];
 	Bitmap *intMap[SURFACE_COUNT];
 	for (unsigned int i = 0; i < SURFACE_COUNT; i++) {
-		tex[i] = TextureManager::instance()->loadTexture(std::string("data/") + texNames[i]);
+		tex[i] = TextureManager::instance()->loadTexture(std::string("data/GenTerrain/") + texNames[i]);
 		tex[i]->setWrapMode(Texture::REPEAT);
 		intMap[i] = new Bitmap(1024,1024,1);
 	}

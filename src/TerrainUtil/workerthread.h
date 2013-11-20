@@ -2,8 +2,8 @@
 #define __WORKERTHREAD_H__
 
 
-#include "job.h"
-#include <util/syncqueue.h>
+#include "TerrainUtil/job.h"
+#include "TerrainUtil/syncqueue.h"
 
 #include <SDL/SDL.h>
 #include <SDL/SDL_thread.h>

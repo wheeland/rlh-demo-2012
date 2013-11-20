@@ -16,7 +16,7 @@
 #include "terrain/terrain.h"
 #include "osg/terraindrawable.h"
 #include "osg/osgtexture.h"
-#include "osg/FlyManipulator.h"
+#include "OsgUtil/FlyManipulator.h"
 
 
 //
@@ -52,11 +52,11 @@ class TerrainScene : public osg::Geode {
 			printf("diamonSquare() ... "); fflush(stdout);
 			hm = Terrain::HeightMap::diamondSquare(size, seed, size/2.0, h);
 			printf("scale(0,1) ... "); fflush(stdout);
-			hm->scale(0,1);
+			hm->scale(1,3.5);
 			printf("flatten() ... "); fflush(stdout);
-			hm->flatten(size/2,size/2,size/3.5,size/1.8);
+			hm->flatten(size/2,size/2,size*0.2,size*0.5);
 			printf("scale(0,%d) ... ", (int)(size/8.0*h*h)); fflush(stdout);
-			hm->scale(0,size/6.0*h);
+			hm->scale(-size/18.0*h,size/9.0*h);
 			printf("blur() ... "); fflush(stdout);
 //			hm->blur(5);
 //			hm->blur(10);
@@ -64,6 +64,7 @@ class TerrainScene : public osg::Geode {
 			
 			// create terrain + drawable
 			terrain = new Terrain::Terrain(hm, size/1500.0f);
+			terrain->erode(2);
 			drawable = new Terrain::TerrainDrawable(terrain);
 			setWireframe(false);
 			
@@ -81,8 +82,8 @@ class TerrainScene : public osg::Geode {
 			
 			// water shaders
 			osg::Program *waterProgram = new osg::Program();
-			waterProgram->addShader(osg::Shader::readShaderFile(osg::Shader::VERTEX, "data/water.vert"));
-			waterProgram->addShader(osg::Shader::readShaderFile(osg::Shader::FRAGMENT, "data/water.frag"));
+			waterProgram->addShader(osg::Shader::readShaderFile(osg::Shader::VERTEX, "data/GenTerrain/water.vert"));
+			waterProgram->addShader(osg::Shader::readShaderFile(osg::Shader::FRAGMENT, "data/GenTerrain/water.frag"));
 			waterStateSet->setAttributeAndModes(waterProgram);
 			
 			// water uniforms
@@ -116,7 +117,12 @@ class TerrainScene : public osg::Geode {
 			drawable->getRenderer()->setLowestChunkSize(lcs * Terrain::GeometryChunk::SIZE);
 			return lcs;
 		};
+		
+		float height(float x, float y) {
+			return terrain->getHeightMap()->heightAt(x, y);
+		}
 };
+
 
 
 
@@ -127,7 +133,20 @@ class EventHandler : public osgGA::GUIEventHandler {
 		int size;
 		float h;
 		float lowestChunkSize;
+		float waterHeight;
 		FlyManipulator *fm;
+		
+		struct SpeedUpdater : public FlyManipulator::SpeedUpdater {
+			EventHandler *handler;
+			
+			virtual float updateSpeed(const osg::Vec3f &position, float currSpeed) {
+				float h = handler->currScene->height(position.x(), position.y());
+				float relH = position.z() - h;
+				return 1.0 + relH / handler->size * 60;
+			}
+		};
+		
+		SpeedUpdater _updater;
 		
 	public:
 		EventHandler(osg::Group *r, TerrainScene *s, FlyManipulator *m)
@@ -137,7 +156,11 @@ class EventHandler : public osgGA::GUIEventHandler {
 			, h(1.0)
 			, lowestChunkSize(1.0f)
 			, fm(m)
-		{};
+			, waterHeight(currScene->waterHeight())
+		{
+			_updater.handler = this;
+			fm->setSpeedUpdater(&_updater);
+		};
 		
 		virtual bool handle(const osgGA::GUIEventAdapter &ea, osgGA::GUIActionAdapter &aa) {
 			if (ea.getEventType() != osgGA::GUIEventAdapter::KEYUP)
@@ -147,8 +170,8 @@ class EventHandler : public osgGA::GUIEventHandler {
 				case 'x': currScene->setWireframe(!currScene->wireframe()); break;
 				case '+': printf("Terrain Size: %d\n", size *= 2); break;
 				case '-': printf("Terrain Size: %d\n", size /= 2); break;
-				case 'o': currScene->setWaterHeight(currScene->waterHeight()+size/1500.0); break;
-				case 'l': currScene->setWaterHeight(currScene->waterHeight()-size/1500.0); break;
+				case 'o': currScene->setWaterHeight(waterHeight += size/1500.0); break;
+				case 'l': currScene->setWaterHeight(waterHeight -= size/1500.0); break;
 				case 'i': printf("h = %g\n", h += 0.1); break;
 				case 'k': printf("h = %g\n", h -= 0.1); break;
 				case 'u': printf("heightfactor = %g\n", currScene->mulTerrainHeight(1.05)); break;
@@ -160,6 +183,7 @@ class EventHandler : public osgGA::GUIEventHandler {
 						root->removeChild(currScene.get());
 						currScene = new TerrainScene(size, h);
 						currScene->setLcs(lowestChunkSize);
+						currScene->setWaterHeight(waterHeight);
 						root->addChild(currScene.get());
 						fm->setSpeed(size/5.0);
 						break;
@@ -179,7 +203,7 @@ int main (int argc, char const* argv[])
 	
 	// set texture manager + shader paths
 	TextureManager::setTextureManager(new OsgTextureManager());
-    Terrain::TerrainDrawable::setShaderSource("data/terrain.frag", "data/terrain.vert");
+    Terrain::TerrainDrawable::setShaderSource("data/GenTerrain/terrain.frag", "data/GenTerrain/terrain.vert");
 	
 	// create terrain scene
 	TerrainScene *ts = new TerrainScene(256, 1.0);
@@ -195,7 +219,7 @@ int main (int argc, char const* argv[])
     frontView->addEventHandler(new osgViewer::StatsHandler);
 	frontView->addEventHandler(new osgViewer::ScreenCaptureHandler);
 
-	FlyManipulator *fm = new FlyManipulator(20);
+	FlyManipulator *fm = new FlyManipulator(20, osg::Vec3f(0, 0, 128));
 	frontView->setCameraManipulator(fm);
 	
 	// set terrain data
