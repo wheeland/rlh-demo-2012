@@ -35,4 +35,9 @@ float fmax(float a, float b, float c) {
 	return (a > b) ? ((a > c) ? a : c) : ((b > c) ? b : c);
 }
 
+float smoothstep(float t, float edge0, float edge1) {
+	float x = fclamp((t - edge0) / (edge1 - edge0), 0.0f, 1.0f);
+	return x * x * (3.0f - 2.0f * x);
+}
+
 }

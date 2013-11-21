@@ -48,23 +48,20 @@ class TerrainScene : public osg::Geode {
 			Terrain::HeightMap *hm;
 			
 			// create heightmap
+/*
 			printf("Creating new terrain(%dx%d): seed=%d ... ", size, size, seed); fflush(stdout);
-			printf("diamonSquare() ... "); fflush(stdout);
 			hm = Terrain::HeightMap::diamondSquare(size, seed, size/2.0, h);
-			printf("scale(0,1) ... "); fflush(stdout);
 			hm->scale(1,3.5);
-			printf("flatten() ... "); fflush(stdout);
 			hm->flatten(size/2,size/2,size*0.2,size*0.5);
-			printf("scale(0,%d) ... ", (int)(size/8.0*h*h)); fflush(stdout);
 			hm->scale(-size/18.0*h,size/9.0*h);
-			printf("blur() ... "); fflush(stdout);
 //			hm->blur(5);
-//			hm->blur(10);
 			printf("done!\n");
+*/
+			hm = Terrain::HeightMap::fromNoise(size, seed);
 			
 			// create terrain + drawable
 			terrain = new Terrain::Terrain(hm, size/1500.0f);
-			terrain->erode(2);
+//			terrain->erode(2);
 			drawable = new Terrain::TerrainDrawable(terrain);
 			setWireframe(false);
 			
@@ -93,7 +90,7 @@ class TerrainScene : public osg::Geode {
 			setUpdateCallback(new UpdateCallback(waterStateSet->getOrCreateUniform("time", osg::Uniform::FLOAT)));
 			
 			addDrawable(drawable);
-			addDrawable(geom);
+//			addDrawable(geom);
 		}
 		
 		~TerrainScene() {
@@ -142,7 +139,7 @@ class EventHandler : public osgGA::GUIEventHandler {
 			virtual float updateSpeed(const osg::Vec3f &position, float currSpeed) {
 				float h = handler->currScene->height(position.x(), position.y());
 				float relH = position.z() - h;
-				return 1.0 + relH / handler->size * 60;
+				return 1.0 + relH / handler->size * 120;
 			}
 		};
 		
@@ -180,10 +177,12 @@ class EventHandler : public osgGA::GUIEventHandler {
 				case 'h': printf("lcs = %g\n", currScene->setLcs(lowestChunkSize *= 2)); break;
 				case 'n': 
 					{
+						bool wframe = currScene->wireframe();
 						root->removeChild(currScene.get());
 						currScene = new TerrainScene(size, h);
 						currScene->setLcs(lowestChunkSize);
 						currScene->setWaterHeight(waterHeight);
+						currScene->setWireframe(wframe);
 						root->addChild(currScene.get());
 						fm->setSpeed(size/5.0);
 						break;

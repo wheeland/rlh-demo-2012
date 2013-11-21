@@ -60,7 +60,7 @@ class HeightMap {
 		float ruggedAt(float x, float y) const;
 		
 		static HeightMap *diamondSquare(int size, unsigned int seed, float heightScale, float h);
-		static HeightMap *fromNoise(int size, float phases, float seed, float maxHeight = 1.0);
+		static HeightMap *fromNoise(int size, unsigned int seed);
 	
 		void flatten(float x, float y, float r1, float r2);
 		void scale(float low, float high);

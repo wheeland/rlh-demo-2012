@@ -20,6 +20,7 @@ varying vec2 terrainPosition;
 varying vec2 terrainRelPosition;
 varying vec3 terrainNormal;
 varying vec2 positionInChunk;
+varying float terrainHeight;
 
 
 void main()
@@ -91,6 +92,12 @@ void main()
 	float illumination = (0.5 + 0.5*terrainNormal.z);
 	float prec = texture2D(precipitationMap, terrainRelPosition).r;
 	
-	gl_FragColor = vec4(color.rgb * illumination, 1.0);
+
+	if (terrainHeight < 0.0)
+		gl_FragColor = vec4(0.1, 0.15, 0.5, 1.0);
+	else	
+		gl_FragColor = vec4(color.rgb * illumination, 1.0);
 //	gl_FragColor = vec4(mix(vec3(1,0,0), vec3(0,1,0), prec) * illumination, 1.0);
+
+	
 }

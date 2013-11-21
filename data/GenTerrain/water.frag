@@ -163,5 +163,5 @@ void main() {
 	
 	vec3 color = clamp((0.5 + 1.5*noise)*waterColor, 0.0, 1.0);
 	
-	gl_FragColor = vec4(color, 1.0);
+	gl_FragColor = vec4(waterColor, 1.0);
 }

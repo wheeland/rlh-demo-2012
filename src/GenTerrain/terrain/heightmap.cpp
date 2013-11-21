@@ -10,6 +10,12 @@
 #include <cstdio>
 
 
+static float getNoise(float x, float y, float factor, int seed, float ofs = 0.0f, bool normed = false) {
+	float result = sdnoise3(ofs + x * factor, ofs + y * factor, seed, 0, 0, 0);
+	return normed ? (0.5f + 0.5f * result) : result;
+}
+
+
 namespace Terrain {
 
 
@@ -559,22 +565,94 @@ HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightSca
 	return result;
 }
 
-HeightMap *HeightMap::fromNoise(int size, float phases, float seed, float maxHeight) {
+HeightMap *HeightMap::fromNoise(int size, unsigned int seed) {
 	if (!MathUtil::isPowerOf2(size) || (size==1)) {
 		return NULL;
 	}
 	
 	HeightMap *result = new HeightMap(size, size);
 	float *data = result->data;
-	float mul = phases / size;
+	
+	//
+	// PARAMETERS
+	//
+	float mountainRegionPeriod = 2.5;		// roundabout, bigger: smaller periods
+	float mountainRegionThreshold = 0.5;	// what is a mountain region? bigger: less, smaller regions
+	float relMountainPeriod = 7.0;			// relative to mountain region period
+	float baseHeight = 0.03*size;			// base level within land-mass
+	float hillHeight = 0.01*size;			// height of hills
+	float mountainHeight = 0.06*size;
+	
+	//
+	// RANDOMIZED PARAMETERS
+	//
+	int islandBumps = 2 + ((unsigned int) seed % 4);
+	
+	//
+	// DERIVED PARAMETERS
+	//
+	float mtPeriod = mountainRegionPeriod * relMountainPeriod;
+	float hillPeriod = mountainRegionPeriod * 6.0;
 	
 	for (int i = 0; i <= size; i++) {
 		for (int j = 0; j <= size; j++) {
-			data[i + j*(size+1)] = sdnoise3(i*mul, j*mul, seed, 0, 0, 0) * maxHeight;
+			float x = (float) (size - 2*i) / (float) size;
+			float y = (float) (size - 2*j) / (float) size;
+			float value = 0.0f;
+			
+			// radius of the main island at this angle - needs TODO
+			float angle = atan2(x, y);
+			float radius = sqrt(x*x + y*y);
+			float islandRadius = 0.8 + 0.2 * sin(angle * islandBumps + cos((islandBumps+3)*angle));
+			
+			// calc how far inside the land this point is
+			float landness = 0.5 - 1.2*MathUtil::smoothstep(radius / islandRadius);
+			landness += 0.5*getNoise(x, y, 5.0, seed, 1234.0, true);
+			// normalize smoothly to [-1,1]
+			landness = MathUtil::smoothstep(landness, -0.5, 0.5);
+			landness = 2.0*landness - 1.0;
+			
+			// derive base height from this, and from radius
+			value = baseHeight * landness;
+			if (landness > 0.0f)
+				value *= exp(-radius*radius*10);
+			
+			// if we are on the land, or at least very close to the shore,
+			// we may add some mountains
+			if (landness > -0.25) {
+				// this means that there CAN be a mountain-range
+				float potentialForMts = MathUtil::smoothstep(
+						getNoise(x, y, mountainRegionPeriod, seed, 0.0, true), 
+						mountainRegionThreshold, 1.0);
+			
+				// how the actual mountain looks like:
+				float relMountain = getNoise(x, y, mtPeriod, seed, 5.0, true);
+				float actualMountain = 0.3 + 0.7*sqrt(relMountain);
+
+				// spikes - especially spike the high mountain regions and centers of regions
+				float spikes = 0.2*getNoise(x, y, mtPeriod*3.0, seed)
+							 + 0.1*getNoise(x, y, mtPeriod*5.0, seed);
+			
+				// final mountain elevation
+				float mountains = potentialForMts * (potentialForMts * spikes + actualMountain);
+			
+				// add mountains
+				value += landness * mountainHeight * mountains;
+				
+				// if we have few or no mountains, we should add some hills at least
+				float hilliness = 0.4 + 0.6*getNoise(x+5, y, mountainRegionPeriod, seed, 3.141592, true);
+				float hillFactor = hilliness * landness * hillHeight * (1.0f-potentialForMts);
+				
+				// add hills
+				value += hillFactor * getNoise(x+5, y+5, hillPeriod, seed, 0, true);
+			}
+			
+			data[i + j*(size+1)] = value;
 		}
 	}
 	
 	result->applyModifier(modNothing, 0);
+	
 	return result;
 }
 
