@@ -1,7 +1,11 @@
 #ifndef __TERRAIN_LIB_HEIGHTMAP_H__
 #define __TERRAIN_LIB_HEIGHTMAP_H__
 
-namespace TerrainLib {
+
+#include "RlhUtil/vec3.h"
+
+
+namespace Terrain {
 
 
 /**
@@ -10,12 +14,12 @@ namespace TerrainLib {
 class HeightMap
 {
 	public:
-		float heightAt(float x, float y) = 0;
-		float heightAndNormalAt(float x, float y, float &nx, float &ny, float &nz) = 0;
+		virtual float heightAt(float x, float y, RlhUtil::Vec3 *normal) const = 0;
 		
-		float minHeight() = 0;
-		float maxHeight() = 0;
-}
+		virtual float minHeight() const = 0;
+		virtual float maxHeight() const = 0;
+		virtual float size() const = 0;
+};
 
 
 }

@@ -23,12 +23,25 @@ class Array2D {
 		};
 		
 		void copyFrom(const Array2D &other) {
-			for (int i = 0; i < _s * _t; i++)
+			for (unsigned int i = 0; i < _s * _t; i++)
 				_data[i] = other._data[i];
 		};
 		
 		// internal for at(x,y)..
 		T* getAt(unsigned int s, unsigned int t) {
+			if (_clampCoords) {
+				if (s >= _s) s = _s-1;
+				if (t >= _t) t = _t-1;
+			}
+			else if (!valid(s, t)) {
+				return &_invalidData;
+			}
+			
+			return &_data[s + t*_s];
+		};
+		
+		// internal for at(x,y)..
+		const T* getAt(unsigned int s, unsigned int t) const {
 			if (_clampCoords) {
 				if (s >= _s) s = _s-1;
 				if (t >= _t) t = _t-1;
@@ -65,6 +78,7 @@ class Array2D {
 		const Array2D& operator=(const Array2D& other) {
 			resize(other._s, other._t);
 			copyFrom(other);
+			return *this;
 		};
 		
 		// fill with const value
@@ -86,6 +100,21 @@ class Array2D {
 		// access
 		inline T& at(unsigned int s, unsigned int t) {
 			return *getAt(s, t);
+		};
+		
+		// const access
+		inline const T& operator()(unsigned int s, unsigned int t) const {
+			return *getAt(s, t);
+		};
+		
+		// access
+		inline T& operator()(unsigned int s, unsigned int t) {
+			return *getAt(s, t);
+		};
+		
+		// raw access
+		inline T* data() {
+			return _data;
 		};
 		
 		// size getters
