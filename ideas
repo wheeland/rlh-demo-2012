@@ -1,0 +1,56 @@
+überlegungen zum ziel der makro- wie mikro-generierten welt / insel.
+
+auf makro-ebene muss eine insel bzw. ein planet mit kontinenten geschaffen werden,
+der realistisch aussieht, das ist, insbesondere für insel nicht sonderlich schwer.
+für die makro-ebene ist es weiterhin nicht relevant, ob die daten vor dem start
+des programms/levels generiert und post-processed werden, oder aus seeds on-the-fly
+generiert werden, da die datenmengen für die makro-struktur nicht groß sind. 
+hier können also erosion oder ähnliche effekte mit einbezogen werden. auf grundlage
+dieser daten kann eine genaue berechnung des klimas erfolgen
+
+makro:
+	* grobe heightmap
+	* unterteilung meer/land
+	* klimazonen
+
+klimazonen müssen nicht absolut, sondern können fließend sein.
+dafür bietet es sich an, eine polygon-basierte repräsentation der makro-struktur zu haben. so kann jedes
+polygon einzeln gerendert werden mit ensprechendem LOD.
+
+die mikro-verfeinerungen müssen on-the-fly generiert werden, da der aufwand für 
+große karten (e.g. planeten) zu groß ist, um sie a) im memory zu halten und überhaupt
+b) zu generieren. das heißt für mikro-struktur brauchen wir deterministische 
+generierungsverfahren, die idealerweise kontextunabhängig funktionieren.
+
+um die erosion oder wie-auch-immer finetuning aussieht, in einem polygon/quadtree-node 
+zu berechnen, sollte ich also am besten unabhängig sein von den angrenzenden, evtl.
+weniger stark detaillierten tiles. hier bieten sich also an
+	* noise natürlich
+	* seed-basiertes setzen von "special spots" wie bäumen, ruinen, felsen, etc.
+	* diese special-spots können auch modifikationen des terrains sein
+	* das wäre auch hierarchisch möglich und nicht nur auf unterer ebene,
+	  also beispiel auf zweitgenauestem leven manifestiert sich random-mäßig
+	  eine felswand, um höhenunterschiede zu begleichen. in den detaillierteren
+	  levels wird dieses feature berücksichtigt.
+	* also -> nachdenken darüber, wie diese features definiert sein können, 
+	  und wie sie sich in die detaillierteren schichten vererben
+	* evtl. in heightfield-berechnung einbinden, also bsp.:
+	    heightAt(x,y) {
+	      h = interpolatedHeightInCurrentPolygon(polygon, x, y)
+	      for (Feature f : top-to-bottom features in polygon)
+	        h = f.adjust(h)
+	      return h
+	    }
+	* das rendering der features, bzw. auch die genaue ausgestaltung
+	  (z.b. ruggedness, anzahl bäume, ..) ist natürlich abhängig von biome
+	* anzahl konkreter features evtl. für jeden kontinent/insel/welt vorgegeben (random in intervall)
+	  die einzelnen tiles ziehen dann nummern, ob sie eines der features realisieren
+
+konkrete steps / ideas:
+	- kleine projekte machen! und gucken was passiert
+	- bei erosionsalgorithmus dichte des terrains als noise-textur bereithalten,
+	  erosion findet nur statt, wenn erosionspotential größer ist als dichte
+	- bei rein dynamisch generierten landschaften, oder teils dynamisch generierten details:
+	  eigenschaften des bodens durch noise bestimmen, wie z.b. "bergigkeit" oder
+	  "erosion". diese werte dann als multiplikator nutzten, um terrain zu verfeinern
+

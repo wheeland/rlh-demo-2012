@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <iostream>
 #include <osgViewer/CompositeViewer>
 #include <osgViewer/ViewerEventHandlers>
 #include <osgViewer/CompositeViewer>
@@ -22,10 +23,19 @@ int main (int argc, char const* argv[])
     ShapeDrawable *sd = new ShapeDrawable(new Sphere(Vec3(0, 0, 0), 1), th);
     geode->addDrawable(sd);
     
+    std::string shaderDir = "data/WobbleShaders/";
+    std::string shaderName = "wobble";
+
+    // check args
+    if (argc > 1)
+    	shaderName = argv[1];
+    
+    std::cout << "Using " << shaderDir << shaderName << ".*\n";
+    
     // create shader
     Program *program = new Program();
-    program->addShader(Shader::readShaderFile(Shader::VERTEX, "shaders/sphere.vert"));
-    program->addShader(Shader::readShaderFile(Shader::FRAGMENT, "shaders/sphere.frag"));
+    program->addShader(Shader::readShaderFile(Shader::VERTEX, shaderDir + shaderName + ".vert"));
+    program->addShader(Shader::readShaderFile(Shader::FRAGMENT, shaderDir + shaderName + ".frag"));
     geode->getOrCreateStateSet()->setAttributeAndModes(program);
     
     // set uniforms
@@ -36,7 +46,7 @@ int main (int argc, char const* argv[])
     ss->getOrCreateUniform("shininess", Uniform::FLOAT)->set(15.0f);
     
     ss->getOrCreateUniform("minRadius", Uniform::FLOAT)->set(0.7f);
-    ss->getOrCreateUniform("maxRadius", Uniform::FLOAT)->set(0.9f);
+    ss->getOrCreateUniform("maxRadius", Uniform::FLOAT)->set(1.0f);
     
     Group *root = new Group();
     root->addChild(geode);
