@@ -12,7 +12,7 @@ class Terrain;
 #include "heightmap.h"
 #include "chunkdb.h"
 #include "renderbackend.h"
-#include "TerrainUtil/workerthread.h"
+#include "RlhUtil/workerthread.h"
 #include "bitmap.h"
 
 #include <vector>
@@ -37,9 +37,9 @@ class Terrain {
 		ChunkDB<GeometryChunk> *_geometryChunkDB;
 		ChunkDB<SurfaceChunk> *_surfaceChunkDB;
 	
-		std::vector<WorkerThread*> workerThreads;
-		JobQueue chunkJobsToDo;
-		JobQueue chunkJobsDone;
+		std::vector<RlhUtil::WorkerThread*> workerThreads;
+		RlhUtil::JobQueue chunkJobsToDo;
+		RlhUtil::JobQueue chunkJobsDone;
 		
 	public:
 		Terrain(HeightMap *hm, float texScale = 1.0f);

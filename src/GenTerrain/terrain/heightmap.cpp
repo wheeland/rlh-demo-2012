@@ -1,9 +1,9 @@
 #include "heightmap.h"
 
-#include "TerrainUtil/mathutil.h"
-#include "TerrainUtil/random.h"
-#include "TerrainUtil/sdnoise1234.h"
-#include "TerrainUtil/array2d.h"
+#include "RlhUtil/mathutil.h"
+#include "RlhUtil/random.h"
+#include "RlhUtil/sdnoise1234.h"
+#include "RlhUtil/array2d.h"
 
 #include <cmath>
 #include <cfloat>
@@ -106,7 +106,7 @@ struct FlattenParams {
 
 void HeightMap::modFlatten(float &height, int x, int y, void *params) {
 	FlattenParams *info = (FlattenParams*) params;
-	float dist = MathUtil::fdist(x, y, info->x, info->y);
+	float dist = MathUtil::dist((float)x, (float)y, info->x, info->y);
 	
 	if (dist < info->radius1)
 		return;
@@ -216,10 +216,10 @@ void HeightMap::blur(int radius) {
 
 
 void HeightMap::erode(const ErosionParameters &params, unsigned int iterations) {
-	Array2D<float> kR(_size+1, _size+1);
-	Array2D<float> kS(_size+1, _size+1);
-	Array2D<float> kE(_size+1, _size+1);
-	Array2D<float> kC(_size+1, _size+1);
+	RlhUtil::Array2D<float> kR(_size+1, _size+1);
+	RlhUtil::Array2D<float> kS(_size+1, _size+1);
+	RlhUtil::Array2D<float> kE(_size+1, _size+1);
+	RlhUtil::Array2D<float> kC(_size+1, _size+1);
 	
 	// fill 2D arrays with given values
 	for (unsigned int i = 0; i <= _size; i++) {
@@ -232,12 +232,12 @@ void HeightMap::erode(const ErosionParameters &params, unsigned int iterations) 
 	}
 	
 	// water and sediment maps for each cell
-	Array2D<float> water(_size+1, _size+1, 0.0f);
-	Array2D<float> sediment(_size+1, _size+1, 0.0f);
+	RlhUtil::Array2D<float> water(_size+1, _size+1, 0.0f);
+	RlhUtil::Array2D<float> sediment(_size+1, _size+1, 0.0f);
 	
 	// delta for each iteration
-	Array2D<float> dWater(_size+1, _size+1, 0.0f);
-	Array2D<float> dSediment(_size+1, _size+1, 0.0f);
+	RlhUtil::Array2D<float> dWater(_size+1, _size+1, 0.0f);
+	RlhUtil::Array2D<float> dSediment(_size+1, _size+1, 0.0f);
 	
 	while (iterations--) {
 		// add water, erode terrain (create sediment)
@@ -501,7 +501,7 @@ static float avgSquareVals (int i, int j, int stride, int size, float *fa) {
 
 
 HeightMap *HeightMap::diamondSquare(int size, unsigned int seed, float heightScale, float h) {
-	Random random(seed);
+	RlhUtil::Random random(seed);
 	int	i, j;
 	int	stride;
 	int	oddline;
@@ -576,9 +576,9 @@ HeightMap *HeightMap::fromNoise(int size, unsigned int seed) {
 	//
 	// PARAMETERS
 	//
-	float mountainRegionPeriod = 2.5;		// roundabout, bigger: smaller periods
+	float mountainRegionPeriod = 1.5;		// roundabout, bigger: smaller periods
 	float mountainRegionThreshold = 0.5;	// what is a mountain region? bigger: less, smaller regions
-	float relMountainPeriod = 7.0;			// relative to mountain region period
+	float relMountainPeriod = 12.0;			// relative to mountain region period
 	float baseHeight = 0.03*size;			// base level within land-mass
 	float hillHeight = 0.01*size;			// height of hills
 	float mountainHeight = 0.06*size;
@@ -609,7 +609,7 @@ HeightMap *HeightMap::fromNoise(int size, unsigned int seed) {
 			float landness = 0.5 - 1.2*MathUtil::smoothstep(radius / islandRadius);
 			landness += 0.5*getNoise(x, y, 5.0, seed, 1234.0, true);
 			// normalize smoothly to [-1,1]
-			landness = MathUtil::smoothstep(landness, -0.5, 0.5);
+			landness = MathUtil::smoothstep(landness, -0.5f, 0.5f);
 			landness = 2.0*landness - 1.0;
 			
 			// derive base height from this, and from radius
@@ -623,7 +623,7 @@ HeightMap *HeightMap::fromNoise(int size, unsigned int seed) {
 				// this means that there CAN be a mountain-range
 				float potentialForMts = MathUtil::smoothstep(
 						getNoise(x, y, mountainRegionPeriod, seed, 0.0, true), 
-						mountainRegionThreshold, 1.0);
+						mountainRegionThreshold, 1.0f);
 			
 				// how the actual mountain looks like:
 				float relMountain = getNoise(x, y, mtPeriod, seed, 5.0, true);

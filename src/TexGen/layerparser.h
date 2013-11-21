@@ -24,7 +24,7 @@ class LayerParser {
 		std::string args;
 		int argPos;
 		
-		Random *random;
+		RlhUtil::Random *random;
 		bool ownsRandom;
 		
 		bool wasError;
@@ -90,8 +90,8 @@ class LayerParser {
 		};
 	
 	public:
-		LayerParser(const std::string &_str, Random *r = 0)
-			: str(_str), random(r ? r : new Random(time(0))), ownsRandom(r == 0), wasError(false), pos(0)
+		LayerParser(const std::string &_str, RlhUtil::Random *r = 0)
+			: str(_str), random(r ? r : new RlhUtil::Random(time(0))), ownsRandom(r == 0), wasError(false), pos(0)
 		{};
 		
 		~LayerParser() {

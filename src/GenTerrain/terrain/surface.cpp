@@ -1,5 +1,5 @@
 #include "surface.h"
-#include "TerrainUtil/mathutil.h"
+#include "RlhUtil/mathutil.h"
 
 
 namespace Terrain {

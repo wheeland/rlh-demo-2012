@@ -24,7 +24,7 @@ set(CMAKE_BINARY_DIR "${CMAKE_BINARY_DIR}/bin")
 include_directories(".")
 
 # add sub-projects
-add_subdirectory(TerrainUtil)
+add_subdirectory(RlhUtil)
 add_subdirectory(OsgUtil)
 add_subdirectory(GenTerrain)
 add_subdirectory(TexGen)

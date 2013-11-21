@@ -1,9 +1,12 @@
-#include "TerrainUtil/random.h"
+#include "RlhUtil/random.h"
 #include <climits>
 
 
 #define A 1103515245
 #define C 12345
+
+
+namespace RlhUtil {
 
 
 Random::Random(int seed) {
@@ -35,4 +38,6 @@ float Random::getFloat(float min, float max) {
 void Random::skip(int n) {
 	while (n-- > 0)
 		generateNext();
+}
+
 }

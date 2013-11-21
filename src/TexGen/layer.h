@@ -3,7 +3,7 @@
 
 #include <cmath>
 
-#include "TerrainUtil/random.h"
+#include "RlhUtil/random.h"
 
 namespace TexGen {
 
@@ -68,9 +68,9 @@ class Layer {
 			for (int i = 0; i < Size*Size; i++) _data[i] = value;
 		};
 		
-		Layer& fillRand(Random &r) { return fillRand(r, 0, TypeTraits<Type>::max()); };
+		Layer& fillRand(RlhUtil::Random &r) { return fillRand(r, 0, TypeTraits<Type>::max()); };
 		
-		Layer& fillRand(Random &r, Type min, Type max) {
+		Layer& fillRand(RlhUtil::Random &r, Type min, Type max) {
 			for (int i = 0; i < Size*Size; i++) {
 				_data[i] = TypeTraits<Type>::rand(r, min, max);
 			}

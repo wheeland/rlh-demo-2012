@@ -17,5 +17,5 @@ set(sources
 add_executable(TexGen ${sources})
 target_link_libraries(TexGen
     ${OPENSCENEGRAPH_LIBRARIES}
-    TerrainUtil
+    RlhUtil
 )

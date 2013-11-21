@@ -1,15 +1,13 @@
 #include "terrain.h"
-#include "TerrainUtil/workerthread.h"
-#include "TerrainUtil/mathutil.h"
-#include "TerrainUtil/array2d.h"
-#include "TerrainUtil/sdnoise1234.h"
+#include "RlhUtil/workerthread.h"
+#include "RlhUtil/mathutil.h"
+#include "RlhUtil/array2d.h"
+#include "RlhUtil/sdnoise1234.h"
 
 #include <cmath>
 #include <cstring>
 #include <cstdlib>
 
-
-using MathUtil::fclamp;
 
 
 namespace Terrain {
@@ -27,12 +25,12 @@ struct Tile {
 		height = relHeight;
 		steep = normal.z;
 
-		sand = fclamp((4.0-5.0*height), 0, 1) * fclamp(1.3-4*(1-steep), 0, 1);
-		grass = fclamp(1.1-2.5*(1-steep), 0, 1)
-				* fclamp(1.0 - ((height-0.45)*(height-0.45)*8), 0, 1);
+		sand = MathUtil::clamp((4.0-5.0*height), 0.0, 1.0) * MathUtil::clamp(1.3-4*(1-steep), 0.0, 1.0);
+		grass = MathUtil::clamp(1.1-2.5*(1-steep), 0.0, 1.0)
+				* MathUtil::clamp(1.0 - ((height-0.45)*(height-0.45)*8), 0.0, 1.0);
 		vegetation = (grass > 0.5) ? (grass*steep*steep) : 0.0;
 	
-		snow = fclamp((relHeight-0.8)*8*steep*steep*steep, 0, 1);
+		snow = MathUtil::clamp((relHeight-0.8)*8*steep*steep*steep, 0.0, 1.0);
 	};
 };
 
@@ -73,7 +71,7 @@ void Terrain::buildPrecipitationMap(unsigned int size, float loss, float waterHe
 				unsigned int lower = (j < size-1) ? (j+1) : (size-1);
 				
 				// adjust to neighboring humidity
-				float aimVal = MathUtil::fmax(rainFront[j], rainFront[upper], rainFront[lower]);
+				float aimVal = MathUtil::max(rainFront[j], rainFront[upper], rainFront[lower]);
 				swapArray[j] = (aimVal + rainFront[j]) / 2.0f;
 				
 				// calculate loss
@@ -82,7 +80,7 @@ void Terrain::buildPrecipitationMap(unsigned int size, float loss, float waterHe
 					float relheight = (height - cloudBlockHeight) / (heightMap->maxHeight() - cloudBlockHeight);
 					loss *= relheight * 5.0f;
 				}
-				swapArray[j] = fclamp(swapArray[j] - loss, 0.0f, 1.0f);
+				swapArray[j] = MathUtil::clamp(swapArray[j] - loss, 0.0f, 1.0f);
 			}
 		}
 		
@@ -109,9 +107,9 @@ void Terrain::buildPrecipitationMap(unsigned int size, float loss, float waterHe
 				unsigned int lower = (j < size-1) ? (j+1) : (size-1);
 				
 				// adjust to neighboring humidity
-				float aimVal = MathUtil::fmax(rainFront[j], rainFront[upper], rainFront[lower]);
+				float aimVal = MathUtil::max(rainFront[j], rainFront[upper], rainFront[lower]);
 				swapArray[j] = (aimVal + rainFront[j]) / 2.0f;
-				swapArray[j] = fclamp(rainFront[j] - revloss*4.0f, 0.0f, 1.0f);
+				swapArray[j] = MathUtil::clamp(rainFront[j] - revloss*4.0f, 0.0f, 1.0f);
 			}
 		}
 		
@@ -131,10 +129,10 @@ Terrain::Terrain(HeightMap *hm, float texScale)
 	_surfaceChunkDB = new ChunkDB<SurfaceChunk>(this, generateSurfaceChunk, &chunkJobsToDo, 2);
 	
 	// create worker thread to process chunk requests in ChunkDB's
-	workerThreads.push_back(new WorkerThread(chunkJobsToDo, chunkJobsDone));
+	workerThreads.push_back(new RlhUtil::WorkerThread(chunkJobsToDo, chunkJobsDone));
 	
 	// create Tiles
-	Array2D<Tile> tiles(1024, 1024);
+	RlhUtil::Array2D<Tile> tiles(1024, 1024);
 	for (unsigned int i = 0; i < tiles.s(); i++) {
 		for (unsigned int j = 0; j < tiles.t(); j++) {
 			Vec3 normal;
@@ -211,7 +209,7 @@ SurfaceChunk *Terrain::generateSurfaceChunk(const Terrain *t, const ChunkKey &ke
 
 
 void Terrain::checkFinishedJobs() {
-	Job *job;
+	RlhUtil::Job *job;
 	
 	while (chunkJobsDone.tryGet(job))
 		job->done();

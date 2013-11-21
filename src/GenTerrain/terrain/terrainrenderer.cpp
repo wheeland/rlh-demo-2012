@@ -1,5 +1,5 @@
 #include "terrainrenderer.h"
-#include "TerrainUtil/mathutil.h"
+#include "RlhUtil/mathutil.h"
 
 
 // uniform names
@@ -112,10 +112,10 @@ void TerrainRenderer::traverse(TerrainRenderer::TerrainNode *node, RenderInfo *r
 	node->getAbsolutes((float) terrain->totalSize(), x, y, size);
 	
 	// check distance from viewer to this node
-	float nearx = MathUtil::fclamp(renderInfo->eye[0], x, x+size);
-	float neary = MathUtil::fclamp(renderInfo->eye[1], y, y+size);
+	float nearx = MathUtil::clamp(renderInfo->eye[0], x, x+size);
+	float neary = MathUtil::clamp(renderInfo->eye[1], y, y+size);
 	float nearz = terrain->getHeightMap()->heightAt(nearx, neary);
-	float dist = MathUtil::fdist(nearx, neary, nearz, renderInfo->eye[0], renderInfo->eye[1], renderInfo->eye[2]);
+	float dist = MathUtil::dist(nearx, neary, nearz, renderInfo->eye[0], renderInfo->eye[1], renderInfo->eye[2]);
 	
 	// should node be rendered directly?
 	float detail = size / (dist * GeometryChunk::SIZE);

@@ -8,7 +8,6 @@ set(LIBSOURCES
 	array2d.h
 	CMakeLists.txt
 	job.h
-	mathutil.cpp
 	mathutil.h
 	random.cpp
 	random.h
@@ -16,7 +15,10 @@ set(LIBSOURCES
 	sdnoise1234.h
 	syncqueue.h
 	workerthread.h
+	workerthread.cpp
 )
 
 # Create Library
-add_library(TerrainUtil SHARED ${LIBSOURCES})
+add_library(RlhUtil SHARED ${LIBSOURCES})
+
+target_link_libraries(RlhUtil ${SDL_LIBRARY})

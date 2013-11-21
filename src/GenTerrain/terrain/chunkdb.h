@@ -10,7 +10,7 @@ namespace Terrain {
 
 #include "chunk.h"
 #include "terrain.h"
-#include "TerrainUtil/job.h"
+#include "RlhUtil/job.h"
 #include <SDL/SDL.h>
 
 
@@ -27,7 +27,7 @@ class ChunkDB {
 		
 		// levelStep > 1: only give out chunks every X levels.
 		// e.g. for level 0,2,4...
-		ChunkDB(const Terrain *t, Generator gen, JobQueue *jq, int levelStep = 1)
+		ChunkDB(const Terrain *t, Generator gen, RlhUtil::JobQueue *jq, int levelStep = 1)
 			: terrain(t), generateChunk(gen), jobQueue(jq), _levelStep(levelStep) {
 		};
 			
@@ -79,7 +79,7 @@ class ChunkDB {
 	private:
 		const Terrain *terrain;
 		Generator generateChunk;
-		JobQueue *jobQueue;			// being worked on by external worker-threads
+		RlhUtil::JobQueue *jobQueue;			// being worked on by external worker-threads
 		int _levelStep;
 		
 		ChunkMap<ChunkType*> active;
@@ -94,7 +94,7 @@ class ChunkDB {
 		};
 		
 		// job to generate Chunk
-		class ChunkJob : public Job {
+		class ChunkJob : public RlhUtil::Job {
 			protected:
 				ChunkDB *chunkDB;
 				ChunkKey key;

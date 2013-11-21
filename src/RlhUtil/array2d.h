@@ -1,6 +1,9 @@
-#ifndef __TERRAIN_ARRAY2D_H__
-#define __TERRAIN_ARRAY2D_H__
+#ifndef __RLH_UTIL_2DARRAY_H__
+#define __RLH_UTIL_2DARRAY_H__
 
+
+namespace RlhUtil
+{
 
 template <class T>
 class Array2D {
@@ -90,6 +93,6 @@ class Array2D {
 		inline unsigned int t() const { return _t; };
 };
 
+}
 
-#endif /* __TERRAIN_ARRAY2D_H__ */
-
+#endif /* __RLH_UTIL_2DARRAY_H__ */

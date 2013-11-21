@@ -1,6 +1,6 @@
 #include "texture.h"
-#include "TerrainUtil/sdnoise1234.h"
-#include "TerrainUtil/mathutil.h"
+#include "RlhUtil/sdnoise1234.h"
+#include "RlhUtil/mathutil.h"
 
 #include <cstdio>
 
@@ -41,7 +41,7 @@ Texture *TextureManager::generateNoiseTexture(unsigned int size, unsigned int co
 				if (k == 2) ny += 0.5f;
 				if (k == 3) nz += 0.5f;
 				
-				float noise = MathUtil::fclamp(0.5f * (1+sdnoise4(nx, ny, nz, nw, 0, 0, 0, 0)), 0.0f, 1.0f);
+				float noise = MathUtil::clamp(0.5f * (1+sdnoise4(nx, ny, nz, nw, 0, 0, 0, 0)), 0.0f, 1.0f);
 				bitmap->at(i, j, k) = (unsigned char) (noise*255);
 			}
 		}

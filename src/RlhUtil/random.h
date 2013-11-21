@@ -1,6 +1,7 @@
-#ifndef __RANDOM_H__
-#define __RANDOM_H__
+#ifndef __RLH_UTIL_RANDOM_H__
+#define __RLH_UTIL_RANDOM_H__
 
+namespace RlhUtil {
 
 class Random {
 	public:
@@ -20,6 +21,9 @@ class Random {
 		unsigned int curr;
 };
 
+}
 
-#endif /* __RANDOM_H__ */
+
+
+#endif /* __RLH_UTIL_RANDOM_H__ */
 

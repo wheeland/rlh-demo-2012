@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 2.6)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
 include_directories(".")
-include_directories("../TerrainUtil")
+include_directories("../RlhUtil")
 
 # Define source files
 set(sources
@@ -48,5 +48,5 @@ target_link_libraries(GenTerrain
     ${SDLTTF_LIBRARY}
     ${GLEW_LIBRARY}
     OsgUtil
-    TerrainUtil
+    RlhUtil
 )
