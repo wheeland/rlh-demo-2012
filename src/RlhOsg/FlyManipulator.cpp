@@ -3,6 +3,9 @@
 #include <cstdio>
 
 
+namespace RlhOsg {
+
+
 FlyManipulator::FlyManipulator(float speed, const osg::Vec3f &start, const osg::Vec3f &lookTo)
 	: position(start)
 	, to(lookTo)
@@ -141,3 +144,4 @@ void FlyManipulator::setSpeedUpdater(SpeedUpdater *updater) {
 	_speedUpdater = updater;
 }
 
+}

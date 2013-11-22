@@ -47,6 +47,6 @@ target_link_libraries(GenTerrain
     ${SDLIMAGE_LIBRARY}
     ${SDLTTF_LIBRARY}
     ${GLEW_LIBRARY}
-    OsgUtil
+    RlhOsg
     RlhUtil
 )

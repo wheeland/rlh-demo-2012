@@ -25,8 +25,9 @@ include_directories(".")
 
 # add sub-projects
 add_subdirectory(RlhUtil)
-add_subdirectory(OsgUtil)
-add_subdirectory(GenTerrain)
+add_subdirectory(RlhOsg)
 add_subdirectory(TerrainLib)
+add_subdirectory(NoiseIsland)
+#add_subdirectory(GenTerrain)
 add_subdirectory(TexGen)
 add_subdirectory(WobbleSphere)

@@ -14,7 +14,7 @@ namespace Terrain {
 class HeightMap
 {
 	public:
-		virtual float heightAt(float x, float y, RlhUtil::Vec3 *normal) const = 0;
+		virtual float heightAt(float x, float y, RlhUtil::Vec3 *normal = 0) const = 0;
 		
 		virtual float minHeight() const = 0;
 		virtual float maxHeight() const = 0;

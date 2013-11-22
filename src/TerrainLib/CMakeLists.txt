@@ -10,8 +10,10 @@ set(LIBSOURCES
 	GeometryChunk.cpp
 	GeometryChunk.h
 	HeightMap.h
-	NoiseIsland.cpp
-	NoiseIsland.h
+	HeightMapRenderer.h
+	HeightMapRenderer.cpp
+	RenderBackend.cpp
+	RenderBackend.h
 	StaticHeightMap.cpp
 	StaticHeightMap.h
 )
@@ -19,5 +21,8 @@ set(LIBSOURCES
 # Create Library
 add_library(TerrainLib SHARED ${LIBSOURCES})
 
-target_link_libraries(TerrainLib ${SDL_LIBRARY})
+target_link_libraries(TerrainLib
+	${SDL_LIBRARY}
+	RlhUtil
+)
 

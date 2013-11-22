@@ -19,7 +19,7 @@ NoiseIsland::NoiseIsland(float r, int s, float mh, float wd)
 {
 	radius = r;
 	seed = s;
-	waterDepth = wd;
+	waterDepth = (wd > 0) ? wd : (-wd);
 	maximumHeight = mh;
 	
 	// PARAMETERS
@@ -41,10 +41,12 @@ NoiseIsland::NoiseIsland(float r, int s, float mh, float wd)
 float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 {
 	float value = 0.0f;
+	x /= radius;
+	y /= radius;
 	
 	// radius of the main island at this angle - needs TODO
 	float angle = atan2(x, y);
-	float relDist = sqrt(x*x + y*y) / radius;
+	float relDist = sqrt(x*x + y*y);
 	float islandRadius = 0.8 + 0.2 * sin(angle * islandBumps + cos((islandBumps+3)*angle));
 	
 	// calc how far inside the land this point is
@@ -60,8 +62,11 @@ float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 		value *= baseHeight * exp(-relDist*relDist*10);
 	
 	// if we are on the land, or at least very close to the shore,
-	// we may add some mountains
+	// we may add some mountains, maybe we will even rise out of the water
 	if (landness > -0.25) {
+		// from 0.0 to 1.0, growing inwards
+		float elevationFactor = ((landness+0.25) / 1.25);
+		
 		// this means that there CAN be a mountain-range
 		float potentialForMts = MathUtil::smoothstep(
 				getNoise(x, y, mountainRegionPeriod, seed, 0.0, true), 
@@ -79,18 +84,20 @@ float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 		float mountains = potentialForMts * (potentialForMts * spikes + actualMountain);
 	
 		// add mountains
-		value += landness * mountainHeight * mountains;
+		value += elevationFactor * mountainHeight * mountains;
 		
 		// if we have few or no mountains, we should add some hills at least
 		float hilliness = 0.4 + 0.6*getNoise(x+5, y, mountainRegionPeriod, seed, 3.141592, true);
-		float hillFactor = hilliness * landness * hillHeight * (1.0f-potentialForMts);
+		float hillFactor = hilliness * hillHeight * (1.0f-potentialForMts);
 		
 		// add hills
-		value += hillFactor * getNoise(x+5, y+5, hillPeriod, seed, 0, true);
+		value += elevationFactor * hillFactor * getNoise(x+5, y+5, hillPeriod, seed, 0, true);
 	}
 	
+	// if we are in the water, scale smoothly down to the given depth
 	if (value < 0.0) {
-		value *= waterDepth;
+		float waterness = MathUtil::smoothstep(-landness);
+		value *= (0.1 + 0.9*waterness) * waterDepth;
 	}
 	
 	return value;
@@ -108,7 +115,7 @@ float NoiseIsland::maxHeight() const
 
 float NoiseIsland::size() const
 {
-	return radius;
+	return 2.0f * radius;
 }
 
 

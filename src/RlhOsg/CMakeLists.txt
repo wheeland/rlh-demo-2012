@@ -7,8 +7,13 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 set(LIBSOURCES
 	FlyManipulator.cpp
 	FlyManipulator.h
+	OsgTexture.cpp
+	OsgTexture.h
 )
 
 # Create Library
-add_library(OsgUtil SHARED ${LIBSOURCES})
-target_link_libraries(OsgUtil ${OPENSCENEGRAPH_LIBRARIES})
+add_library(RlhOsg SHARED ${LIBSOURCES})
+
+target_link_libraries(RlhOsg
+    ${OPENSCENEGRAPH_LIBRARIES}
+)

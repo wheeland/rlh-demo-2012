@@ -1,0 +1,173 @@
+#include <cstdio>
+
+#include <osgViewer/CompositeViewer>
+#include <osgViewer/ViewerEventHandlers>
+#include <osgViewer/CompositeViewer>
+#include <osgDB/ReadFile>
+#include <osg/Timer>
+#include <osg/Depth>
+
+#include <osgGA/GUIEventHandler>
+#include <osgGA/TrackballManipulator>
+#include <osgGA/DriveManipulator>
+#include <osgGA/FlightManipulator>
+#include <osgGA/UFOManipulator>
+
+#include "TerrainLib/NoiseIsland.h"
+#include "HeightMapDrawable.h"
+#include "RlhOsg/FlyManipulator.h"
+#include "RlhOsg/OsgTexture.h"
+
+
+//
+// Encapsulates Terrain/Heightmap/RenderBackend state into own OSG node
+// Can be used to build new terrains
+//
+class TerrainScene : public osg::Geode {
+	protected:
+		
+		struct GenerateChunk : public Terrain::GeometryChunkDB::Generator 
+		{
+			Terrain::HeightMap *heightMap;
+			GenerateChunk(Terrain::HeightMap *hm) : heightMap(hm) {};
+			
+			virtual Terrain::GeometryChunk *create(const Terrain::ChunkKey &key) const
+			{
+				return new Terrain::GeometryChunk(heightMap, key);
+			}
+		};
+		
+		Terrain::HeightMap *heightMap;
+		Terrain::GeometryChunkDB *chunkDB;
+		osg::ref_ptr<HeightMapDrawable> drawable;
+		
+		bool _wireframe;
+	
+	public:
+		TerrainScene(int size, int seed = SDL_GetTicks()) {
+			heightMap = new Terrain::NoiseIsland(size, seed, 0.15*size, 0.1*size);
+			chunkDB = new Terrain::GeometryChunkDB(new GenerateChunk(heightMap));
+			drawable = new HeightMapDrawable(heightMap, chunkDB, true);
+
+			setWireframe(false);
+			addDrawable(drawable);
+		}
+		
+		~TerrainScene() {
+			drawable = 0;
+		};
+		
+		bool wireframe() const { return _wireframe; };
+		bool setWireframe(bool w) { drawable->getRenderer()->setShowWireframe(_wireframe = w); return w; };
+		
+		float setLcs(float lcs) {
+			drawable->getRenderer()->setLowestChunkSize(lcs * Terrain::GeometryChunk::SIZE);
+			return lcs;
+		};
+		
+		float height(float x, float y) {
+			return heightMap->heightAt(x, y);
+		}
+};
+
+
+
+
+class EventHandler : public osgGA::GUIEventHandler {
+	protected:
+		osg::ref_ptr<osg::Group> root;
+		osg::ref_ptr<TerrainScene> currScene;
+		int size;
+		float lowestChunkSize;
+		RlhOsg::FlyManipulator *fly;
+		
+		struct SpeedUpdater : public RlhOsg::FlyManipulator::SpeedUpdater {
+			EventHandler *handler;
+			
+			virtual float updateSpeed(const osg::Vec3f &position, float currSpeed) {
+				float h = handler->currScene->height(position.x(), position.y());
+				float relH = position.z() - h;
+				return 1.0 + relH / handler->size * 120;
+			}
+		};
+		
+		SpeedUpdater _updater;
+		
+	public:
+		EventHandler(osg::Group *r, TerrainScene *s, RlhOsg::FlyManipulator *m)
+			: root(r)
+			, currScene(s)
+			, size(256)
+			, lowestChunkSize(1.0f)
+			, fly(m)
+		{
+			_updater.handler = this;
+			fly->setSpeedUpdater(&_updater);
+		};
+		
+		virtual bool handle(const osgGA::GUIEventAdapter &ea, osgGA::GUIActionAdapter &aa) {
+			if (ea.getEventType() != osgGA::GUIEventAdapter::KEYUP)
+				return false;
+			
+			switch (ea.getKey()) {
+				case 'x': currScene->setWireframe(!currScene->wireframe()); break;
+				case '+': printf("Terrain Size: %d\n", size *= 2); break;
+				case '-': printf("Terrain Size: %d\n", size /= 2); break;
+				case 'z': printf("lcs = %g\n", currScene->setLcs(lowestChunkSize /= 2)); break;
+				case 'h': printf("lcs = %g\n", currScene->setLcs(lowestChunkSize *= 2)); break;
+				case 'n': 
+					{
+						bool wframe = currScene->wireframe();
+						root->removeChild(currScene.get());
+						currScene = new TerrainScene(size, SDL_GetTicks());
+						currScene->setLcs(lowestChunkSize);
+						currScene->setWireframe(wframe);
+						root->addChild(currScene.get());
+						break;
+					}
+				default: return false;
+			}
+			
+			return true;
+		};
+};
+
+
+
+int main (int argc, char const* argv[])
+{
+	SDL_Init(0);
+	
+	// set texture manager + shader paths
+	RlhUtil::TextureManager::setTextureManager(new RlhOsg::OsgTextureManager());
+    HeightMapDrawable::setShaderSource(
+    	"data/NoiseIsland/terrain.frag", 
+    	"data/NoiseIsland/terrain.vert");
+	
+	// create terrain scene
+	TerrainScene *ts = new TerrainScene(256, 0);
+    osg::Group *root = new osg::Group();
+    root->addChild(ts);
+    
+	osgViewer::CompositeViewer viewer;
+	viewer.setKeyEventSetsDone(0);
+	osgViewer::View* frontView = new osgViewer::View;
+	viewer.addView(frontView);
+	frontView->setUpViewInWindow(50, 50, 800, 600);
+	frontView->addEventHandler(new osgViewer::WindowSizeHandler);
+    frontView->addEventHandler(new osgViewer::StatsHandler);
+	frontView->addEventHandler(new osgViewer::ScreenCaptureHandler);
+
+	RlhOsg::FlyManipulator *fm = new RlhOsg::FlyManipulator(20, osg::Vec3f(0, 0, 128));
+	frontView->setCameraManipulator(fm);
+	
+	// set terrain data
+	frontView->addEventHandler(new EventHandler(root, ts, fm));
+	frontView->setSceneData(root);
+
+	while (!viewer.done()) {
+		viewer.frame();
+	}
+	
+    return 0;
+}

@@ -1,14 +1,25 @@
 #ifndef __RLH_UTIL_WORKERTHREAD_H__
 #define __RLH_UTIL_WORKERTHREAD_H__
 
-#include "RlhUtil/job.h"
 #include "RlhUtil/syncqueue.h"
 
+#include <string>
 #include <SDL/SDL.h>
 #include <SDL/SDL_thread.h>
 
 
 namespace RlhUtil {
+
+class Job {
+	public:
+		enum NotifyPolicy { INSTANTLY, BETWEEN_FRAME };
+		NotifyPolicy notifyPolicy;
+	
+		virtual void run() = 0;
+		virtual void done() = 0;
+};
+
+typedef RlhUtil::SyncQueue<Job*> JobQueue;
 
 class WorkerThread {
 	protected:
@@ -19,12 +30,14 @@ class WorkerThread {
 		bool running;
 		unsigned int startTime;
 		unsigned int runTime;
+		
+		std::string name;
 	
 		void run();
 		static int threadFunc(void *data);
 
 	public:
-		WorkerThread(RlhUtil::JobQueue &jobQueue, RlhUtil::JobQueue &finishedQueue);
+		WorkerThread(JobQueue &jobQueue, JobQueue &finishedQueue, const std::string &n = "");
 		~WorkerThread();
 		
 		void terminate(bool hard = false);

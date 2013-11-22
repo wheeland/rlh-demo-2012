@@ -54,3 +54,53 @@ konkrete steps / ideas:
 	  eigenschaften des bodens durch noise bestimmen, wie z.b. "bergigkeit" oder
 	  "erosion". diese werte dann als multiplikator nutzten, um terrain zu verfeinern
 
+bei texturierung des terrains (nur heightmap-mesh!):
+	- jedes biom hat mehrere typen von oberflächen: 
+		* boden (eben)
+		* berg (steil)
+		* nah-am-wasser (strand/küste)
+		* auch: bewachsen / nicht bewachsen
+		* auch: mit was gewachsen? gerade sehr schroff oder nicht?
+	- für jede dieser oberflächen gibt es 3 lod-stufen von grundtexturen und detail-objekte
+		- detail-objekte zählen erstmal nicht, weil erstmal nur terrain-rendering ohne detail!!
+		- nah dran (also so nah, dass detail-objekte drüber gepappt werden, bei wald z.b.: laub+erde)
+		- mittelnah (die kleinsten detailobjekte nicht mehr, ab 50? meter
+		- super weit weg (keine details, keine bäume, felsen, nichts, nur grundtextur aus 1km oder so)
+	- beim rendern muss ich also:
+		1. verhältnis der 2-3 größten biom-einflüsse rausfinden
+		   wenn mehrere ähnlich stark vertreten sind, mixen.
+		   per noise einzelne biome auswählen kann man dann später bei den detail-objekten
+		2. typ der oberfläche herausfinden: boden/berg/wasser/bewachsen
+			- berg: normale, wasser: über nullhöhe, notfalls über textur, bewachsen: noise
+			- das sollte eindeutig sein, die übergänge aber durch noise verschleichert
+			- von weit weg ist das eh kaum erkennbar, nur wenn man nah dran ist!
+			- und dann sind hoffentlich detail-objekte drauf!
+		3. LOD-stufe rausfinden
+		4. entsprechende textur mit skalierung draufpappen
+
+	pseudocode {
+		int surfaceType = thisVertex.z;
+		int texureLod = calcLod(eyePos);
+		float biomes[] = calc3HighestBiomes(globalMaps);
+		vec3 total;
+		for (biom : biomes)
+			total += biom.intensity * biom.texture(surfaceType, textureLod);
+		return total;
+	}
+
+idee: 
+	beim generieren eines GeometryChunks erst noise-basiert intensitäten drauflegen,
+	danach beim terrain anfragen, ob irgendwelche objekte wie bäume oder häuser 
+	in diesem chunk stehen.
+	wenn ja dann um diese objekte herum laub/straße/etc. rüberlegen
+
+beim implementieren defines benutzen?
+
+was brauche ich im shader für die biome?
+	(int regionCount;)
+	int biomeCount;
+	sampler biomes[biomeCount];
+	sampler biomeTexturesLod0[biomeCount * regionCount];
+	sampler biomeTexturesLod1[biomeCount * regionCount];
+	sampler biomeTexturesLod2[biomeCount * regionCount];
+	

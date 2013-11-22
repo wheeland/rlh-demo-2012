@@ -6,19 +6,29 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 # Define source files
 set(LIBSOURCES
 	array2d.h
-	CMakeLists.txt
-	job.h
+	bitmap.cpp
+	bitmap.h
 	mathutil.h
 	random.cpp
 	random.h
 	sdnoise1234.cpp
 	sdnoise1234.h
 	syncqueue.h
-	workerthread.h
+	texture.cpp
+	texture.h
+	threadpool.cpp
+	threadpool.h
+	vec3.h
 	workerthread.cpp
+	workerthread.h
 )
 
 # Create Library
 add_library(RlhUtil SHARED ${LIBSOURCES})
 
-target_link_libraries(RlhUtil ${SDL_LIBRARY})
+target_link_libraries(RlhUtil 
+	${SDL_LIBRARY}
+    ${SDLIMAGE_LIBRARY}
+    ${SDLTTF_LIBRARY}
+)
+

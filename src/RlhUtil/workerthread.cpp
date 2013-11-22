@@ -1,9 +1,9 @@
-#include "RlhUtil/job.h"
 #include "RlhUtil/syncqueue.h"
 #include "RlhUtil/workerthread.h"
 
 #include <SDL/SDL.h>
 #include <SDL/SDL_thread.h>
+#include <map>
 
 
 namespace RlhUtil {
@@ -13,7 +13,7 @@ void WorkerThread::run() {
 	running = true;
 	startTime = SDL_GetTicks();
 	runTime = 0;
-
+	
 	while (!done) {
 		RlhUtil::Job *job = jobs.get();
 	
@@ -46,8 +46,8 @@ int WorkerThread::threadFunc(void *data) {
 }
 
 
-WorkerThread::WorkerThread(RlhUtil::JobQueue &jobQueue, RlhUtil::JobQueue &finishedQueue)
-	: jobs(jobQueue), finished(finishedQueue)
+WorkerThread::WorkerThread(JobQueue &jobQueue, JobQueue &finishedQueue, const std::string &n)
+	: jobs(jobQueue), finished(finishedQueue), name(n)
 {
 	done = false;
 	thread = SDL_CreateThread(threadFunc, this);
@@ -69,7 +69,6 @@ void WorkerThread::terminate(bool hard) {
 void WorkerThread::waitFor() {
 	SDL_WaitThread(thread, NULL);
 }
-
 
 }
 

@@ -52,8 +52,8 @@ struct ChunkKey {
 		template <class Type>
 		void getAbsolutes(Type totalSize, Type &startX, Type &startY, Type &size) const {
 			size = totalSize / (1 << _level);
-			startX = _x * size;
-			startY = _y * size;
+			startX = _x * size - totalSize / 2.0f;
+			startY = _y * size - totalSize / 2.0f;
 		};
 	
 		inline int x() const { return _x; };

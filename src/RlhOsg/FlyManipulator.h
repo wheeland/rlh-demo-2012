@@ -5,6 +5,9 @@
 #include <osgGA/CameraManipulator>
 
 
+namespace RlhOsg {
+
+
 class FlyManipulator : public osgGA::CameraManipulator {
 	private:
 		osg::Vec3f position;
@@ -67,6 +70,8 @@ class FlyManipulator : public osgGA::CameraManipulator {
 		SpeedUpdater *_speedUpdater;
 };
 
+
+}
 
 #endif /* __RLH_OSG_FLYMANIPULATOR_H__ */
 

@@ -3,16 +3,20 @@
 
 
 #include "TerrainLib/Chunk.h"
-#include "RlhUtil/job.h"
+#include "RlhUtil/threadpool.h"
+
 #include <SDL/SDL.h>
+#include <vector>
 
 
 namespace Terrain {
 
 
-// Database to asynchroniously generate chunk data on behalf of renderers.
-// Builds jobs, which use the associated Terrain object to build the chunks.
-// The jobs get executed by external worker threads.
+/**
+ * Database to asynchroniously generate chunk data on behalf of renderers.
+ * Builds jobs, which use the associated Generator object to build the chunks.
+ * The jobs get executed by worker threads owned by this ChunkDB.
+ */
 template <class ChunkType> 
 class ChunkDB {
 	public:
@@ -21,19 +25,23 @@ class ChunkDB {
 		 */
 		struct Generator
 		{
-			ChunkType *create(const ChunkKey &key) const;
-		}
+			virtual ChunkType *create(const ChunkKey &key) const = 0;
+		};
 		
 		// levelStep > 1: only give out chunks every X levels.
 		// e.g. for level 0,2,4...
-		ChunkDB(const Generator *gen, RlhUtil::JobQueue *jq, int levelStep = 1)
-			: generator(gen), jobQueue(jq), _levelStep(levelStep) {
-		};
+		ChunkDB(const Generator *gen, int levelStep = 1)
+			: generator(gen), _levelStep(levelStep)
+		{
+			threadPool = new RlhUtil::ThreadPool(1);
+		}
 			
 		~ChunkDB() {
 			clearChunkMap(active);
 			clearChunkMap(cached);
-		};
+			
+			threadPool->stop();
+		}
 		
 		ChunkType *request(ChunkKey key, bool instant = true) {
 			while (key.level() % _levelStep != 0) {
@@ -60,28 +68,33 @@ class ChunkDB {
 				return NULL;
 	
 			// issue new job, insert into job list
-			jobQueue->add( (activeJobs[key] = new ChunkJob(this, key)) );
+			threadPool->submit( (activeJobs[key] = new ChunkJob(this, key)) );
 
 			return NULL;
-		};
+		}
 		
 		void release(ChunkType *chunk) {
 			if (chunk->refCount() <= 0 && active.count(*chunk)) {
 				active.erase(*chunk);
 				cached[*chunk] = chunk;
 			}
-		};
+		}
 		
 		void trim(int maxCachedSize) {
-		};
+		}
+		
+		void finishJobs() {
+			threadPool->finishJobs();
+		}
 		
 	private:
 		const Generator *generator;
-		RlhUtil::JobQueue *jobQueue;			// being worked on by external worker-threads
 		int _levelStep;
 		
 		ChunkMap<ChunkType*> active;
 		ChunkMap<ChunkType*> cached;
+		
+		RlhUtil::ThreadPool *threadPool;
 		
 		// clear a map of chunks and delete all chunks therein
 		void clearChunkMap(ChunkMap<ChunkType*> &map) {
@@ -89,7 +102,7 @@ class ChunkDB {
 				delete it->second;
 			}
 			map.clear();
-		};
+		}
 		
 		// job to generate Chunk
 		class ChunkJob : public RlhUtil::Job {
@@ -107,9 +120,11 @@ class ChunkDB {
 				
 				virtual void done() {
 					// has another thread been here before?
-					if (chunkDB->cached.count(key) || chunkDB->active.count(key))
-						delete generatedChunk;
-					chunkDB->cached[key] = generatedChunk;
+					if (chunkDB->cached.count(key) || chunkDB->active.count(key)) {
+							delete generatedChunk;
+					} else {
+						chunkDB->cached[key] = generatedChunk;
+					}
 					chunkDB->activeJobs.erase(key);
 				};
 		};
