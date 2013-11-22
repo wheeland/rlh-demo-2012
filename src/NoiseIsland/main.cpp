@@ -45,7 +45,7 @@ class TerrainScene : public osg::Geode {
 	
 	public:
 		TerrainScene(int size, int seed = SDL_GetTicks()) {
-			heightMap = new NoiseIsland(size, seed, 0.22*size, 0.1*size);
+			heightMap = new NoiseIsland(size, seed/1000.0, 0.22*size, 0.1*size);
 			chunkDB = new Terrain::GeometryChunkDB(new GenerateChunk(heightMap));
 			drawable = new HeightMapDrawable(heightMap, chunkDB, true);
 
@@ -146,6 +146,7 @@ int main (int argc, char const* argv[])
 	
 	// create terrain scene
 	TerrainScene *ts = new TerrainScene(256, 0);
+	ts->setWireframe(true);
     osg::Group *root = new osg::Group();
     root->addChild(ts);
     
@@ -158,7 +159,7 @@ int main (int argc, char const* argv[])
     frontView->addEventHandler(new osgViewer::StatsHandler);
 	frontView->addEventHandler(new osgViewer::ScreenCaptureHandler);
 
-	RlhOsg::FlyManipulator *fm = new RlhOsg::FlyManipulator(20, osg::Vec3f(0, 0, 128));
+	RlhOsg::FlyManipulator *fm = new RlhOsg::FlyManipulator(20, osg::Vec3f(256, 256, 128));
 	frontView->setCameraManipulator(fm);
 	
 	// set terrain data

@@ -10,7 +10,7 @@
 class NoiseIsland : public Terrain::HeightMap
 {
 	public:
-		NoiseIsland(float radius, int seed, float maxHeight, float waterDepth);
+		NoiseIsland(float radius, float seed, float maxHeight, float waterDepth);
 		
 		virtual float heightAt(float x, float y, RlhUtil::Vec3 *normal) const;
 		
@@ -19,34 +19,14 @@ class NoiseIsland : public Terrain::HeightMap
 		virtual float size() const;
 	
 	private:
+		// island shape
 		float radius;
-		int seed;
+		int islandBumps;
+		float seed;
+		
+		// heights
 		float waterDepth;
 		float maximumHeight;
-		
-		//
-		// PARAMETERS
-		//
-		float mountainRegionPeriod;			// roundabout, bigger: smaller periods
-		float mountainRegionThreshold;		// what is a mountain region? bigger: less, smaller regions
-		float relMountainPeriod;			// relative to mountain region period
-		float hillRegionPeriod;
-		float relHillPeriod;
-		
-		float baseHeight;					// base level within land-mass
-		float hillHeight;					// height of hills
-		float mountainHeight;
-		
-		//
-		// RANDOMIZED PARAMETERS
-		//
-		int islandBumps;
-	
-		//
-		// DERIVED PARAMETERS
-		//
-		float mtPeriod;
-		float hillPeriod;
 };
 
 

@@ -70,7 +70,7 @@ bei texturierung des terrains (nur heightmap-mesh!):
 		1. verhältnis der 2-3 größten biom-einflüsse rausfinden
 		   wenn mehrere ähnlich stark vertreten sind, mixen.
 		   per noise einzelne biome auswählen kann man dann später bei den detail-objekten
-		2. typ der oberfläche herausfinden: boden/berg/wasser/bewachsen
+		2. typ der oberfläche herausfinden: relative ebene (bewachsen y/n), fels, wassernähe
 			- berg: normale, wasser: über nullhöhe, notfalls über textur, bewachsen: noise
 			- das sollte eindeutig sein, die übergänge aber durch noise verschleichert
 			- von weit weg ist das eh kaum erkennbar, nur wenn man nah dran ist!
