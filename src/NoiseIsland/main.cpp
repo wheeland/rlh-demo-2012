@@ -13,7 +13,7 @@
 #include <osgGA/FlightManipulator>
 #include <osgGA/UFOManipulator>
 
-#include "TerrainLib/NoiseIsland.h"
+#include "NoiseIsland.h"
 #include "HeightMapDrawable.h"
 #include "RlhOsg/FlyManipulator.h"
 #include "RlhOsg/OsgTexture.h"
@@ -45,7 +45,7 @@ class TerrainScene : public osg::Geode {
 	
 	public:
 		TerrainScene(int size, int seed = SDL_GetTicks()) {
-			heightMap = new Terrain::NoiseIsland(size, seed, 0.15*size, 0.1*size);
+			heightMap = new NoiseIsland(size, seed, 0.22*size, 0.1*size);
 			chunkDB = new Terrain::GeometryChunkDB(new GenerateChunk(heightMap));
 			drawable = new HeightMapDrawable(heightMap, chunkDB, true);
 

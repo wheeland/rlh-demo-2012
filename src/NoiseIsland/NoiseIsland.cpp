@@ -12,9 +12,6 @@ static float getNoise(float x, float y, float factor, int seed, float ofs = 0.0f
 }
 
 
-namespace Terrain  {
-
-
 NoiseIsland::NoiseIsland(float r, int s, float mh, float wd)
 {
 	radius = r;
@@ -26,16 +23,19 @@ NoiseIsland::NoiseIsland(float r, int s, float mh, float wd)
 	mountainRegionPeriod = 1.5;			// roundabout, bigger: smaller periods
 	mountainRegionThreshold = 0.5;		// what is a mountain region? bigger: less, smaller regions
 	relMountainPeriod = 12.0;			// relative to mountain region period
-	baseHeight = 0.35*mh;				// base level within land-mass
-	hillHeight = 0.15*mh;				// height of hills
-	mountainHeight = 0.6*mh;
+	hillRegionPeriod = 10.0;
+	relHillPeriod = 4.0;
+	
+	baseHeight = 0.15*mh;				// base level within land-mass
+	hillHeight = 0.04*mh;				// height of hills
+	mountainHeight = 0.75*mh;
 	
 	// RANDOMIZED PARAMETERS
 	islandBumps = 2 + ((unsigned int) seed % 4);
 	
 	// DERIVED PARAMETERS
 	mtPeriod = mountainRegionPeriod * relMountainPeriod;
-	hillPeriod = mountainRegionPeriod * 6.0;
+	hillPeriod = hillRegionPeriod * relHillPeriod;
 }
 
 float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
@@ -65,7 +65,7 @@ float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 	// we may add some mountains, maybe we will even rise out of the water
 	if (landness > -0.25) {
 		// from 0.0 to 1.0, growing inwards
-		float elevationFactor = ((landness+0.25) / 1.25);
+		float elevationFactor = sqrt(((landness+0.25) / 1.25));
 		
 		// this means that there CAN be a mountain-range
 		float potentialForMts = MathUtil::smoothstep(
@@ -87,11 +87,13 @@ float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 		value += elevationFactor * mountainHeight * mountains;
 		
 		// if we have few or no mountains, we should add some hills at least
-		float hilliness = 0.4 + 0.6*getNoise(x+5, y, mountainRegionPeriod, seed, 3.141592, true);
-		float hillFactor = hilliness * hillHeight * (1.0f-potentialForMts);
+		float hilliness = 0.2 + 0.8*getNoise(x+5, y, hillRegionPeriod, seed, 3.141592, true);
+		float hillFactor = pow(hilliness, 2.0) * hillHeight * (1.0f-potentialForMts);
 		
-		// add hills
-		value += elevationFactor * hillFactor * getNoise(x+5, y+5, hillPeriod, seed, 0, true);
+		// add hills - different sizes
+		float hills = getNoise(x+5, y+5, hillPeriod, seed, 0, true);
+		hills += 0.5*getNoise(x+20, y+30, hillPeriod*1.5, seed, 0, true);
+		value += elevationFactor * hillFactor * hills;
 	}
 	
 	// if we are in the water, scale smoothly down to the given depth
@@ -118,5 +120,3 @@ float NoiseIsland::size() const
 	return 2.0f * radius;
 }
 
-
-} // namespace

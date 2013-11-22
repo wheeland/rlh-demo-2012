@@ -4,13 +4,10 @@
 #include "TerrainLib/HeightMap.h"
 
 
-namespace Terrain {
-
-
 /**
  * Completely noise-based island generation
  */
-class NoiseIsland : public HeightMap
+class NoiseIsland : public Terrain::HeightMap
 {
 	public:
 		NoiseIsland(float radius, int seed, float maxHeight, float waterDepth);
@@ -33,6 +30,9 @@ class NoiseIsland : public HeightMap
 		float mountainRegionPeriod;			// roundabout, bigger: smaller periods
 		float mountainRegionThreshold;		// what is a mountain region? bigger: less, smaller regions
 		float relMountainPeriod;			// relative to mountain region period
+		float hillRegionPeriod;
+		float relHillPeriod;
+		
 		float baseHeight;					// base level within land-mass
 		float hillHeight;					// height of hills
 		float mountainHeight;
@@ -48,9 +48,6 @@ class NoiseIsland : public HeightMap
 		float mtPeriod;
 		float hillPeriod;
 };
-
-
-}
 
 
 #endif /* __TERRAIN_LIB_NOISE_ISLAND_H__ */
