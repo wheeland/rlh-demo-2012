@@ -5,6 +5,8 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # Define source files
 set(LIBSOURCES
+	Biome.cpp
+	Biome.h
 	ChunkDB.h
 	Chunk.h
 	GeometryChunk.cpp
@@ -16,6 +18,7 @@ set(LIBSOURCES
 	RenderBackend.h
 	StaticHeightMap.cpp
 	StaticHeightMap.h
+	SurfaceClassifier.h
 )
 
 # Create Library
