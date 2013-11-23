@@ -27,15 +27,14 @@ static float getFractalNoise(int levels, float persistence, float x, float y, fl
 
 
 NoiseIsland::NoiseIsland(float r, float s, float mh, float wd)
+	: radius(r)
+	, seed(s)
+	, waterDepth((wd > 0) ? wd : (-wd))
+	, maximumHeight(mh)
+	, surfaceClassifier(this)
 {
-	radius = r;
-	seed = s;
-	waterDepth = (wd > 0) ? wd : (-wd);
-	maximumHeight = mh;
-	
-	// RANDOMIZED PARAMETERS
-	islandBumps = 2 + ((unsigned int) (10*seed) % 4);
-	
+	biomes.push_back(new Terrain::Biome(0));
+	surfaceClassifier.addBiome(biomes[0]);
 }
 
 float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
@@ -55,6 +54,7 @@ float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 	// DERIVED PARAMETERS
 	float mtPeriod = mountainRegionPeriod * relMountainPeriod;
 	float hillPeriod = hillRegionPeriod * relHillPeriod;
+	int islandBumps = 2 + ((unsigned int) (10*seed) % 4);
 	
 	float value = 0.0f;
 	x /= radius;

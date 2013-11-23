@@ -103,4 +103,10 @@ was brauche ich im shader für die biome?
 	sampler biomeTexturesLod0[biomeCount * regionCount];
 	sampler biomeTexturesLod1[biomeCount * regionCount];
 	sampler biomeTexturesLod2[biomeCount * regionCount];
-	
+
+
+wie bestimme ich genau die oberfläche?
+idee: ich gehe zum stärksten biom in dem bereich und gebe dem normale und höhe und sage: mach mal
+das ist besser weil zum beispiel in der wüste oder im schnee es weniger schräge braucht,
+um fels sichtbar zu haben als bei gut begrasten grünflächen oder wäldern
+danach noch zur obersten instanz um evtl. richtlinien zu folgen

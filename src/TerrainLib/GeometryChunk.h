@@ -3,6 +3,7 @@
 
 #include "TerrainLib/Chunk.h"
 #include "TerrainLib/HeightMap.h"
+#include "TerrainLib/SurfaceClassifier.h"
 #include <vector>
 
 
@@ -14,11 +15,12 @@ class GeometryChunk : public Chunk {
 	
 		std::vector<float> vertices;
 		std::vector<float> normals;
+		std::vector<unsigned char> surfaceIntensities;
 		std::vector<unsigned short> terrainIndices;
 		std::vector<unsigned short> ribbonIndices;
 		std::vector<unsigned short> wireframeIndices;
 	
-		GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed = 0);
+		GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed = 0, const SurfaceClassifier *sc = 0);
 		virtual ~GeometryChunk() {};
 	
 	private:
@@ -27,11 +29,13 @@ class GeometryChunk : public Chunk {
 			vec.push_back(y);
 			vec.push_back(z);
 		};
-	
-		void addNormalToVector(std::vector<float> &vec, int x, int y) {
-			const float *pos = &normals[(y*(SIZE+1) + x) * 3];
-			addToVector(vec, pos[0], pos[1], pos[2]);
-		};
+		
+		template <class T>
+		static void copyToVector(std::vector<T> &vec, int x, int y, int dataSize) {
+			const T *pos = &vec[(y*(SIZE+1) + x) * dataSize];
+			for (int i = 0; i < dataSize; i++)
+				vec.push_back(pos[i]);
+		}
 };
 
 }

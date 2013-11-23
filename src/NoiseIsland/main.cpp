@@ -28,16 +28,16 @@ class TerrainScene : public osg::Geode {
 		
 		struct GenerateChunk : public Terrain::GeometryChunkDB::Generator 
 		{
-			Terrain::HeightMap *heightMap;
-			GenerateChunk(Terrain::HeightMap *hm) : heightMap(hm) {};
+			const NoiseIsland *island;
+			GenerateChunk(const NoiseIsland *isl) : island(isl) {};
 			
 			virtual Terrain::GeometryChunk *create(const Terrain::ChunkKey &key) const
 			{
-				return new Terrain::GeometryChunk(heightMap, key);
+				return new Terrain::GeometryChunk(island, key, 0, island->surfClass());
 			}
 		};
 		
-		Terrain::HeightMap *heightMap;
+		NoiseIsland *heightMap;
 		Terrain::GeometryChunkDB *chunkDB;
 		osg::ref_ptr<HeightMapDrawable> drawable;
 		

@@ -72,6 +72,7 @@ class HeightMapDrawable : public osg::Drawable, public Terrain::RenderBackend {
 		struct OsgBuffer : public BufferedGeometry {
 			osg::ref_ptr<osg::Vec3Array> vertexArray;
 			osg::ref_ptr<osg::Vec3Array> normalArray;
+			osg::ref_ptr<osg::Vec4ubArray> surfaceArray;
 			osg::ref_ptr<osg::DrawElementsUShort> indexArray;
 			
 			unsigned int normalOffset;

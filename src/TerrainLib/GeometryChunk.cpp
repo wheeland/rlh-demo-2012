@@ -7,12 +7,14 @@
 namespace Terrain {
 
 
-GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed)
+GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, const SurfaceClassifier *sc)
 	: Chunk(k, lUsed)
 {
 	// reserve enough space
 	vertices.reserve((SIZE+1) * (SIZE+5) * 3);
 	normals.reserve((SIZE+1) * (SIZE+5) * 3);
+	surfaceIntensities.reserve((SIZE+1) * (SIZE+5) * SURFACE_COUNT);
+	
 	terrainIndices.reserve((SIZE+1) * SIZE * 2);
 	ribbonIndices.reserve(8*SIZE + 2);
 	wireframeIndices.reserve((SIZE+1) * (SIZE+1) * 2);
@@ -38,6 +40,12 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed)
 			
 			addToVector(vertices, i, j, height);
 			addToVector(normals, normal.x, normal.y, normal.z);
+			
+			// get surface intensities
+			SurfaceClassifier::Intensities ints;
+			if (sc) ints = sc->getIntensities(posX, posY);
+			for (int surf = 0; surf < SURFACE_COUNT; surf++)
+				surfaceIntensities.push_back(ints[surf]);
 		}
 	}
 	
@@ -49,10 +57,16 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed)
 		addToVector(vertices, SIZE-i, SIZE, lowHeight);
 		addToVector(vertices, 0, SIZE-i, lowHeight);
 		
-		addNormalToVector(normals, i, 0);
-		addNormalToVector(normals, SIZE, i);
-		addNormalToVector(normals, SIZE-i, SIZE);
-		addNormalToVector(normals, 0, SIZE-i);
+		// copy normals and surface intensities
+		copyToVector(normals, i, 0, 3);
+		copyToVector(normals, SIZE, i, 3);
+		copyToVector(normals, SIZE-i, SIZE, 3);
+		copyToVector(normals, 0, SIZE-i, 3);
+		
+		copyToVector(surfaceIntensities, i, 0, SURFACE_COUNT);
+		copyToVector(surfaceIntensities, SIZE, i, SURFACE_COUNT);
+		copyToVector(surfaceIntensities, SIZE-i, SIZE, SURFACE_COUNT);
+		copyToVector(surfaceIntensities, 0, SIZE-i, SURFACE_COUNT);
 	}
 	
 	// create index array for the terrain

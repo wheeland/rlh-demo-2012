@@ -156,8 +156,8 @@ void HeightMapDrawable::render(BufferedGeometry *buff) {
 	int contextID = currState->getContextID();
 	
 	// bind vertex and element buffer objects
-	currState->setVertexPointer(osgb->vertexArray);
-	currState->setNormalPointer(osgb->normalArray);
+	currState->setVertexAttribPointer(0, osgb->vertexArray, false);
+	currState->setVertexAttribPointer(1, osgb->normalArray, false);
 	currState->bindElementBufferObject(osgb->indexArray->getElementBufferObject()->getOrCreateGLBufferObject(contextID));
 	
 	// draw terrain+ribbons
@@ -226,6 +226,10 @@ HeightMapDrawable::OsgBuffer::OsgBuffer(Terrain::GeometryChunk *geom)
 	normalArray = new osg::Vec3Array();
 	for (unsigned int i = 0; i < geom->normals.size(); i += 3) {
 		normalArray->push_back(osg::Vec3f(geom->normals[i], geom->normals[i+1], geom->normals[i+2]));
+	}
+	
+	surfaceArray = new osg::Vec4ubArray();
+	for (unsigned int i = 0; i < geom->surfaceIntensities.size(); i += Terrain::SURFACE_COUNT) {
 	}
 	
 	// create index array
