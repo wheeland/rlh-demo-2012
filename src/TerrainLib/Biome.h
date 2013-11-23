@@ -40,7 +40,7 @@ class BiomeSurfaceClassifier : public SurfaceClassifier {
 		void setHumidityMap(const RlhUtil::Bitmap *humidity);
 		void setTemperatureMap(const RlhUtil::Bitmap *temperature);
 		
-		virtual Intensities getIntensities(float x, float y) const;
+		virtual Intensities getIntensities(float x, float y, const float *h, const RlhUtil::Vec3 *normal) const;
 	
 	private:
 		const HeightMap *_heightMap;

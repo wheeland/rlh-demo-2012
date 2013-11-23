@@ -22,7 +22,8 @@ class SurfaceClassifier {
 			}
 		};
 		
-		virtual Intensities getIntensities(float x, float y) const = 0;
+		virtual Intensities getIntensities(float x, float y, const float *height = 0, 
+				const RlhUtil::Vec3* normal = 0) const = 0;
 };
 
 

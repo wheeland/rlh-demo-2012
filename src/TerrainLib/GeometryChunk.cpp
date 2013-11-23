@@ -44,7 +44,7 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, 
 			
 			// get surface intensities
 			SurfaceClassifier::Intensities ints;
-			if (sc) ints = sc->getIntensities(posX, posY);
+			if (sc) ints = sc->getIntensities(posX, posY, &height, &normal);
 			for (int surf = 0; surf < SURFACE_COUNT; surf++)
 				surfaceIntensities.push_back(MathUtil::clamp(255.f * ints[surf], 0.f, 255.f));
 		}

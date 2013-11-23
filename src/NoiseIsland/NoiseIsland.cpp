@@ -39,7 +39,6 @@ NoiseIsland::NoiseIsland(float r, float s, float mh, float wd)
 
 float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 {
-	
 	// PARAMETERS
 	float mountainRegionPeriod = 1.5;				// roundabout, bigger: smaller periods
 	float mountainRegionThreshold = 0.5;			// what is a mountain region? bigger: less, smaller regions
@@ -121,6 +120,10 @@ float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 		float waterness = MathUtil::smoothstep(-landness);
 		value *= (0.1 + 0.9*waterness) * waterDepth;
 	}
+	
+	// set normal
+	if (normal)
+		*normal = RlhUtil::Vec3(0, 0, 1);
 	
 	return value;
 }
