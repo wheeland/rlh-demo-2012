@@ -20,6 +20,7 @@ void main()
 	position.xy = terrainVertexOffset + Vertex.xy * terrainVertexMultiplier;
 	position.z = Vertex.z;
 	normal = Normal;
+	surfaces = SurfaceIntensities;
 	
 //	if (showWireframe) {
 //		float chunkDimensions = terrainVertexMultiplier * chunkSize;

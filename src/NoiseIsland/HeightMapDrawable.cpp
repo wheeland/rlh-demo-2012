@@ -158,6 +158,7 @@ void HeightMapDrawable::render(BufferedGeometry *buff) {
 	// bind vertex and element buffer objects
 	currState->setVertexAttribPointer(0, osgb->vertexArray, false);
 	currState->setVertexAttribPointer(1, osgb->normalArray, false);
+	currState->setVertexAttribPointer(2, osgb->surfaceArray, true);
 	currState->bindElementBufferObject(osgb->indexArray->getElementBufferObject()->getOrCreateGLBufferObject(contextID));
 	
 	// draw terrain+ribbons
@@ -229,7 +230,12 @@ HeightMapDrawable::OsgBuffer::OsgBuffer(Terrain::GeometryChunk *geom)
 	}
 	
 	surfaceArray = new osg::Vec4ubArray();
+	int intCount = (Terrain::SURFACE_COUNT > 4) ? 4 : Terrain::SURFACE_COUNT;
 	for (unsigned int i = 0; i < geom->surfaceIntensities.size(); i += Terrain::SURFACE_COUNT) {
+		osg::Vec4ub ints;
+		for (int k = 0; k < intCount; k++)
+			ints._v[k] = geom->surfaceIntensities[i+k];
+		surfaceArray->push_back(ints);
 	}
 	
 	// create index array
@@ -238,8 +244,11 @@ HeightMapDrawable::OsgBuffer::OsgBuffer(Terrain::GeometryChunk *geom)
 	for (unsigned int i = 0; i < ribbonIndicesCount; i++)		indexArray->push_back(geom->ribbonIndices[i]);
 	for (unsigned int i = 0; i < wireframeIndicesCount; i++)	indexArray->push_back(geom->wireframeIndices[i]);
 	
-	vertexArray->setVertexBufferObject(new osg::VertexBufferObject());
-	normalArray->setVertexBufferObject(new osg::VertexBufferObject());
+	// use one VBO for all vertex attribute arrays
+	osg::VertexBufferObject *vbo = new osg::VertexBufferObject();
+	vertexArray->setVertexBufferObject(vbo);
+	normalArray->setVertexBufferObject(vbo);
+	surfaceArray->setVertexBufferObject(vbo);
 	indexArray->setElementBufferObject(new osg::ElementBufferObject());
 }
 

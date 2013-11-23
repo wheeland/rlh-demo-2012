@@ -1,4 +1,5 @@
 #include "GeometryChunk.h"
+#include "RlhUtil/mathutil.h"
 
 #include <cmath>
 #include <cfloat>
@@ -45,7 +46,7 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, 
 			SurfaceClassifier::Intensities ints;
 			if (sc) ints = sc->getIntensities(posX, posY);
 			for (int surf = 0; surf < SURFACE_COUNT; surf++)
-				surfaceIntensities.push_back(ints[surf]);
+				surfaceIntensities.push_back(MathUtil::clamp(255.f * ints[surf], 0.f, 255.f));
 		}
 	}
 	

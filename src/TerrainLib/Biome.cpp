@@ -22,28 +22,20 @@ int Biome::getSurfaceType(float x, float y, float height, const RlhUtil::Vec3 &n
 	if (normal.z < 0.8) return 1;
 	
 	// plain?
-	if (sdnoise3(20.0*x, 20.0*y, 0, 0, 0, 0) > 0.5) return 2;
+	if (sdnoise3(8.0*x, 8.0*y, 0, 0, 0, 0) > 0.5) return 2;
 	
 	// planted
 	return 3;
 }
-		
 
-		
-//		struct Intensities {
-//			float surface[SURFACE_COUNT];
-//		};
 
-//		const HeightMap *_heightMap;
-//		std::vector<const Biome*> _biomes;
-//		const RlhUtil::Bitmap *_humidity;
-//		const RlhUtil::Bitmap *_temperature;
 BiomeSurfaceClassifier::BiomeSurfaceClassifier(const HeightMap *hm)
 {
 	_heightMap = hm;
 	_humidity = NULL;
 	_temperature = NULL;
 }
+
 
 BiomeSurfaceClassifier::~BiomeSurfaceClassifier()
 {
@@ -85,11 +77,10 @@ SurfaceClassifier::Intensities BiomeSurfaceClassifier::getIntensities(float x, f
 	for (int bn = 0; bn < _biomes.size(); bn++) {
 		float biomeProb = _biomes[bn]->getBiomeProbability(height, temp, humid);
 
-		for (int i = 0; i < SURFACE_COUNT; i++) {
-			float val = biomeProb * _biomes[bn]->getSurfaceType(x, y, height, normal);
-			result.values[i] += val;
-			total += val;
-		}
+		int type = _biomes[bn]->getSurfaceType(relX, relY, height, normal);
+		
+		result.values[type] += biomeProb;
+		total += biomeProb;
 	}
 	
 	// normalize
