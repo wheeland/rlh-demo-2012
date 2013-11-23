@@ -1,4 +1,5 @@
 #include "bitmap.h"
+#include "mathutil.h"
 
 #include <cstring>
 #include <SDL/SDL_image.h>
@@ -24,6 +25,8 @@ Bitmap::Bitmap(int _w, int _h, int _bpp) {
 	h = _h;
 	bpp = _bpp;
 	data = new unsigned char[w*h*bpp];
+	mapMinValue = 0.0f;
+	mapMaxValue = 0.0f;
 }
 
 
@@ -81,6 +84,27 @@ void Bitmap::saveToBmp(const std::string &path) const {
 
 Bitmap::~Bitmap() {
 	delete data;
+}
+
+
+void Bitmap::setMinMaxValues(float min, float max)
+{
+	mapMinValue = min;
+	mapMaxValue = max;
+}
+
+
+float Bitmap::floatValueAt(int x, int y, int component) const
+{
+	x = MathUtil::clamp(x, 0, (int)width()-1);
+	y = MathUtil::clamp(y, 0, (int)height()-1);
+	return mapMinValue + (mapMaxValue - mapMinValue) * at(x, y);
+}
+
+
+float Bitmap::floatValueAtRelative(float rx, float ry, int component) const
+{
+	return floatValueAt(rx * width(), ry * height());
 }
 
 } //namespace

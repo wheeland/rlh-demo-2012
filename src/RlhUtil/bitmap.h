@@ -16,6 +16,8 @@ class Bitmap {
 		unsigned int h;
 		unsigned int bpp;
 		unsigned char *data;
+		float mapMinValue;
+		float mapMaxValue;
 
 	public:
 		static Bitmap *fromFile(const char *path);
@@ -33,7 +35,20 @@ class Bitmap {
 		inline unsigned char const *pixels() const { return data; };
 		inline unsigned char *pixels() { return data; };
 		
-		inline unsigned char &at(int x, int y, int component = 0) { return data[(x + w*y) * bpp + component]; };
+		inline unsigned char &at(int x, int y, int component = 0) {
+			return data[(x + w*y) * bpp + component];
+		}
+		inline unsigned char at(int x, int y, int component = 0) const {
+			return data[(x + w*y) * bpp + component];
+		}
+		
+		// float access
+		inline float minValue() const { return mapMinValue; }
+		inline float maxValue() const { return mapMaxValue; }
+		void setMinMaxValues(float min, float max);
+		
+		float floatValueAt(int x, int y, int component = 0) const;
+		float floatValueAtRelative(float rx, float ry, int component = 0) const;
 		
 };
 
