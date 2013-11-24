@@ -70,7 +70,11 @@ void HeightMapRenderer::TerrainNode::destroyChildren() {
 
 
 
-HeightMapRenderer::HeightMapRenderer(HeightMap *hm, GeometryChunkDB *chunkDB, RenderBackend *rb)
+HeightMapRenderer::HeightMapRenderer(
+	HeightMap *hm, 
+	GeometryChunkDB *chunkDB, 
+	RenderBackend *rb
+)
 	: backend(rb)
 	, _heightMap(hm)
 	, _chunkDB(chunkDB)
@@ -122,9 +126,6 @@ void HeightMapRenderer::createUniforms() {
 	backend->createUniformInt("chunkSize");
 	backend->createUniformVec2("terrainVertexOffset");
 	backend->createUniformFloat("terrainVertexMultiplier");
-//	backend->createUniformTexture(SURFACE_TEXTURES, 8);
-//	backend->createUniformTexture(INTENSITY_MAPS, 8);
-//	backend->createUniformFloat(SURFACE_SCALINGS, 8);
 }
 
 void HeightMapRenderer::render() {

@@ -142,7 +142,8 @@ int main (int argc, char const* argv[])
 	RlhUtil::TextureManager::setTextureManager(new RlhOsg::OsgTextureManager());
     HeightMapDrawable::setShaderSource(
     	"data/NoiseIsland/terrain.frag", 
-    	"data/NoiseIsland/terrain.vert");
+    	"data/NoiseIsland/terrain.vert", 
+    	"data/NoiseIsland/noise.glsl");
 	
 	// create terrain scene
 	TerrainScene *ts = new TerrainScene(256, 0);

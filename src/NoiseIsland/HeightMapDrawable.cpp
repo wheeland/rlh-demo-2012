@@ -22,7 +22,9 @@ HeightMapDrawable::HeightMapDrawable(Terrain::HeightMap *hm, Terrain::GeometryCh
 	// load shaders
 	terrainProgram = new osg::Program();
 	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::VERTEX, vertShaderSource()));
+	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::VERTEX, noiseShaderSource()));
 	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::FRAGMENT, fragShaderSource()));
+	terrainProgram->addShader(osg::Shader::readShaderFile(osg::Shader::FRAGMENT, noiseShaderSource()));
 	getOrCreateStateSet()->setAttributeAndModes(terrainProgram.get());
 	
 	renderer->createUniforms();

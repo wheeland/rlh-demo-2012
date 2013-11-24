@@ -26,6 +26,6 @@ void main()
 //		float chunkDimensions = terrainVertexMultiplier * chunkSize;
 //		terrainHeight += (terrainMaxHeight - terrainMinHeight) / 400000.0 * chunkDimensions;
 //	}
-
+	
 	gl_Position = gl_ModelViewProjectionMatrix * vec4(position, 1.0);
 }

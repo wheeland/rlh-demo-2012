@@ -11,6 +11,11 @@ namespace Terrain {
 
 typedef ChunkDB<GeometryChunk> GeometryChunkDB;
 
+/**
+ * This class is responsible for building VBOs with vertex information and
+ * building the quad-tree and sending it, using the RenderBackend, to the 
+ * graphics card.
+ */
 class HeightMapRenderer {
 	private:
 		/**
@@ -53,7 +58,11 @@ class HeightMapRenderer {
 		bool _showWireframe;
 	
 	public:
-		HeightMapRenderer(HeightMap *heightMap, GeometryChunkDB *chunkDB, RenderBackend *rb);
+		HeightMapRenderer(
+			HeightMap *heightMap, 
+			GeometryChunkDB *chunkDB, 
+			RenderBackend *rb
+		);
 		~HeightMapRenderer();
 		
 		void setDetailThreshold(float dt) { _detailThreshold = dt; };

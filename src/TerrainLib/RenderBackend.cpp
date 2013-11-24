@@ -159,14 +159,16 @@ void RenderBackend::deleteGeometryBuffer(RenderBackend::BufferedGeometry *buffer
 
 static std::string _fragShaderSource;
 static std::string _vertShaderSource;
+static std::string _noiseShaderSource;
 
-void RenderBackend::setShaderSource(const std::string &frag, const std::string &vert) {
+void RenderBackend::setShaderSource(const std::string &frag, const std::string &vert, const std::string &noise) {
 	_fragShaderSource = frag;
 	_vertShaderSource = vert;
+	_noiseShaderSource = noise;
 }
 
 const std::string& RenderBackend::fragShaderSource() { return _fragShaderSource; };
 const std::string& RenderBackend::vertShaderSource() { return _vertShaderSource; };
-
+const std::string& RenderBackend::noiseShaderSource() { return _noiseShaderSource; };
 
 }

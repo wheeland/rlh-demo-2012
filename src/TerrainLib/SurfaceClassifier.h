@@ -42,8 +42,9 @@ struct SurfaceIntensities {
 
 class SurfaceClassifier {
 	public:
-		virtual SurfaceIntensities getIntensities(float x, float y, const float *height = 0, 
-				const RlhUtil::Vec3* normal = 0) const = 0;
+		
+		virtual SurfaceIntensities getIntensities(
+			float x, float y, const float *h = 0, const RlhUtil::Vec3 *normal = 0) const = 0;
 };
 
 

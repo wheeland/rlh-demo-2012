@@ -72,7 +72,7 @@ class RenderBackend {
 		bool showWireframe() const { return _showWireframe; };
 		
 		// shader source, set once
-		static void setShaderSource(const std::string &frag, const std::string &vert);
+		static void setShaderSource(const std::string &frag, const std::string &vert, const std::string &noise);
 		
 		// actual rendering
 		virtual void startRendering() = 0;
@@ -94,6 +94,7 @@ class RenderBackend {
 		int textureUnit(RlhUtil::Texture *tex);
 		static const std::string& fragShaderSource();
 		static const std::string& vertShaderSource();
+		static const std::string& noiseShaderSource();
 		
 		static void normalRender(RenderBackend *rb, BufferedGeometry *buff) {
 			rb->render(buff);

@@ -14,6 +14,8 @@ uniform vec4 wireframeColor;
 uniform float terrainMinHeight;
 uniform float terrainMaxHeight;
 
+float snoise2(vec2);
+
 void main()
 {
 	// if we are in wireframe mode, just assign wireframe color and be done
@@ -34,7 +36,7 @@ void main()
 	else
 		tercolor = mix(vec3(0.8, 0.7, 0.3), vec3(1.0, 0.0, 0.0), (relHeight-0.5)/0.5);
 	
-	tercolor = tercolor * normal.z;
+	tercolor = surfaces * normal.z;
 	
 	color = vec4(tercolor,1);
 }
