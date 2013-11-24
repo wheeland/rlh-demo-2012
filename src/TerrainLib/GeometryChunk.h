@@ -14,7 +14,7 @@ class GeometryChunk : public Chunk {
 		static const int SIZE = 64;
 	
 		std::vector<float> vertices;
-		std::vector<float> normals;
+		std::vector<char> normals;
 		std::vector<unsigned char> surfaceIntensities;
 		std::vector<unsigned short> terrainIndices;
 		std::vector<unsigned short> ribbonIndices;
@@ -24,7 +24,8 @@ class GeometryChunk : public Chunk {
 		virtual ~GeometryChunk() {};
 	
 	private:
-		static void addToVector(std::vector<float> &vec, float x, float y, float z) {
+		template <class T>
+		static void addToVector(std::vector<T> &vec, T x, T y, T z) {
 			vec.push_back(x);
 			vec.push_back(y);
 			vec.push_back(z);
@@ -38,7 +39,6 @@ class GeometryChunk : public Chunk {
 		}
 		
 		void computeNormalsFromVertices(float chunkSize);
-		
 		void getSurfaceIntensities(float x1, float y1, float chunkSize, const SurfaceClassifier *sc);
 };
 

@@ -65,7 +65,7 @@ void GeometryChunk::computeNormalsFromVertices(float chunkSize)
 			normal.normalize();
 			
 			// write into normals array
-			addToVector(normals, normal.x, normal.y, normal.z);
+			addToVector(normals, (char) (127*normal.x), (char) (127*normal.y), (char) (127*normal.z));
 		}
 	}
 }	
@@ -84,9 +84,9 @@ void GeometryChunk::getSurfaceIntensities(float x1, float y1, float chunkSize, c
 			// get height and normal
 			float height = vertices[offset + 2];
 			RlhUtil::Vec3 normal;
-			normal.x = normals[offset + 0];
-			normal.y = normals[offset + 1];
-			normal.z = normals[offset + 2];
+			normal.x = normals[offset + 0] / 127.f;
+			normal.y = normals[offset + 1] / 127.f;
+			normal.z = normals[offset + 2] / 127.f;
 			offset += 3;
 			
 			// get surface intensities
@@ -133,11 +133,11 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, 
 				lowest = height;
 			if (highest < height)
 				highest = height;
-			addToVector(vertices, i, j, height);
+			addToVector<float>(vertices, i, j, height);
 			
 			// only if the normals are already available, add it to vector
 			if (haveNormals) {
-				addToVector(normals, normal.x, normal.y, normal.z);
+				addToVector<char>(normals, 127*normal.x, 127*normal.y, 127*normal.z);
 			}
 		}
 	}
@@ -152,10 +152,10 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, 
 	// create ribbon vertices
 	float lowHeight = lowest - (highest-lowest) / 8.0f;
 	for (int i = 0; i <= SIZE; i++) {
-		addToVector(vertices, i, 0, lowHeight);
-		addToVector(vertices, SIZE, i, lowHeight);
-		addToVector(vertices, SIZE-i, SIZE, lowHeight);
-		addToVector(vertices, 0, SIZE-i, lowHeight);
+		addToVector<float>(vertices, i, 0, lowHeight);
+		addToVector<float>(vertices, SIZE, i, lowHeight);
+		addToVector<float>(vertices, SIZE-i, SIZE, lowHeight);
+		addToVector<float>(vertices, 0, SIZE-i, lowHeight);
 		
 		// copy normals and surface intensities
 		copyToVector(normals, i, 0, 3);
