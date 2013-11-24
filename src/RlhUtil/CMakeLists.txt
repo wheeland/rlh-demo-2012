@@ -8,6 +8,8 @@ set(LIBSOURCES
 	array2d.h
 	bitmap.cpp
 	bitmap.h
+	formatstring.cpp
+	formatstring.h
 	mathutil.h
 	random.cpp
 	random.h
