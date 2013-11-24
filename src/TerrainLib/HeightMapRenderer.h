@@ -69,6 +69,8 @@ class HeightMapRenderer {
 		);
 		~HeightMapRenderer();
 		
+		inline float detailThreshold() const { return _detailThreshold; }
+		
 		void setDetailThreshold(float dt) { _detailThreshold = dt; };
 		void setLowestChunkSize(float lcs) { _lowestChunkSize = lcs; };
 		void setShowWireframe(bool wf) { backend->setShowWireframe(_showWireframe = wf); };

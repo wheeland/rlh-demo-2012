@@ -3,21 +3,43 @@
 #define MAX_SURFACES 8
 
 in vec3 position;
-in vec2 relativePosition;
+in vec3 relativePosition;
 in vec3 normal;
 in vec4 surfaces;
+in vec4 biomes;
 
 layout (location = 0) out vec4 color;
 
 uniform bool showWireframe;
 uniform vec4 wireframeColor;
 
-uniform float terrainMinHeight;
-uniform float terrainMaxHeight;
-
-uniform sampler2D biomeIntensities[];
-
 float snoise2(vec2);
+
+#define surfaceNoiseScaling 0.05
+
+int getSurface()
+{
+	vec4 noisedSurfaces = surfaces;
+	vec2 samplePos1 = position.xy * surfaceNoiseScaling;
+//	noisedSurfaces.x *= 1.5 + (snoise2(samplePos1 + vec2(10,10)));
+//	noisedSurfaces.y *= 1.5 + (snoise2(samplePos1 + vec2(20,10)));
+//	noisedSurfaces.z *= 1.5 + (snoise2(samplePos1 + vec2(10,20)));
+//	noisedSurfaces.w *= 1.5 + (snoise2(samplePos1 + vec2(20,20)));
+	
+	int result = 0;
+	float highestValue = noisedSurfaces.x;
+	if (noisedSurfaces.y > highestValue) {
+		result = 1; highestValue = noisedSurfaces.y;
+	}
+	if (noisedSurfaces.z > highestValue) {
+		result = 2; highestValue = noisedSurfaces.z;
+	}
+	if (noisedSurfaces.w > highestValue) {
+		result = 3; highestValue = noisedSurfaces.w;
+	}
+	
+	return result;
+}
 
 void main()
 {
@@ -27,21 +49,19 @@ void main()
 		return;
 	}
 	
-	float relHeight = position.z / terrainMaxHeight;
-	
-	vec3 tercolor;
-	if (relHeight < 0.0)
-		tercolor = mix(vec3(0.1, 0.4, 0.6), vec3(0.1, 0.15, 0.5), -relHeight*2.5);
-	else if (relHeight < 0.1)
-		tercolor = mix(vec3(0.9,0.9,0.5), vec3(0.3, 0.8, 0.0), relHeight/0.1);
-	else if (relHeight < 0.5)
-		tercolor = mix(vec3(0.3, 0.8, 0.0), vec3(0.8, 0.7, 0.3), (relHeight-0.1)/0.4);
-	else
-		tercolor = mix(vec3(0.8, 0.7, 0.3), vec3(1.0, 0.0, 0.0), (relHeight-0.5)/0.5);
-	
-	vec4 biomes = texture2D(biomeIntensities[0], relativePosition*0.5 + vec2(0.5, 0.5));
-	
-	tercolor = biomes * normal.z;
-	
-	color = vec4(tercolor,1);
+	if (relativePosition.z < 0.0) {
+		float factor = 5*(length(relativePosition.xy) - 0.2);
+		color = mix(vec4(0.1, 0.4, 0.6, 1.0), vec4(0.0, 0.05, 0.25, 1.0), clamp(factor, 0.0, 1.0));
+	}
+	else {
+		int surface = getSurface();
+		vec3 sc;
+//		sc = vec3(surfaces.x, surfaces.y, surfaces.y + surfaces.z);
+		if (surface == 0) sc = vec3(0.9, 0.9, 0.5);
+		if (surface == 1) sc = vec3(0.6, 0.5, 0.4);
+		if (surface == 2) sc = vec3(0.3, 0.9, 0.3);
+		if (surface == 3) sc = vec3(0.3, 0.6, 0.2);
+		
+		color = vec4(sc * normal.z, 1.0);
+	}
 }

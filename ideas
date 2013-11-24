@@ -110,3 +110,7 @@ idee: ich gehe zum stärksten biom in dem bereich und gebe dem normale und höhe
 das ist besser weil zum beispiel in der wüste oder im schnee es weniger schräge braucht,
 um fels sichtbar zu haben als bei gut begrasten grünflächen oder wäldern
 danach noch zur obersten instanz um evtl. richtlinien zu folgen
+
+
+also ok das mit den surfaces ist nich so doll wenn wir es vertex-basiert machen, weil bei großen polygonen
+bei den übergängen ranzige sachen entstehen. also lieber als hochaufgelöstere textur. korrekte texturierung ist hier wichtiger als vertex-count, vor allem für flache bereiche. bergige bereiche sollten eh stärker verfeinert werden.

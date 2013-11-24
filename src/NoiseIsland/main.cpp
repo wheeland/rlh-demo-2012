@@ -59,7 +59,7 @@ class TerrainScene : public osg::Geode {
 			}
 			drawable->getRenderer()->addGlobalTextures("biomeIntensities", biomeTextures.data(), biomeTextures.size());
 			
-			setWireframe(false);
+			drawable->setShowWireframe(true);
 			addDrawable(drawable);
 		}
 		
@@ -67,13 +67,8 @@ class TerrainScene : public osg::Geode {
 			drawable = 0;
 		};
 		
-		bool wireframe() const { return _wireframe; };
-		bool setWireframe(bool w) { drawable->getRenderer()->setShowWireframe(_wireframe = w); return w; };
-		
-		float setLcs(float lcs) {
-			drawable->getRenderer()->setLowestChunkSize(lcs * Terrain::GeometryChunk::SIZE);
-			return lcs;
-		};
+		Terrain::HeightMapRenderer *renderer() const { return drawable->getRenderer(); }
+		HeightMapDrawable *getDrawable() const { return drawable; }
 		
 		float height(float x, float y) {
 			return heightMap->heightAt(x, y);
@@ -108,7 +103,7 @@ class EventHandler : public osgGA::GUIEventHandler {
 			: root(r)
 			, currScene(s)
 			, size(256)
-			, lowestChunkSize(1.0f)
+			, lowestChunkSize(16.)
 			, fly(m)
 		{
 			_updater.handler = this;
@@ -120,18 +115,27 @@ class EventHandler : public osgGA::GUIEventHandler {
 				return false;
 			
 			switch (ea.getKey()) {
-				case 'x': currScene->setWireframe(!currScene->wireframe()); break;
-				case '+': printf("Terrain Size: %d\n", size *= 2); break;
-				case '-': printf("Terrain Size: %d\n", size /= 2); break;
-				case 'z': printf("lcs = %g\n", currScene->setLcs(lowestChunkSize /= 2)); break;
-				case 'h': printf("lcs = %g\n", currScene->setLcs(lowestChunkSize *= 2)); break;
+				case 'x': currScene->getDrawable()->setShowWireframe(
+							!currScene->getDrawable()->showWireframe()); break;
+				case '+': currScene->renderer()->setDetailThreshold(
+							currScene->renderer()->detailThreshold() * 2.0f);
+							printf("detail = %g\n", currScene->renderer()->detailThreshold());
+							break;
+				case '-': currScene->renderer()->setDetailThreshold(
+							currScene->renderer()->detailThreshold() / 2.0f);
+							printf("detail = %g\n", currScene->renderer()->detailThreshold());
+							break;
+				case 'z': currScene->renderer()->setLowestChunkSize(lowestChunkSize /= 2); 
+							printf("lcs = %g\n", lowestChunkSize); break;
+				case 'h': currScene->renderer()->setLowestChunkSize(lowestChunkSize *= 2); 
+							printf("lcs = %g\n", lowestChunkSize); break;
 				case 'n': 
 					{
-						bool wframe = currScene->wireframe();
+						bool wframe = currScene->getDrawable()->showWireframe();
 						root->removeChild(currScene.get());
 						currScene = new TerrainScene(size, SDL_GetTicks());
-						currScene->setLcs(lowestChunkSize);
-						currScene->setWireframe(wframe);
+						currScene->renderer()->setLowestChunkSize(lowestChunkSize);
+						currScene->getDrawable()->setShowWireframe(wframe);
 						root->addChild(currScene.get());
 						break;
 					}
@@ -157,7 +161,6 @@ int main (int argc, char const* argv[])
 	
 	// create terrain scene
 	TerrainScene *ts = new TerrainScene(256, 0);
-	ts->setWireframe(true);
     osg::Group *root = new osg::Group();
     root->addChild(ts);
     

@@ -39,8 +39,8 @@ float Biome::getBiomeProbability(float height, float temperature, float humidity
 SurfaceIntensities Biome::getSurfaceIntensities(float x, float y, float height, const RlhUtil::Vec3 &normal) const
 {
 	SurfaceIntensities result;
-	float water = MathUtil::smoothstep(height, 3.5f, 0.5f);
-	float rock =  (1-water) * MathUtil::smoothstep(normal.z, 0.9f, 0.7f);
+	float rock =  MathUtil::smoothstep(normal.z, 0.9f, 0.7f);
+	float water = (1-rock) * MathUtil::smoothstep(height, 3.5f, 0.5f);
 	
 	float noise = getFractalNoise(3, 0.7, x, y, 15, 0, 0, true);
 	float plain = (1-rock-water) * MathUtil::smoothstep(noise, 0.45f, 0.48f);

@@ -64,12 +64,12 @@ float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 	
 	// radius of the main island at this angle - needs TODO
 	float angle = atan2(x, y);
-	float relDist = sqrt(x*x + y*y);
 	float islandRadius = 0.8 + 0.2 * sin(seed + angle * islandBumps + cos((islandBumps+3*angle)*angle));
+	float relDist = sqrt(x*x + y*y) / islandRadius;
 	
 	// calc how far inside the land this point is
-	float landness = 0.5 - 1.2*MathUtil::smoothstep(relDist / islandRadius);
-	landness += 0.5*getNoise(x, y, 5.0, seed, 1234.0, true);
+	float landness = 0.5 - 1.2*MathUtil::smoothstep(relDist);
+//	landness += 0.5*getNoise(x, y, 5.0, seed, 1234.0, true);
 	// normalize smoothly to [-1,1]
 	landness = MathUtil::smoothstep(landness, -0.5f, 0.5f);
 	landness = 2.0*landness - 1.0;
@@ -121,6 +121,7 @@ float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 	// if we are in the water, scale smoothly down to the given depth
 	if (value < 0.0) {
 		float waterness = MathUtil::smoothstep(-landness);
+		waterness *= (relDist - 0.5);
 		value *= (0.1 + 0.9*waterness) * waterDepth;
 	}
 	
