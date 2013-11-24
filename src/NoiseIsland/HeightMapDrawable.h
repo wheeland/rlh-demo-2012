@@ -60,7 +60,7 @@ class HeightMapDrawable : public osg::Drawable, public Terrain::RenderBackend {
 		virtual void accept(osg::PrimitiveFunctor&) const;
 		
 	protected:
-		virtual void doBindTexture(RlhUtil::Texture *tex, int unit);
+		virtual void doBindTexture(const RlhUtil::Texture *tex, int unit);
 		virtual void doUnbindTexture(int unit);
 		virtual int maxTextureUnits();
 

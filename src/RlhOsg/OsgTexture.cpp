@@ -53,23 +53,35 @@ RlhUtil::Texture *OsgTextureManager::createTexture(
 	// check components 
 	if (componentCount < 0) {
 		componentCount = bitmap->bytesPerPixel() - firstComponent;
+		if (componentCount > 4)
+			componentCount = 4;
 	}
-	if (componentCount > 4
-			|| componentCount < 1
-			|| firstComponent < 0
-			|| firstComponent + componentCount > bitmap->bytesPerPixel()) 
+	
+	if (firstComponent < 0 || firstComponent + componentCount > bitmap->bytesPerPixel()) 
 	{
 		return NULL;
 	}
 
 	// determine pixel format
-	GLenum pixelFormat;	
+	GLenum pixelFormat;
+	int destComponents = componentCount;
 	switch (componentCount) {
-		case 1: pixelFormat = GL_RED; break;
-		case 2: pixelFormat = GL_RG; break;
-		case 3: pixelFormat = GL_RGB; break;
-		case 4: pixelFormat = GL_RGBA; break;
-		default: pixelFormat = GL_RED;
+		case 1:
+			pixelFormat = GL_RED; 
+			destComponents = 1;
+			break;
+		case 2: 
+		case 3:
+			pixelFormat = GL_RGB;
+			destComponents = 3; 
+			break;
+		case 4:
+			pixelFormat = GL_RGBA;
+			destComponents = 4; 
+			break;
+		default:
+			pixelFormat = GL_RED;
+			destComponents = 1; 
 	}
 	
 	osg::Image *img = new osg::Image();
@@ -81,7 +93,11 @@ RlhUtil::Texture *OsgTextureManager::createTexture(
 	for (int i = 0; i < bitmap->height() * bitmap->width(); i++) {
 		for (int k = 0; k < componentCount; k++)
 			dest[k] = src[firstComponent + k];
-		dest += componentCount;
+		
+		for (int k = componentCount; k < destComponents; k++)
+			dest[k] = 0;
+			
+		dest += destComponents;
 		src += bitmap->bytesPerPixel();
 	}
 	

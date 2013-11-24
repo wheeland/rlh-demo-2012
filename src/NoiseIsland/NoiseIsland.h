@@ -28,14 +28,17 @@ class NoiseIsland : public Terrain::HeightMap
 		NoiseIsland(float radius, float seed, float maxHeight, float waterDepth);
 		
 		virtual float heightAt(float x, float y, RlhUtil::Vec3 *normal = 0) const;
-		
 		virtual float minHeight() const;
 		virtual float maxHeight() const;
 		virtual float size() const;
-		
 		virtual bool computesNormalEfficiently() const { return false; }
 		
 		const Terrain::SurfaceClassifier* surfClass() const { return &surfaceClassifier; }
+		
+		std::vector<const Terrain::Biome*> getBiomes() const;
+		RlhUtil::Bitmap* createBiomesIntensityBitmap(int size) const {
+			return surfaceClassifier.createBiomesIntensityBitmap(size);
+		}
 };
 
 

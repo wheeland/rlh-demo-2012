@@ -3,6 +3,7 @@
 #define MAX_SURFACES 8
 
 in vec3 position;
+in vec2 relativePosition;
 in vec3 normal;
 in vec4 surfaces;
 
@@ -13,6 +14,8 @@ uniform vec4 wireframeColor;
 
 uniform float terrainMinHeight;
 uniform float terrainMaxHeight;
+
+uniform sampler2D biomeIntensities[];
 
 float snoise2(vec2);
 
@@ -36,7 +39,9 @@ void main()
 	else
 		tercolor = mix(vec3(0.8, 0.7, 0.3), vec3(1.0, 0.0, 0.0), (relHeight-0.5)/0.5);
 	
-	tercolor = surfaces * normal.z;
+	vec4 biomes = texture2D(biomeIntensities[0], relativePosition*0.5 + vec2(0.5, 0.5));
+	
+	tercolor = biomes * normal.z;
 	
 	color = vec4(tercolor,1);
 }

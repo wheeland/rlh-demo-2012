@@ -131,24 +131,54 @@ void HeightMapDrawable::createUniformTexture(std::string name, int size) {
 
 
 
-void HeightMapDrawable::setUniformArrayI(std::string name, const int *values, int count) {
-	_extensions->glUniform1iv(currState->getUniformLocation(name), count, values);
+void HeightMapDrawable::setUniformArrayI(std::string name, const int *value, int count) {
+	if (currState != NULL)
+		_extensions->glUniform1iv(currState->getUniformLocation(name), count, value);
+	else {
+		osg::Uniform *uniform = getOrCreateStateSet()->getUniform(name);
+		for (int i = 0; i < count; i++)
+			uniform->setElement(i, value[i]);
+	}
 }
 
-void HeightMapDrawable::setUniformArrayF(std::string name, const float *values, int count) {
-	_extensions->glUniform1fv(currState->getUniformLocation(name), count, values);
+void HeightMapDrawable::setUniformArrayF(std::string name, const float *value, int count) {
+	if (currState != NULL)
+		_extensions->glUniform1fv(currState->getUniformLocation(name), count, value);
+	else {
+		osg::Uniform *uniform = getOrCreateStateSet()->getUniform(name);
+		for (int i = 0; i < count; i++)
+			uniform->setElement(i, value[i]);
+	}
 }
 
-void HeightMapDrawable::setUniformArray2F(std::string name, const float *values, int count) {
-	_extensions->glUniform2fv(currState->getUniformLocation(name), count, values);
+void HeightMapDrawable::setUniformArray2F(std::string name, const float *value, int count) {
+	if (currState != NULL)
+		_extensions->glUniform2fv(currState->getUniformLocation(name), count, value);
+	else {
+		osg::Uniform *uniform = getOrCreateStateSet()->getUniform(name);
+		for (int i = 0; i < count; i++)
+			uniform->setElement(i, osg::Vec2f(value[2*i], value[2*i + 1]));
+	}
 }
 
-void HeightMapDrawable::setUniformArray3F(std::string name, const float *values, int count) {
-	_extensions->glUniform3fv(currState->getUniformLocation(name), count, values);
+void HeightMapDrawable::setUniformArray3F(std::string name, const float *value, int count) {
+	if (currState != NULL)
+		_extensions->glUniform3fv(currState->getUniformLocation(name), count, value);
+	else {
+		osg::Uniform *uniform = getOrCreateStateSet()->getUniform(name);
+		for (int i = 0; i < count; i++)
+			uniform->setElement(i, osg::Vec3f(value[3*i], value[3*i + 1], value[3*i + 2]));
+	}
 }
 
-void HeightMapDrawable::setUniformArray4F(std::string name, const float *values, int count) {
-	_extensions->glUniform4fv(currState->getUniformLocation(name), count, values);
+void HeightMapDrawable::setUniformArray4F(std::string name, const float *value, int count) {
+	if (currState != NULL)
+		_extensions->glUniform4fv(currState->getUniformLocation(name), count, value);
+	else {
+		osg::Uniform *uniform = getOrCreateStateSet()->getUniform(name);
+		for (int i = 0; i < count; i++)
+			uniform->setElement(i, osg::Vec4f(value[4*i], value[4*i + 1], value[4*i + 2], value[3*i + 3]));
+	}
 }
 
 
@@ -187,8 +217,8 @@ void HeightMapDrawable::render(BufferedGeometry *buff) {
 }
 
 
-void HeightMapDrawable::doBindTexture(RlhUtil::Texture *tex, int unit) {
-	RlhOsg::OsgTexture *osgTex = static_cast<RlhOsg::OsgTexture*>(tex);
+void HeightMapDrawable::doBindTexture(const RlhUtil::Texture *tex, int unit) {
+	const RlhOsg::OsgTexture *osgTex = dynamic_cast<const RlhOsg::OsgTexture*>(tex);
 	currState->applyTextureAttribute(unit, osgTex->texture.get());
 }
 

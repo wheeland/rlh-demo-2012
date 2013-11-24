@@ -24,9 +24,9 @@ struct RenderInfo {
 class RenderBackend {
 	public:
 		// texture management
-		typedef std::vector<RlhUtil::Texture*> TextureList;
-		void bindTexture(RlhUtil::Texture *tex, int unit);
-		void unbindTexture(RlhUtil::Texture *tex);
+		typedef std::vector<const RlhUtil::Texture*> TextureList;
+		void bindTexture(const RlhUtil::Texture *tex, int unit);
+		void unbindTexture(const RlhUtil::Texture *tex);
 		void unbindTexture(int unit);
 		void bindTextures(const TextureList &textures);
 		
@@ -41,7 +41,7 @@ class RenderBackend {
 		
 		// scaler uniform setters (forward to array setters)
 		void setUniform(std::string name, float value) { setUniformArrayF(name, &value, 1); };
-		void setUniform(std::string name, RlhUtil::Texture *sampler) { setUniformArrayTex(name, &sampler, 1); };
+		void setUniform(std::string name, const RlhUtil::Texture *sampler) { setUniformArrayTex(name, &sampler, 1); };
 		void setUniform(std::string name, int value) { setUniformArrayI(name, &value, 1); };
 		void setUniform(std::string name, bool value) { setUniform(name, (int)value); };
 		void setUniform(std::string name, float x, float y);
@@ -54,7 +54,7 @@ class RenderBackend {
 		virtual void setUniformArray2F(std::string name, const float *values, int count) = 0;
 		virtual void setUniformArray3F(std::string name, const float *values, int count) = 0;
 		virtual void setUniformArray4F(std::string name, const float *values, int count) = 0;
-		void setUniformArrayTex(std::string name, RlhUtil::Texture *const *samplers, int count);
+		void setUniformArrayTex(std::string name, const RlhUtil::Texture *const *samplers, int count);
 		void setUniformArrayTex(std::string name, const TextureList &textures);
 		
 		// geometry chunk data that is buffered and ready to be rendered.
@@ -84,14 +84,14 @@ class RenderBackend {
 		RenderBackend();
 		virtual ~RenderBackend();
 		
-		virtual void doBindTexture(RlhUtil::Texture *tex, int unit) = 0;
+		virtual void doBindTexture(const RlhUtil::Texture *tex, int unit) = 0;
 		virtual void doUnbindTexture(int unit) = 0;
 		virtual int maxTextureUnits() = 0;
 		virtual int frame() = 0;
 		
 		virtual BufferedGeometry *doCreateGeometryBuffer(GeometryChunk *geom) = 0;
 		
-		int textureUnit(RlhUtil::Texture *tex);
+		int textureUnit(const RlhUtil::Texture *tex);
 		static const std::string& fragShaderSource();
 		static const std::string& vertShaderSource();
 		static const std::string& noiseShaderSource();
@@ -109,12 +109,12 @@ class RenderBackend {
 		
 		// which texture was bound at what time?
 		struct TextureBinding {
-			RlhUtil::Texture *texture;
+			const RlhUtil::Texture *texture;
 			int counter;
 			TextureBinding() : texture(NULL), counter(0) {};
 		};
 		
-		std::map<RlhUtil::Texture*, int> textureToUnit;
+		std::map<const RlhUtil::Texture*, int> textureToUnit;
 		std::vector<TextureBinding> boundTextures;
 		int textureBindCounter;
 		

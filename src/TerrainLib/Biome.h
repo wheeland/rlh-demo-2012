@@ -17,16 +17,24 @@ namespace Terrain {
 class Biome {
 
 	public:
-		Biome(int num);
+		Biome(int num, float h1, float h2);
 		
 		// Methods to guess something
-		virtual float getBiomeProbability(float height, float temperature, float humidity) const;
-		virtual SurfaceIntensities getSurfaceIntensities(float x, float y, float height, const RlhUtil::Vec3 &normal) const;
+		virtual float getBiomeProbability(
+			float height, float temperature, float humidity
+		) const;
+		
+		virtual SurfaceIntensities getSurfaceIntensities(
+			float x, float y, float height, const RlhUtil::Vec3 &normal
+		) const;
 		
 		inline int number() const { return _number; };
 	
 	private:
 		int _number;
+		float _h1;
+		float _h2;
+		float _hRange;
 };
 
 
@@ -40,7 +48,11 @@ class BiomeSurfaceClassifier : public SurfaceClassifier {
 		void setHumidityMap(const RlhUtil::Bitmap *humidity);
 		void setTemperatureMap(const RlhUtil::Bitmap *temperature);
 		
-		virtual SurfaceIntensities getIntensities(float x, float y, const float *h, const RlhUtil::Vec3 *normal) const;
+		virtual SurfaceIntensities getIntensities(
+			float x, float y, const float *h, const RlhUtil::Vec3 *normal
+		) const;
+		
+		RlhUtil::Bitmap* createBiomesIntensityBitmap(int size) const;
 	
 	private:
 		const HeightMap *_heightMap;

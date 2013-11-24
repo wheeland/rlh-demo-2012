@@ -17,6 +17,7 @@
 #include "HeightMapDrawable.h"
 #include "RlhOsg/FlyManipulator.h"
 #include "RlhOsg/OsgTexture.h"
+#include "RlhUtil/formatstring.h"
 
 
 //
@@ -48,7 +49,16 @@ class TerrainScene : public osg::Geode {
 			heightMap = new NoiseIsland(size, seed/1000.0, 0.22*size, 0.1*size);
 			chunkDB = new Terrain::GeometryChunkDB(new GenerateChunk(heightMap));
 			drawable = new HeightMapDrawable(heightMap, chunkDB, true);
-
+			
+			// create biome maps
+			RlhUtil::Bitmap *biomes = heightMap->createBiomesIntensityBitmap(512);
+			int biomeCount = biomes->bytesPerPixel();
+			std::vector<RlhUtil::Texture*> biomeTextures;
+			for (int i = 0; i < biomeCount; i += 4) {
+				biomeTextures.push_back(RlhUtil::TextureManager::instance()->createTexture(biomes, 4*i, -1));
+			}
+			drawable->getRenderer()->addGlobalTextures("biomeIntensities", biomeTextures.data(), biomeTextures.size());
+			
 			setWireframe(false);
 			addDrawable(drawable);
 		}

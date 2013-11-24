@@ -5,6 +5,7 @@ layout (location = 1) in vec3 Normal;
 layout (location = 2) in vec4 SurfaceIntensities;
 
 out vec3 position;
+out vec2 relativePosition;
 out vec3 normal;
 out vec4 surfaces;
 
@@ -21,6 +22,8 @@ void main()
 	position.z = Vertex.z;
 	normal = Normal;
 	surfaces = SurfaceIntensities;
+	
+	relativePosition = position.xy / terrainSize;
 	
 //	if (showWireframe) {
 //		float chunkDimensions = terrainVertexMultiplier * chunkSize;

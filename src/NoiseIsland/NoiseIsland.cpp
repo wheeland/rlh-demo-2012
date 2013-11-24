@@ -33,8 +33,11 @@ NoiseIsland::NoiseIsland(float r, float s, float mh, float wd)
 	, maximumHeight(mh)
 	, surfaceClassifier(this)
 {
-	biomes.push_back(new Terrain::Biome(0));
-	surfaceClassifier.addBiome(biomes[0]);
+	biomes.push_back(new Terrain::Biome(0, 0, mh/2));
+	biomes.push_back(new Terrain::Biome(1, mh/2, mh));
+	
+	for (int i = 0; i < biomes.size(); i++)
+		surfaceClassifier.addBiome(biomes[i]);
 }
 
 float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
@@ -141,5 +144,13 @@ float NoiseIsland::maxHeight() const
 float NoiseIsland::size() const
 {
 	return 2.0f * radius;
+}
+
+std::vector<const Terrain::Biome*> NoiseIsland::getBiomes() const
+{
+	std::vector<const Terrain::Biome*> result;
+	for (int i = 0; i < biomes.size(); i++)
+		result.push_back(biomes[i]);
+	return result;
 }
 

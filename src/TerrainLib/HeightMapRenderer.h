@@ -56,6 +56,10 @@ class HeightMapRenderer {
 		float _detailThreshold;
 		int _lowestChunkSize;	// how far should the quadtree be split?
 		bool _showWireframe;
+		
+		// textures to bind before rendering
+		typedef std::map<std::string, RenderBackend::TextureList> GlobalTextureMap;
+		GlobalTextureMap _globalTextures;
 	
 	public:
 		HeightMapRenderer(
@@ -68,6 +72,8 @@ class HeightMapRenderer {
 		void setDetailThreshold(float dt) { _detailThreshold = dt; };
 		void setLowestChunkSize(float lcs) { _lowestChunkSize = lcs; };
 		void setShowWireframe(bool wf) { backend->setShowWireframe(_showWireframe = wf); };
+		
+		void addGlobalTextures(const std::string &name, const RlhUtil::Texture *const *textures, int count = 1);
 		
 		void createUniforms();
 		void render();

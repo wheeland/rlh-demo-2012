@@ -25,7 +25,7 @@ void RenderBackend::assertTextureArrays() {
 	}
 }
 
-void RenderBackend::bindTexture(RlhUtil::Texture *tex, int unit) {
+void RenderBackend::bindTexture(const RlhUtil::Texture *tex, int unit) {
 	assertTextureArrays();
 	
 	if (boundTextures[unit].texture != NULL) {
@@ -44,7 +44,7 @@ void RenderBackend::bindTexture(RlhUtil::Texture *tex, int unit) {
 	doBindTexture(tex, unit);
 }
 
-void RenderBackend::unbindTexture(RlhUtil::Texture *tex) {
+void RenderBackend::unbindTexture(const RlhUtil::Texture *tex) {
 	assertTextureArrays();
 	
 	if (textureToUnit.count(tex)) {
@@ -67,7 +67,7 @@ void RenderBackend::unbindTexture(int unit) {
 	}
 }
 
-int RenderBackend::textureUnit(RlhUtil::Texture *tex) {
+int RenderBackend::textureUnit(const RlhUtil::Texture *tex) {
 	if (textureToUnit.count(tex)) {
 		return textureToUnit[tex];
 	}
@@ -128,7 +128,7 @@ void RenderBackend::setUniform(std::string name, float x, float y, float z, floa
 	setUniformArray4F(name, vals, 1);
 }
 
-void RenderBackend::setUniformArrayTex(std::string name, RlhUtil::Texture *const *samplers, int count) {
+void RenderBackend::setUniformArrayTex(std::string name, const RlhUtil::Texture *const *samplers, int count) {
 	// get bind locations
 	int *vals = new int[count];
 	for (int i = 0; i < count; i++) {

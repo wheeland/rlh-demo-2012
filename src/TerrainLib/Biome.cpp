@@ -22,13 +22,18 @@ static float getFractalNoise(int levels, float persistence, float x, float y, fl
 namespace Terrain {
 
 
-Biome::Biome(int num)
+Biome::Biome(int num, float h1, float h2)
 {
+	_h1 = h1;
+	_h2 = h2;
+	_hRange = (h2 - h1) / 5.0f;
 }
 
 float Biome::getBiomeProbability(float height, float temperature, float humidity) const
 {
-	return 1.0f;
+	if (height < _h2)
+		return 0.1 + 0.9*MathUtil::smoothstep(height, _h1 - _hRange, _h1);
+	return 0.1 + 0.9*MathUtil::smoothstep(height, _h2 + _hRange, _h2);
 }
 
 SurfaceIntensities Biome::getSurfaceIntensities(float x, float y, float height, const RlhUtil::Vec3 &normal) const
@@ -111,6 +116,32 @@ SurfaceIntensities BiomeSurfaceClassifier::getIntensities(
 	result.normalize();
 	
 	return result;
+}
+
+RlhUtil::Bitmap* BiomeSurfaceClassifier::createBiomesIntensityBitmap(int size) const
+{
+	RlhUtil::Bitmap *bm = new RlhUtil::Bitmap(size, size, _biomes.size());
+	float tSize = _heightMap->size();
+
+	for (int i = 0; i < bm->width(); i++) {
+		for (int j = 0; j < bm->height(); j++) {
+			float relx = (float) i / (float) (bm->width() - 1);
+			float rely = (float) j / (float) (bm->height() - 1);
+			
+			// get height, normal
+			float height = _heightMap->heightAt((2*relx-1) * tSize, (2*rely-1) * tSize, 0);
+	
+			// get temperature, humidity
+			float temp = (_temperature != NULL) ? _temperature->floatValueAtRelative(relx, rely) : 0.0f;
+			float humid = (_humidity != NULL) ? _humidity->floatValueAtRelative(relx, rely) : 0.0f;
+			
+			for (int k = 0; k < _biomes.size(); k++) {
+				bm->at(i, j, k) = 255 * _biomes[k]->getBiomeProbability(height, temp, humid);
+			}
+		}
+	}
+	
+	return bm;
 }
 
 

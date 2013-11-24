@@ -128,6 +128,16 @@ void HeightMapRenderer::createUniforms() {
 	backend->createUniformFloat("terrainVertexMultiplier");
 }
 
+void HeightMapRenderer::addGlobalTextures(
+	const std::string &name, const RlhUtil::Texture *const *textures, int count
+)
+{
+	backend->createUniformTexture(name, count);
+	
+	for (int i = 0; i < count; i++)
+		_globalTextures[name].push_back(textures[i]);
+}
+
 void HeightMapRenderer::render() {
 	_chunkDB->finishJobs();
 	
@@ -137,6 +147,12 @@ void HeightMapRenderer::render() {
 	backend->setUniform("terrainMaxHeight", _heightMap->maxHeight());
 	backend->setUniform("chunkSize", GeometryChunk::SIZE);
 	backend->setUniform("terrainSize", _heightMap->size());
+	
+	for (GlobalTextureMap::iterator it = _globalTextures.begin(); it != _globalTextures.end(); ++it)
+	{
+		backend->bindTextures(it->second);
+		backend->setUniformArrayTex(it->first, it->second);
+	}
 	
 	RenderInfo info = backend->getRenderInfo();
 	traverse(rootNode, &info);
