@@ -9,7 +9,6 @@
 #include <osg/Texture2D>
 
 
-
 class HeightMapDrawable : public osg::Drawable, public Terrain::RenderBackend {
 	public:
 		HeightMapDrawable(Terrain::HeightMap *t, Terrain::GeometryChunkDB *chunkDB, bool ownObjects = false);
@@ -71,7 +70,11 @@ class HeightMapDrawable : public osg::Drawable, public Terrain::RenderBackend {
 		
 		struct OsgBuffer : public BufferedGeometry {
 			osg::ref_ptr<osg::Vec3Array> vertexArray;
+#ifdef TERRAIN_LIB_STORE_NORMALS_AS_BYTES
 			osg::ref_ptr<osg::Vec3bArray> normalArray;
+#else
+			osg::ref_ptr<osg::Vec3Array> normalArray;
+#endif
 			osg::ref_ptr<osg::Vec4ubArray> surfaceArray;
 			osg::ref_ptr<osg::DrawElementsUShort> indexArray;
 			

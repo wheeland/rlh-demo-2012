@@ -223,11 +223,18 @@ HeightMapDrawable::OsgBuffer::OsgBuffer(Terrain::GeometryChunk *geom)
 	vertexArray = new osg::Vec3Array();
 	for (unsigned int i = 0; i < geom->vertices.size(); i += 3)
 		vertexArray->push_back(osg::Vec3f(geom->vertices[i], geom->vertices[i+1], geom->vertices[i+2]));
-	
+
+#ifdef TERRAIN_LIB_STORE_NORMALS_AS_BYTES
 	normalArray = new osg::Vec3bArray();
 	for (unsigned int i = 0; i < geom->normals.size(); i += 3) {
 		normalArray->push_back(osg::Vec3b(geom->normals[i], geom->normals[i+1], geom->normals[i+2]));
 	}
+#else
+	normalArray = new osg::Vec3Array();
+	for (unsigned int i = 0; i < geom->normals.size(); i += 3) {
+		normalArray->push_back(osg::Vec3(geom->normals[i]/127.f, geom->normals[i+1]/127.f, geom->normals[i+2]/127.f));
+	}
+#endif
 	
 	surfaceArray = new osg::Vec4ubArray();
 	int intCount = (Terrain::SURFACE_COUNT > 4) ? 4 : Terrain::SURFACE_COUNT;
