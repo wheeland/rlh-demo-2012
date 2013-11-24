@@ -28,7 +28,10 @@ class OsgTexture : public RlhUtil::Texture {
 class OsgTextureManager : public RlhUtil::TextureManager{
 	public:
 		virtual RlhUtil::Texture *loadTexture(const std::string &path);
-		virtual RlhUtil::Texture *createTexture(const RlhUtil::Bitmap *bitmap, const std::string &name = "");
+		virtual RlhUtil::Texture *createTexture(
+			const RlhUtil::Bitmap *bitmap, int firstComponent = 0, int componentCount = -1,
+			const std::string &name = ""
+		);
 		RlhUtil::Texture *createTexture(osg::Image *image, const std::string &name);
 };
 

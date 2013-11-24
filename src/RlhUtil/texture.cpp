@@ -53,7 +53,7 @@ Texture *TextureManager::generateNoiseTexture(unsigned int size, unsigned int co
 	char buf[128];
 	sprintf(buf, "Noise (%dx%d, %g phases)", size, size, phases);
 
-	Texture *result = createTexture(bitmap, buf);
+	Texture *result = createTexture(bitmap, 0, components, buf);
 	result->setWrapMode(Texture::REPEAT);
 	
 	return result;

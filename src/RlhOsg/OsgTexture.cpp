@@ -47,10 +47,24 @@ RlhUtil::Texture *OsgTextureManager::loadTexture(const std::string &path) {
 }
 
 
-RlhUtil::Texture *OsgTextureManager::createTexture(const RlhUtil::Bitmap *bitmap, const std::string &name) {
-	GLenum pixelFormat;
-	
-	switch (bitmap->bytesPerPixel()) {
+RlhUtil::Texture *OsgTextureManager::createTexture(
+	const RlhUtil::Bitmap *bitmap, int firstComponent, int componentCount, const std::string &name
+) {
+	// check components 
+	if (componentCount < 0) {
+		componentCount = bitmap->bytesPerPixel() - firstComponent;
+	}
+	if (componentCount > 4
+			|| componentCount < 1
+			|| firstComponent < 0
+			|| firstComponent + componentCount > bitmap->bytesPerPixel()) 
+	{
+		return NULL;
+	}
+
+	// determine pixel format
+	GLenum pixelFormat;	
+	switch (componentCount) {
 		case 1: pixelFormat = GL_RED; break;
 		case 2: pixelFormat = GL_RG; break;
 		case 3: pixelFormat = GL_RGB; break;
@@ -60,12 +74,21 @@ RlhUtil::Texture *OsgTextureManager::createTexture(const RlhUtil::Bitmap *bitmap
 	
 	osg::Image *img = new osg::Image();
 	img->allocateImage(bitmap->width(), bitmap->height(), 1, pixelFormat, GL_UNSIGNED_BYTE);
-	memcpy(img->data(), bitmap->pixels(), bitmap->memorySize());
+	
+	// copy data
+	unsigned char *dest = (unsigned char *) img->data();
+	unsigned char *src = (unsigned char *) bitmap->pixels();
+	for (int i = 0; i < bitmap->height() * bitmap->width(); i++) {
+		for (int k = 0; k < componentCount; k++)
+			dest[k] = src[firstComponent + k];
+		dest += componentCount;
+		src += bitmap->bytesPerPixel();
+	}
 	
 	std::string actualName = name;
 	
 	if (actualName == "") {
-		char buff[4096];
+		char buff[128];
 		sprintf(buff, "Bitmap(%dx%d, %dbit)", bitmap->width(), bitmap->height(), bitmap->bytesPerPixel()*8);
 		actualName = buff;
 	}

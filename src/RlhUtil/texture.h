@@ -36,7 +36,10 @@ class Texture {
 class TextureManager {
 	public:
 		virtual Texture *loadTexture(const std::string &path) = 0;
-		virtual Texture *createTexture(const Bitmap *bitmap, const std::string &name = "") = 0;
+		virtual Texture *createTexture(
+			const Bitmap *bitmap, int firstComponent = 0, int componentCount = -1,
+			const std::string &name = ""
+		) = 0;
 		Texture *generateNoiseTexture(unsigned int size, unsigned int components, float phases);
 		
 		static void setTextureManager(TextureManager *mgr);
