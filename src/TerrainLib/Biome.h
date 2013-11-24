@@ -21,7 +21,7 @@ class Biome {
 		
 		// Methods to guess something
 		virtual float getBiomeProbability(float height, float temperature, float humidity) const;
-		virtual int getSurfaceType(float x, float y, float height, const RlhUtil::Vec3 &normal) const;
+		virtual SurfaceIntensities getSurfaceIntensities(float x, float y, float height, const RlhUtil::Vec3 &normal) const;
 		
 		inline int number() const { return _number; };
 	
@@ -40,7 +40,7 @@ class BiomeSurfaceClassifier : public SurfaceClassifier {
 		void setHumidityMap(const RlhUtil::Bitmap *humidity);
 		void setTemperatureMap(const RlhUtil::Bitmap *temperature);
 		
-		virtual Intensities getIntensities(float x, float y, const float *h, const RlhUtil::Vec3 *normal) const;
+		virtual SurfaceIntensities getIntensities(float x, float y, const float *h, const RlhUtil::Vec3 *normal) const;
 	
 	private:
 		const HeightMap *_heightMap;

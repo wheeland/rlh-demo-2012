@@ -1,4 +1,5 @@
 #include "Biome.h"
+#include "RlhUtil/mathutil.h"
 	
 
 static float getFractalNoise(int levels, float persistence, float x, float y, float factor, float seed, float ofs = 0.0f, bool normed = false) {
@@ -29,20 +30,24 @@ float Biome::getBiomeProbability(float height, float temperature, float humidity
 	return 1.0f;
 }
 
-int Biome::getSurfaceType(float x, float y, float height, const RlhUtil::Vec3 &normal) const
+SurfaceIntensities Biome::getSurfaceIntensities(float x, float y, float height, const RlhUtil::Vec3 &normal) const
 {
+	SurfaceIntensities result;
+	
 	// rock?
-	if (normal.z < 0.8) return 1;
+	result.values[1] = MathUtil::smoothstep(normal.z, 0.85f, 0.8f);
 	
 	// water?
-	if (height < 2.0) return 0;
+	result.values[0] = MathUtil::smoothstep(height, 2.5f, 1.5f);
 	
 	// plain?
 	float noise = getFractalNoise(3, 0.7, x, y, 15, 0, 0, true);
-	if (noise > 0.5) return 2;
+	result.values[2] = MathUtil::smoothstep(noise, 0.45f, 0.48f);
 	
 	// planted
-	return 3;
+	result.values[3] = MathUtil::smoothstep(noise, 0.48f, 0.45f);
+	
+	return result;
 }
 
 
@@ -75,7 +80,7 @@ void BiomeSurfaceClassifier::setTemperatureMap(const RlhUtil::Bitmap *temperatur
 	_temperature = temperature;
 }
 
-SurfaceClassifier::Intensities BiomeSurfaceClassifier::getIntensities(
+SurfaceIntensities BiomeSurfaceClassifier::getIntensities(
 	float x, float y, const float *h, const RlhUtil::Vec3 *n
 ) const
 {
@@ -97,20 +102,13 @@ SurfaceClassifier::Intensities BiomeSurfaceClassifier::getIntensities(
 	}
 	
 	// weigh for every biome
-	Intensities result;
-	float total = 0.0f;
+	SurfaceIntensities result;
 	for (int bn = 0; bn < _biomes.size(); bn++) {
 		float biomeProb = _biomes[bn]->getBiomeProbability(height, temp, humid);
 
-		int type = _biomes[bn]->getSurfaceType(relX, relY, height, normal);
-		
-		result.values[type] += biomeProb;
-		total += biomeProb;
+		result.add(_biomes[bn]->getSurfaceIntensities(relX, relY, height, normal), biomeProb);
 	}
-	
-	// normalize
-	for (int i = 0; i < SURFACE_COUNT; i++)
-		result.values[i] /= total;
+	result.normalize();
 	
 	return result;
 }
