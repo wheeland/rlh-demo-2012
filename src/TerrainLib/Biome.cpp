@@ -1,5 +1,6 @@
 #include "Biome.h"
 #include "RlhUtil/mathutil.h"
+#include <cstdio>
 	
 
 static float getFractalNoise(int levels, float persistence, float x, float y, float factor, float seed, float ofs = 0.0f, bool normed = false) {
@@ -33,19 +34,18 @@ float Biome::getBiomeProbability(float height, float temperature, float humidity
 SurfaceIntensities Biome::getSurfaceIntensities(float x, float y, float height, const RlhUtil::Vec3 &normal) const
 {
 	SurfaceIntensities result;
+	float water = MathUtil::smoothstep(height, 3.5f, 0.5f);
+	float rock =  (1-water) * MathUtil::smoothstep(normal.z, 0.9f, 0.7f);
+	
+	float noise = getFractalNoise(3, 0.7, x, y, 15, 0, 0, true);
+	float plain = (1-rock-water) * MathUtil::smoothstep(noise, 0.45f, 0.48f);
+	float planted = 1-rock-water-plain;
 	
 	// rock?
-	result.values[1] = MathUtil::smoothstep(normal.z, 0.85f, 0.8f);
-	
-	// water?
-	result.values[0] = MathUtil::smoothstep(height, 2.5f, 1.5f);
-	
-	// plain?
-	float noise = getFractalNoise(3, 0.7, x, y, 15, 0, 0, true);
-	result.values[2] = MathUtil::smoothstep(noise, 0.45f, 0.48f);
-	
-	// planted
-	result.values[3] = MathUtil::smoothstep(noise, 0.48f, 0.45f);
+	result.values[0] = water;
+	result.values[1] = rock;
+	result.values[2] = plain;
+	result.values[3] = planted;
 	
 	return result;
 }
