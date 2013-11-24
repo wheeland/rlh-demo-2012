@@ -31,11 +31,11 @@ float Biome::getBiomeProbability(float height, float temperature, float humidity
 
 int Biome::getSurfaceType(float x, float y, float height, const RlhUtil::Vec3 &normal) const
 {
-	// water?
-	if (height < 2.0) return 0;
-	
 	// rock?
 	if (normal.z < 0.8) return 1;
+	
+	// water?
+	if (height < 2.0) return 0;
 	
 	// plain?
 	float noise = getFractalNoise(3, 0.7, x, y, 15, 0, 0, true);

@@ -33,6 +33,8 @@ class NoiseIsland : public Terrain::HeightMap
 		virtual float maxHeight() const;
 		virtual float size() const;
 		
+		virtual bool computesNormalEfficiently() const { return false; }
+		
 		const Terrain::SurfaceClassifier* surfClass() const { return &surfaceClassifier; }
 };
 

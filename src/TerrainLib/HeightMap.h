@@ -19,6 +19,8 @@ class HeightMap
 		virtual float minHeight() const = 0;
 		virtual float maxHeight() const = 0;
 		virtual float size() const = 0;
+		
+		virtual bool computesNormalEfficiently() const = 0;
 };
 
 

@@ -36,6 +36,10 @@ class GeometryChunk : public Chunk {
 			for (int i = 0; i < dataSize; i++)
 				vec.push_back(pos[i]);
 		}
+		
+		void computeNormalsFromVertices(float chunkSize);
+		
+		void getSurfaceIntensities(float x1, float y1, float chunkSize, const SurfaceClassifier *sc);
 };
 
 }

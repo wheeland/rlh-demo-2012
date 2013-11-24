@@ -1,11 +1,103 @@
 #include "GeometryChunk.h"
 #include "RlhUtil/mathutil.h"
+#include "RlhUtil/array2d.h"
 
 #include <cmath>
 #include <cfloat>
 
 
 namespace Terrain {
+
+
+void GeometryChunk::computeNormalsFromVertices(float chunkSize)
+{
+	// create height-grid from vertex data
+	RlhUtil::Array2D<float> heights(SIZE+1, SIZE+1);
+	int offset = 0;
+	for (int j = 0; j <= SIZE; j++) {
+		for (int i = 0; i <= SIZE; i++) {
+			heights(i, j) = vertices[offset + 2];
+			offset += 3;
+		}
+	}
+	
+	// create grid of interpolated triangle normals between vertices
+	RlhUtil::Array2D<RlhUtil::Vec3> avgSquareNormals(SIZE, SIZE);
+	float tileSize = chunkSize / SIZE;
+	
+	for (int i = 0; i < SIZE; i++) {
+		for (int j = 0; j < SIZE; j++) {
+			float h00 = heights(i, j);
+			float h01 = heights(i, j+1);
+			float h10 = heights(i+1, j);
+			float h11 = heights(i+1, j+1);
+			RlhUtil::Vec3 right(tileSize, 0, h10-h00);
+			RlhUtil::Vec3 up(0, tileSize, h01-h00);
+			RlhUtil::Vec3 normal1 = right ^ up;
+			normal1.normalize();
+			
+			RlhUtil::Vec3 left(-tileSize, 0, h01-h11);
+			RlhUtil::Vec3 down(0, -tileSize, h10-h11);
+			RlhUtil::Vec3 normal2 = left ^ down;
+			normal2.normalize();
+			
+			RlhUtil::Vec3 normal = (normal1 + normal2);
+			normal.normalize();
+			avgSquareNormals(i, j) = normal;
+		}
+	}
+	
+	normals.clear();
+	
+	// calculate per-vertex normals
+	offset = 0;
+	for (int j = 0; j <= SIZE; j++) {
+		for (int i = 0; i <= SIZE; i++) {
+			RlhUtil::Vec3 normal(0, 0, 0);
+			
+			for (int k = 0; k < 4; k++) {
+				int x = i - (k%2);
+				int y = j - (k/2);
+				if (x >= 0 && y >= 0 && x < SIZE && y < SIZE)
+					normal += avgSquareNormals(x, y);
+			}
+			
+			normal.normalize();
+			
+			// write into normals array
+			addToVector(normals, normal.x, normal.y, normal.z);
+		}
+	}
+}	
+
+
+void GeometryChunk::getSurfaceIntensities(float x1, float y1, float chunkSize, const SurfaceClassifier *sc)
+{
+	float tileSize = chunkSize / SIZE;
+	int offset = 0;
+	
+	for (int j = 0; j <= SIZE; j++) {
+		for (int i = 0; i <= SIZE; i++) {
+			float posX = x1 + (float)i * tileSize;
+			float posY = y1 + (float)j * tileSize;
+			
+			// get height and normal
+			float height = vertices[offset + 2];
+			RlhUtil::Vec3 normal;
+			normal.x = normals[offset + 0];
+			normal.y = normals[offset + 1];
+			normal.z = normals[offset + 2];
+			offset += 3;
+			
+			// get surface intensities
+			SurfaceClassifier::Intensities ints;
+			if (sc) ints = sc->getIntensities(posX, posY, &height, &normal);
+			for (int surf = 0; surf < SURFACE_COUNT; surf++) {
+				surfaceIntensities.push_back(MathUtil::clamp(255.f * ints[surf], 0.f, 255.f));
+			}
+		}
+	}
+}
 
 
 GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, const SurfaceClassifier *sc)
@@ -20,6 +112,7 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, 
 	ribbonIndices.reserve(8*SIZE + 2);
 	wireframeIndices.reserve((SIZE+1) * (SIZE+1) * 2);
 	
+	// get sizes
 	float x1, y1, totalSize;
 	getAbsolutes((float) hm->size(), x1, y1, totalSize);
 	float horscale = totalSize / (float)SIZE;
@@ -28,27 +121,33 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, 
 	float lowest = FLT_MAX;			// lowest terrain height
 	float highest = -FLT_MAX;		// highest terrain height
 	RlhUtil::Vec3 normal;
+	bool haveNormals = hm->computesNormalEfficiently();
+	
 	for (int j = 0; j <= SIZE; j++) {
 		for (int i = 0; i <= SIZE; i++) {
 			float posX = x1 + (float)i * horscale;
 			float posY = y1 + (float)j * horscale;
 			
-			float height = hm->heightAt(posX, posY, &normal);
+			float height = hm->heightAt(posX, posY, haveNormals ? &normal : 0);
 			if (lowest > height)
 				lowest = height;
 			if (highest < height)
 				highest = height;
-			
 			addToVector(vertices, i, j, height);
-			addToVector(normals, normal.x, normal.y, normal.z);
 			
-			// get surface intensities
-			SurfaceClassifier::Intensities ints;
-			if (sc) ints = sc->getIntensities(posX, posY, &height, &normal);
-			for (int surf = 0; surf < SURFACE_COUNT; surf++)
-				surfaceIntensities.push_back(MathUtil::clamp(255.f * ints[surf], 0.f, 255.f));
+			// only if the normals are already available, add it to vector
+			if (haveNormals) {
+				addToVector(normals, normal.x, normal.y, normal.z);
+			}
 		}
 	}
+	
+	// create normals ourself?
+	if (!haveNormals) {
+		computeNormalsFromVertices(totalSize);
+	}
+	
+	getSurfaceIntensities(x1, y1, totalSize, sc);
 	
 	// create ribbon vertices
 	float lowHeight = lowest - (highest-lowest) / 8.0f;

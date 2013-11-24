@@ -34,7 +34,7 @@ void main()
 	else
 		tercolor = mix(vec3(0.8, 0.7, 0.3), vec3(1.0, 0.0, 0.0), (relHeight-0.5)/0.5);
 	
-	tercolor = surfaces.rgb;
+	tercolor = tercolor * normal.z;
 	
 	color = vec4(tercolor,1);
 }
