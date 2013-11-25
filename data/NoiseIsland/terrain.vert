@@ -8,7 +8,6 @@ out vec3 position;
 out vec3 relativePosition;
 out vec3 normal;
 out vec4 surfaces;
-out vec4 biomes;
 
 uniform vec2 TerrainVertexOffset;
 uniform float TerrainVertexMultiplier;
@@ -37,8 +36,6 @@ void main()
 //	position.z = max(Vertex.z, 0.0);
 	normal = Normal;
 	surfaces = SurfaceIntensities;
-	
-	biomes = texture2D(BiomeIntensities[0], relativePosition.xy*0.5 + vec2(0.5, 0.5));
 	
 	gl_Position = gl_ModelViewProjectionMatrix * vec4(position, 1.0);
 }

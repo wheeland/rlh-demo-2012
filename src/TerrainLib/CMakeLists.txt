@@ -23,6 +23,8 @@ set(LIBSOURCES
 	BiomeTypes/Beach.h
 	BiomeTypes/Grassland.cpp
 	BiomeTypes/Grassland.h
+	BiomeTypes/Snow.cpp
+	BiomeTypes/Snow.h
 )
 
 # Create Library

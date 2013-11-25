@@ -114,3 +114,7 @@ danach noch zur obersten instanz um evtl. richtlinien zu folgen
 
 also ok das mit den surfaces ist nich so doll wenn wir es vertex-basiert machen, weil bei großen polygonen
 bei den übergängen ranzige sachen entstehen. also lieber als hochaufgelöstere textur. korrekte texturierung ist hier wichtiger als vertex-count, vor allem für flache bereiche. bergige bereiche sollten eh stärker verfeinert werden.
+
+weiteres todo: temperatur und feuchtigkeit in die surface-auswahl mit einbeziehen. feuchte gebiete haben mehr pflanzen drauf.
+
+ansonsten: weiter biome implementieren!

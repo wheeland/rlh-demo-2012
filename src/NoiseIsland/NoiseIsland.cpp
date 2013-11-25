@@ -2,6 +2,7 @@
 
 #include "TerrainLib/BiomeTypes/Beach.h"
 #include "TerrainLib/BiomeTypes/Grassland.h"
+#include "TerrainLib/BiomeTypes/Snow.h"
 
 #include "RlhUtil/mathutil.h"
 #include "RlhUtil/sdnoise1234.h"
@@ -39,6 +40,7 @@ NoiseIsland::NoiseIsland(float r, float s, float mh, float wd)
 {
 	biomes.push_back(new Terrain::BiomeTypes::Beach(0));
 	biomes.push_back(new Terrain::BiomeTypes::Grassland(1));
+	biomes.push_back(new Terrain::BiomeTypes::Snow(2));
 	
 	for (int i = 0; i < biomes.size(); i++)
 		surfaceClassifier.addBiome(biomes[i]);
@@ -86,9 +88,9 @@ float NoiseIsland::heightAt(float x, float y, RlhUtil::Vec3 *normal) const
 	float hillRegionPeriod = 10.0;
 	float relHillPeriod = 4.0;
 	
-	float baseHeight = 0.15*maximumHeight;			// base level within land-mass
+	float baseHeight = 0.10*maximumHeight;			// base level within land-mass
 	float hillHeight = 0.04*maximumHeight;			// height of hills
-	float mountainHeight = 0.75*maximumHeight;
+	float mountainHeight = 0.8*maximumHeight;
 	
 	// DERIVED PARAMETERS
 	float hillPeriod = hillRegionPeriod * relHillPeriod;

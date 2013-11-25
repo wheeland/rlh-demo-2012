@@ -6,7 +6,6 @@ in vec3 position;
 in vec3 relativePosition;
 in vec3 normal;
 in vec4 surfaces;
-in vec4 biomes;
 
 layout (location = 0) out vec4 color;
 
@@ -48,7 +47,8 @@ int getSurface()
 
 void addSurfaceTexture(inout vec3 col, float intensity, int texIndex, inout float total)
 {
-//	if (intensity > 0.1) {
+	if (intensity > 0.1) {
+		intensity *= intensity;
 		vec3 s1c = texture2D(BiomeSurfaces[texIndex + 0], position.xy / 5.0).rgb;
 		vec3 s2c = texture2D(BiomeSurfaces[texIndex + 1], position.xy / 5.0).rgb;
 		vec3 s3c = texture2D(BiomeSurfaces[texIndex + 2], position.xy / 5.0).rgb;
@@ -63,7 +63,7 @@ void addSurfaceTexture(inout vec3 col, float intensity, int texIndex, inout floa
 		
 		col += intensity * add;
 		total += intensity * (f1 + f2 + f3 + f4);
-//	}
+	}
 }
 
 void main()
@@ -84,8 +84,10 @@ void main()
 		// mix biome textures
 		vec3 scolor = vec3(0.0, 0.0, 0.0);
 		float total = 0.0;
+		vec4 biomes = texture2D(BiomeIntensities[0], relativePosition.xy*0.5 + vec2(0.5, 0.5));
 		addSurfaceTexture(scolor, biomes.x, 0*SurfaceCount, total);
 		addSurfaceTexture(scolor, biomes.y, 1*SurfaceCount, total);
+		addSurfaceTexture(scolor, biomes.z, 2*SurfaceCount, total);
 		
 		scolor /= total;
 	

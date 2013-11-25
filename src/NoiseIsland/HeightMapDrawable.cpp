@@ -13,6 +13,9 @@ HeightMapDrawable::HeightMapDrawable(Terrain::HeightMap *hm, Terrain::GeometryCh
 	, _chunkDB(chunkDB)
 	, renderer(new Terrain::HeightMapRenderer(hm, chunkDB, this))
 	, currFrame(0)
+	, currRenderInfo(NULL)
+	, currState(NULL)
+	, _extensions(NULL)
 	, lastChunksDrawn(0)
 {
 	setUseDisplayList(false);

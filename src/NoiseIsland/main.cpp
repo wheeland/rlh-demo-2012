@@ -20,6 +20,9 @@
 #include "RlhUtil/formatstring.h"
 
 
+#define ISLANDSIZE 20000
+
+
 //
 // Encapsulates Terrain/Heightmap/RenderBackend state into own OSG node
 // Can be used to build new terrains
@@ -46,7 +49,7 @@ class TerrainScene : public osg::Geode {
 	
 	public:
 		TerrainScene(int size, int seed = SDL_GetTicks()) {
-			heightMap = new NoiseIsland(size, seed/1000.0, 0.22*size, 0.1*size);
+			heightMap = new NoiseIsland(size, seed/1000.0, 0.27*size, 0.1*size);
 			chunkDB = new Terrain::GeometryChunkDB(new GenerateChunk(heightMap));
 			drawable = new HeightMapDrawable(heightMap, chunkDB, true);
 			
@@ -103,7 +106,7 @@ class EventHandler : public osgGA::GUIEventHandler {
 			virtual float updateSpeed(const osg::Vec3f &position, float currSpeed) {
 				float h = handler->currScene->height(position.x(), position.y());
 				float relH = position.z() - h;
-				return 1.0 + relH / handler->size * 120;
+				return 1.0 + relH * 0.5f;
 			}
 		};
 		
@@ -113,7 +116,7 @@ class EventHandler : public osgGA::GUIEventHandler {
 		EventHandler(osg::Group *r, TerrainScene *s, RlhOsg::FlyManipulator *m)
 			: root(r)
 			, currScene(s)
-			, size(256)
+			, size(ISLANDSIZE)
 			, lowestChunkSize(16.)
 			, fly(m)
 		{
@@ -171,7 +174,7 @@ int main (int argc, char const* argv[])
     	"data/NoiseIsland/noise.glsl");
 	
 	// create terrain scene
-	TerrainScene *ts = new TerrainScene(256, 0);
+	TerrainScene *ts = new TerrainScene(ISLANDSIZE, 0);
     osg::Group *root = new osg::Group();
     root->addChild(ts);
     
@@ -184,7 +187,7 @@ int main (int argc, char const* argv[])
     frontView->addEventHandler(new osgViewer::StatsHandler);
 	frontView->addEventHandler(new osgViewer::ScreenCaptureHandler);
 
-	RlhOsg::FlyManipulator *fm = new RlhOsg::FlyManipulator(20, osg::Vec3f(256, 256, 128));
+	RlhOsg::FlyManipulator *fm = new RlhOsg::FlyManipulator(20, osg::Vec3f(ISLANDSIZE,ISLANDSIZE,ISLANDSIZE/2));
 	frontView->setCameraManipulator(fm);
 	
 	// set terrain data

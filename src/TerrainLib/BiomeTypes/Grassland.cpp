@@ -41,7 +41,7 @@ SurfaceIntensities Grassland::getSurfaceIntensities(
 const RlhUtil::Texture *Grassland::getSurfaceTexture(int surface) const
 {
 	if (surface == 1)
-		return RlhUtil::TextureManager::instance()->loadTexture("data/textures/soil.jpg");
+		return RlhUtil::TextureManager::instance()->loadTexture("data/textures/rock1.jpg");
 	return RlhUtil::TextureManager::instance()->loadTexture("data/textures/grass.jpg");
 }
 
