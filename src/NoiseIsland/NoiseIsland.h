@@ -22,6 +22,9 @@ class NoiseIsland : public Terrain::HeightMap
 		// biomes
 		std::vector<Terrain::Biome*> biomes;
 		Terrain::BiomeSurfaceClassifier surfaceClassifier;
+		
+		float getInsideness(float angle, float relRadius) const;
+		float getMountains(float x, float y, float &mountiness) const;
 	
 	
 	public:

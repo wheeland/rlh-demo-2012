@@ -32,7 +32,8 @@ void main()
 		relativePosition.z /= -terrainMinHeight;
 	
 	position.xy = pos;
-	position.z = max(Vertex.z, 0.0);
+	position.z = Vertex.z;
+//	position.z = max(Vertex.z, 0.0);
 	normal = Normal;
 	surfaces = SurfaceIntensities;
 	
