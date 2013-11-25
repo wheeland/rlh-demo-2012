@@ -15,6 +15,7 @@ uniform vec4 wireframeColor;
 
 uniform int SurfaceCount;
 uniform int BiomeCount;
+uniform sampler2D BiomeIntensities[];
 uniform sampler2D BiomeSurfaces[16];
 
 float snoise2(vec2);
@@ -25,10 +26,10 @@ int getSurface()
 {
 	vec4 noisedSurfaces = surfaces;
 	vec2 samplePos1 = position.xy * surfaceNoiseScaling;
-//	noisedSurfaces.x *= 1.5 + (snoise2(samplePos1 + vec2(10,10)));
-//	noisedSurfaces.y *= 1.5 + (snoise2(samplePos1 + vec2(20,10)));
-//	noisedSurfaces.z *= 1.5 + (snoise2(samplePos1 + vec2(10,20)));
-//	noisedSurfaces.w *= 1.5 + (snoise2(samplePos1 + vec2(20,20)));
+//	noisedSurfaces.x *= 0.9 + 0.2*snoise2(samplePos1 + vec2(10,10));
+//	noisedSurfaces.y *= 0.9 + 0.2*snoise2(samplePos1 + vec2(20,10));
+//	noisedSurfaces.z *= 0.9 + 0.2*snoise2(samplePos1 + vec2(10,20));
+//	noisedSurfaces.w *= 0.9 + 0.2*snoise2(samplePos1 + vec2(20,20));
 	
 	int result = 0;
 	float highestValue = noisedSurfaces.x;
@@ -45,11 +46,24 @@ int getSurface()
 	return result;
 }
 
-void addSurfaceTexture(inout vec3 col, float intensity, sampler2D tex, inout float total)
+void addSurfaceTexture(inout vec3 col, float intensity, int texIndex, inout float total)
 {
-	vec3 surfaceColor = texture2D(tex, position.xy / 5.0).rgb;
-	col += intensity * surfaceColor;
-	total += intensity;
+//	if (intensity > 0.1) {
+		vec3 s1c = texture2D(BiomeSurfaces[texIndex + 0], position.xy / 5.0).rgb;
+		vec3 s2c = texture2D(BiomeSurfaces[texIndex + 1], position.xy / 5.0).rgb;
+		vec3 s3c = texture2D(BiomeSurfaces[texIndex + 2], position.xy / 5.0).rgb;
+		vec3 s4c = texture2D(BiomeSurfaces[texIndex + 3], position.xy / 5.0).rgb;
+		
+		float f1 = surfaces.x * surfaces.x;
+		float f2 = surfaces.y * surfaces.y;
+		float f3 = surfaces.z * surfaces.z;
+		float f4 = surfaces.w * surfaces.w;
+		
+		vec3 add = s1c*f1 + s2c*f2 + s3c*f3 + s4c*f4;
+		
+		col += intensity * add;
+		total += intensity * (f1 + f2 + f3 + f4);
+//	}
 }
 
 void main()
@@ -70,7 +84,8 @@ void main()
 		// mix biome textures
 		vec3 scolor = vec3(0.0, 0.0, 0.0);
 		float total = 0.0;
-		addSurfaceTexture(scolor, biomes.x, BiomeSurfaces[0*SurfaceCount + surface], total);
+		addSurfaceTexture(scolor, biomes.x, 0*SurfaceCount, total);
+		addSurfaceTexture(scolor, biomes.y, 1*SurfaceCount, total);
 		
 		scolor /= total;
 	

@@ -42,6 +42,13 @@ struct MathUtil {
 		T x = MathUtil::clamp((t - edge0) / (edge1 - edge0), 0.0f, 1.0f);
 		return x * x * (3.0f - 2.0f * x);
 	}
+
+	template <class T>
+	static T doublesmoothstep(T t, T x1, T x2, T x3, T x4) {
+		if (t < x2) return smoothstep(t, x1, x2);
+		if (t < x3) return 1.0f;
+		return smoothstep(t, x4, x3);
+	}
 	
 };
 

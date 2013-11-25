@@ -1,29 +1,29 @@
 #include "Biome.h"
 #include "RlhUtil/mathutil.h"
+#include "RlhUtil/sdnoise1234.h"
 #include <cstdio>
 	
-
-static float getFractalNoise(int levels, float persistence, float x, float y, float factor, float seed, float ofs = 0.0f, bool normed = false) {
-	float result = 0.0f;
-	float amp = 1.0f;
-	float freq = factor;
-	float total = 0.0f;
-	for (int i = 0; i < levels; i++) {
-		result += amp * sdnoise3(ofs + x*freq, ofs + y*freq, seed, 0, 0, 0);
-		total += amp;
-		amp *= persistence;
-		freq *= 2.0f;
-	}
-	return normed ? (0.5f + 0.5f*result/total) : result;
-}
-
-
 
 namespace Terrain {
 
 
 Biome::Biome(int num)
 {
+}
+
+float Biome::normedFractalNoise(int levels, float persistence, float x, float y, float factor)
+{
+	float result = 0.0f;
+	float amp = 1.0f;
+	float freq = factor;
+	float total = 0.0f;
+	for (int i = 0; i < levels; i++) {
+		result += amp * sdnoise2(x*freq, y*freq, 0, 0);
+		total += amp;
+		amp *= persistence;
+		freq *= 2.0f;
+	}
+	return 0.5f + 0.5f*result/total;
 }
 
 /*

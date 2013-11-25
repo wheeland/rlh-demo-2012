@@ -1,6 +1,7 @@
 #include "NoiseIsland.h"
 
 #include "TerrainLib/BiomeTypes/Beach.h"
+#include "TerrainLib/BiomeTypes/Grassland.h"
 
 #include "RlhUtil/mathutil.h"
 #include "RlhUtil/sdnoise1234.h"
@@ -37,6 +38,7 @@ NoiseIsland::NoiseIsland(float r, float s, float mh, float wd)
 	, surfaceClassifier(this)
 {
 	biomes.push_back(new Terrain::BiomeTypes::Beach(0));
+	biomes.push_back(new Terrain::BiomeTypes::Grassland(1));
 	
 	for (int i = 0; i < biomes.size(); i++)
 		surfaceClassifier.addBiome(biomes[i]);

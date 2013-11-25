@@ -21,6 +21,8 @@ set(LIBSOURCES
 	SurfaceClassifier.h
 	BiomeTypes/Beach.cpp
 	BiomeTypes/Beach.h
+	BiomeTypes/Grassland.cpp
+	BiomeTypes/Grassland.h
 )
 
 # Create Library

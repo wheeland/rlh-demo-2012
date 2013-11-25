@@ -34,6 +34,9 @@ class Biome {
 		
 		inline int number() const { return _number; };
 	
+	protected:
+		static float normedFractalNoise(int levels, float persistence, float x, float y, float factor);
+	
 	private:
 		int _number;
 };
