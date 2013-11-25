@@ -4,6 +4,7 @@
 
 #include "RlhUtil/texture.h"
 #include <osg/Texture2D>
+#include <map>
 
 
 namespace RlhOsg {
@@ -33,6 +34,9 @@ class OsgTextureManager : public RlhUtil::TextureManager{
 			const std::string &name = ""
 		);
 		RlhUtil::Texture *createTexture(osg::Image *image, const std::string &name);
+	
+	private:
+		std::map<std::string, OsgTexture*> _loadedTextures;
 };
 
 

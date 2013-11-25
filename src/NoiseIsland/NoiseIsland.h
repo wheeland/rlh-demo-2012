@@ -39,6 +39,7 @@ class NoiseIsland : public Terrain::HeightMap
 		const Terrain::SurfaceClassifier* surfClass() const { return &surfaceClassifier; }
 		
 		std::vector<const Terrain::Biome*> getBiomes() const;
+		
 		RlhUtil::Bitmap* createBiomesIntensityBitmap(int size) const {
 			return surfaceClassifier.createBiomesIntensityBitmap(size);
 		}

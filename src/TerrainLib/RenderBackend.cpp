@@ -1,6 +1,7 @@
 #include "RenderBackend.h"
 
 #include <cstdio>
+#include <set>
 
 
 namespace Terrain {
@@ -92,14 +93,14 @@ int RenderBackend::getBindSpot() {
 void RenderBackend::bindTextures(const TextureList &textures) {
 	assertTextureArrays();
 	
-	std::vector<bool> alreadyBound(boundTextures.size(), false);
+	std::set<const RlhUtil::Texture*> alreadyBound;
 	
 	// check what textures are already bound and make sure the according
 	// texture units are not used again. also update frame
 	for (unsigned int i = 0; i < textures.size(); i++) {
-		if (textureToUnit.count(textures[i])) {
+		if (textureToUnit.count(textures[i]) && alreadyBound.count(textures[i]) == 0) {
 			int unit = textureToUnit[textures[i]];
-			alreadyBound[unit] = true;
+			alreadyBound.insert(textures[i]);
 			boundTextures[unit].counter = textureBindCounter++;
 			doBindTexture(textures[i], unit);
 		}

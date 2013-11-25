@@ -2,15 +2,6 @@
 #include "RlhUtil/mathutil.h"
 
 
-// uniform names
-namespace {
-	const std::string SURFACE_TEXTURES = "surfaceTexture";
-	const std::string SURFACE_SCALINGS = "surfaceScale";
-	const std::string INTENSITY_MAPS = "surfaceIntensity";
-	const std::string INTENSITY_OFFSET = "surfaceIntensityOffset";
-	const std::string INTENSITY_SCALING = "surfaceIntensityScale";
-}
-
 			
 namespace Terrain {
 
@@ -121,21 +112,18 @@ void HeightMapRenderer::traverse(HeightMapRenderer::TerrainNode *node, RenderInf
 }
 
 void HeightMapRenderer::createUniforms() {
-	backend->createUniformFloat("terrainMinHeight");
-	backend->createUniformFloat("terrainMaxHeight");
-	backend->createUniformInt("chunkSize");
-	backend->createUniformVec2("terrainVertexOffset");
-	backend->createUniformFloat("terrainVertexMultiplier");
+	backend->createUniformFloat("TerrainMinHeight");
+	backend->createUniformFloat("TerrainMaxHeight");
+	backend->createUniformInt("ChunkSize");
+	backend->createUniformVec2("TerrainVertexOffset");
+	backend->createUniformFloat("TerrainVertexMultiplier");
+	backend->createUniformInt("SurfaceCount");
 }
 
-void HeightMapRenderer::addGlobalTextures(
-	const std::string &name, const RlhUtil::Texture *const *textures, int count
-)
+void HeightMapRenderer::addGlobalTextures(const std::string &name, const RenderBackend::TextureList &textures)
 {
-	backend->createUniformTexture(name, count);
-	
-	for (int i = 0; i < count; i++)
-		_globalTextures[name].push_back(textures[i]);
+	backend->createUniformTexture(name, textures.size());
+	_globalTextures[name] = textures;
 }
 
 void HeightMapRenderer::render() {
@@ -143,10 +131,11 @@ void HeightMapRenderer::render() {
 	
 	backend->startRendering();
 	
-	backend->setUniform("terrainMinHeight", _heightMap->minHeight());
-	backend->setUniform("terrainMaxHeight", _heightMap->maxHeight());
-	backend->setUniform("chunkSize", GeometryChunk::SIZE);
-	backend->setUniform("terrainSize", _heightMap->size());
+	backend->setUniform("TerrainMinHeight", _heightMap->minHeight());
+	backend->setUniform("TerrainMaxHeight", _heightMap->maxHeight());
+	backend->setUniform("ChunkSize", GeometryChunk::SIZE);
+	backend->setUniform("TerrainSize", _heightMap->size());
+	backend->setUniform("SurfaceCount", Terrain::SURFACE_COUNT);
 	
 	for (GlobalTextureMap::iterator it = _globalTextures.begin(); it != _globalTextures.end(); ++it)
 	{
@@ -166,8 +155,8 @@ void HeightMapRenderer::doRenderNode(TerrainNode *node) {
 	node->getAbsolutes((float) _heightMap->size(), x, y, size);
 	
 	// set position/scale uniforms
-	backend->setUniform("terrainVertexMultiplier", size / GeometryChunk::SIZE);
-	backend->setUniform("terrainVertexOffset", x, y);
+	backend->setUniform("TerrainVertexMultiplier", size / GeometryChunk::SIZE);
+	backend->setUniform("TerrainVertexOffset", x, y);
 	
 	// make sure geometry is buffered
 	if (node->bufferedGeom == NULL)

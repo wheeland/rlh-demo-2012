@@ -19,6 +19,8 @@ set(LIBSOURCES
 	StaticHeightMap.cpp
 	StaticHeightMap.h
 	SurfaceClassifier.h
+	BiomeTypes/Beach.cpp
+	BiomeTypes/Beach.h
 )
 
 # Create Library

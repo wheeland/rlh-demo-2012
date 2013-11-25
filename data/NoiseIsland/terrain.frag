@@ -13,6 +13,10 @@ layout (location = 0) out vec4 color;
 uniform bool showWireframe;
 uniform vec4 wireframeColor;
 
+uniform int SurfaceCount;
+uniform int BiomeCount;
+uniform sampler2D BiomeSurfaces[16];
+
 float snoise2(vec2);
 
 #define surfaceNoiseScaling 0.05
@@ -41,6 +45,13 @@ int getSurface()
 	return result;
 }
 
+void addSurfaceTexture(inout vec3 col, float intensity, sampler2D tex, inout float total)
+{
+	vec3 surfaceColor = texture2D(tex, position.xy / 5.0).rgb;
+	col += intensity * surfaceColor;
+	total += intensity;
+}
+
 void main()
 {
 	// if we are in wireframe mode, just assign wireframe color and be done
@@ -55,13 +66,14 @@ void main()
 	}
 	else {
 		int surface = getSurface();
-		vec3 sc;
-//		sc = vec3(surfaces.x, surfaces.y, surfaces.y + surfaces.z);
-		if (surface == 0) sc = vec3(0.9, 0.9, 0.5);
-		if (surface == 1) sc = vec3(0.6, 0.5, 0.4);
-		if (surface == 2) sc = vec3(0.3, 0.9, 0.3);
-		if (surface == 3) sc = vec3(0.3, 0.6, 0.2);
 		
-		color = vec4(sc * normal.z, 1.0);
+		// mix biome textures
+		vec3 scolor = vec3(0.0, 0.0, 0.0);
+		float total = 0.0;
+		addSurfaceTexture(scolor, biomes.x, BiomeSurfaces[0*SurfaceCount + surface], total);
+		
+		scolor /= total;
+	
+		color = vec4(scolor * normal.z, 1.0);
 	}
 }

@@ -43,7 +43,14 @@ RlhUtil::Texture *OsgTextureManager::createTexture(osg::Image *image, const std:
 
 
 RlhUtil::Texture *OsgTextureManager::loadTexture(const std::string &path) {
-	return createTexture(osgDB::readImageFile(path), path);
+	if (_loadedTextures.count(path) == 0) {
+		RlhUtil::Texture *tex = createTexture(osgDB::readImageFile(path), path);
+		if (tex == NULL) return NULL;
+		_loadedTextures[path] = dynamic_cast<OsgTexture*>(tex);
+		_loadedTextures[path]->setWrapMode(RlhUtil::Texture::REPEAT);
+	}
+
+	return _loadedTextures[path];
 }
 
 

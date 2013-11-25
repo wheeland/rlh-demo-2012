@@ -22,13 +22,11 @@ static float getFractalNoise(int levels, float persistence, float x, float y, fl
 namespace Terrain {
 
 
-Biome::Biome(int num, float h1, float h2)
+Biome::Biome(int num)
 {
-	_h1 = h1;
-	_h2 = h2;
-	_hRange = (h2 - h1) / 5.0f;
 }
 
+/*
 float Biome::getBiomeProbability(float height, float temperature, float humidity) const
 {
 	if (height < _h2)
@@ -54,7 +52,7 @@ SurfaceIntensities Biome::getSurfaceIntensities(float x, float y, float height, 
 	
 	return result;
 }
-
+*/
 
 BiomeSurfaceClassifier::BiomeSurfaceClassifier(const HeightMap *hm)
 {

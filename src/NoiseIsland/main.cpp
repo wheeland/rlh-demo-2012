@@ -51,13 +51,24 @@ class TerrainScene : public osg::Geode {
 			drawable = new HeightMapDrawable(heightMap, chunkDB, true);
 			
 			// create biome maps
-			RlhUtil::Bitmap *biomes = heightMap->createBiomesIntensityBitmap(512);
-			int biomeCount = biomes->bytesPerPixel();
-			std::vector<RlhUtil::Texture*> biomeTextures;
+			std::vector<const Terrain::Biome*> biomes = heightMap->getBiomes();
+			RlhUtil::Bitmap *biomeBitmap = heightMap->createBiomesIntensityBitmap(512);
+			int biomeCount = biomes.size();
+			Terrain::RenderBackend::TextureList biomeTextures;
 			for (int i = 0; i < biomeCount; i += 4) {
-				biomeTextures.push_back(RlhUtil::TextureManager::instance()->createTexture(biomes, 4*i, -1));
+				biomeTextures.push_back(RlhUtil::TextureManager::instance()->createTexture(
+								biomeBitmap, 4*i, -1));
 			}
-			drawable->getRenderer()->addGlobalTextures("biomeIntensities", biomeTextures.data(), biomeTextures.size());
+			drawable->getRenderer()->addGlobalTextures("BiomeIntensities", biomeTextures);
+			drawable->createUniformInt("BiomeCount");
+			drawable->setUniform("BiomeCount", biomeCount);
+			
+			// create biome surface texture array
+			Terrain::RenderBackend::TextureList surfaceTextures;
+			for (int i = 0; i < biomeCount; i++)
+				for (int j = 0; j < Terrain::SURFACE_COUNT; j++)
+					surfaceTextures.push_back(biomes[i]->getSurfaceTexture(j));
+			drawable->getRenderer()->addGlobalTextures("BiomeSurfaces", surfaceTextures);
 			
 			drawable->setShowWireframe(true);
 			addDrawable(drawable);

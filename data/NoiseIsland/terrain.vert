@@ -10,26 +10,27 @@ out vec3 normal;
 out vec4 surfaces;
 out vec4 biomes;
 
-uniform vec2 terrainVertexOffset;
-uniform float terrainVertexMultiplier;
-uniform float terrainSize;
+uniform vec2 TerrainVertexOffset;
+uniform float TerrainVertexMultiplier;
+uniform float TerrainSize;
 
-uniform float terrainMinHeight;
-uniform float terrainMaxHeight;
+uniform float TerrainMinHeight;
+uniform float TerrainMaxHeight;
 
-uniform sampler2D biomeIntensities[];
+uniform sampler2D BiomeIntensities[];
+uniform int BiomeCount;
 
 
 void main()
 {
-	vec2 pos = terrainVertexOffset + Vertex.xy * terrainVertexMultiplier;
+	vec2 pos = TerrainVertexOffset + Vertex.xy * TerrainVertexMultiplier;
 	
-	relativePosition.xy = pos / terrainSize;
+	relativePosition.xy = pos / TerrainSize;
 	relativePosition.z = Vertex.z;
 	if (relativePosition.z > 0)
-		relativePosition.z /= terrainMaxHeight;
+		relativePosition.z /= TerrainMaxHeight;
 	else
-		relativePosition.z /= -terrainMinHeight;
+		relativePosition.z /= -TerrainMinHeight;
 	
 	position.xy = pos;
 	position.z = Vertex.z;
@@ -37,7 +38,7 @@ void main()
 	normal = Normal;
 	surfaces = SurfaceIntensities;
 	
-	biomes = texture2D(biomeIntensities[0], relativePosition.xy*0.5 + vec2(0.5, 0.5));
+	biomes = texture2D(BiomeIntensities[0], relativePosition.xy*0.5 + vec2(0.5, 0.5));
 	
 	gl_Position = gl_ModelViewProjectionMatrix * vec4(position, 1.0);
 }

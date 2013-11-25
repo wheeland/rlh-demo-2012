@@ -75,7 +75,7 @@ class HeightMapRenderer {
 		void setLowestChunkSize(float lcs) { _lowestChunkSize = lcs; };
 		void setShowWireframe(bool wf) { backend->setShowWireframe(_showWireframe = wf); };
 		
-		void addGlobalTextures(const std::string &name, const RlhUtil::Texture *const *textures, int count = 1);
+		void addGlobalTextures(const std::string &name, const RenderBackend::TextureList &textures);
 		
 		void createUniforms();
 		void render();

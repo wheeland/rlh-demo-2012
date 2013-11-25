@@ -5,6 +5,7 @@
 #include "RlhUtil/vec3.h"
 #include "RlhUtil/sdnoise1234.h"
 #include "RlhUtil/bitmap.h"
+#include "RlhUtil/texture.h"
 #include "TerrainLib/HeightMap.h"
 #include "TerrainLib/SurfaceClassifier.h"
 
@@ -17,24 +18,24 @@ namespace Terrain {
 class Biome {
 
 	public:
-		Biome(int num, float h1, float h2);
+		Biome(int num);
 		
 		// Methods to guess something
 		virtual float getBiomeProbability(
 			float height, float temperature, float humidity
-		) const;
+		) const = 0;
 		
 		virtual SurfaceIntensities getSurfaceIntensities(
 			float x, float y, float height, const RlhUtil::Vec3 &normal
-		) const;
+		) const = 0;
+		
+		// Surface Textures used for rendering
+		virtual const RlhUtil::Texture *getSurfaceTexture(int surface) const = 0;
 		
 		inline int number() const { return _number; };
 	
 	private:
 		int _number;
-		float _h1;
-		float _h2;
-		float _hRange;
 };
 
 
