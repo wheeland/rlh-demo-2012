@@ -9,6 +9,7 @@ set(LIBSOURCES
 	Biome.h
 	ChunkDB.h
 	Chunk.h
+	Config.h
 	GeometryChunk.cpp
 	GeometryChunk.h
 	HeightMap.h

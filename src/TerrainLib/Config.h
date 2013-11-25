@@ -1,0 +1,9 @@
+#ifndef __TERRAIN_LIB_CONFIG_H__
+#define __TERRAIN_LIB_CONFIG_H__
+
+
+//#define TERRAIN_LIB_STORE_NORMALS_AS_BYTES
+
+
+#endif /* __TERRAIN_LIB_CONFIG_H__ */
+

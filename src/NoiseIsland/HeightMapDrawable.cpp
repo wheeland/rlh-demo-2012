@@ -267,7 +267,7 @@ HeightMapDrawable::OsgBuffer::OsgBuffer(Terrain::GeometryChunk *geom)
 #else
 	normalArray = new osg::Vec3Array();
 	for (unsigned int i = 0; i < geom->normals.size(); i += 3) {
-		normalArray->push_back(osg::Vec3(geom->normals[i]/127.f, geom->normals[i+1]/127.f, geom->normals[i+2]/127.f));
+		normalArray->push_back(osg::Vec3(geom->normals[i], geom->normals[i+1], geom->normals[i+2]));
 	}
 #endif
 	

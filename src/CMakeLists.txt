@@ -11,12 +11,12 @@ find_package(SDL_ttf REQUIRED)
 find_package(OpenSceneGraph REQUIRED osgDB osgUtil osgViewer osgGA osgText)
 
 # compiler flags
-set(CMAKE_C_FLAGS "-Wall -O0 -ggdb")
-set(CMAKE_C_FLAGS_DEBUG "-Wall -O0 -ggdb")
-set(CMAKE_C_FLAGS_RELEASE "-Wall -O3")
-set(CMAKE_CXX_FLAGS "-Wall -O0 -ggdb")
-set(CMAKE_CXX_FLAGS_DEBUG "-Wall -O0 -ggdb")
-set(CMAKE_CXX_FLAGS_RELEASE "-Wall -O3")
+set(CMAKE_C_FLAGS "-Wall")
+set(CMAKE_C_FLAGS_DEBUG "-O0 -ggdb")
+set(CMAKE_C_FLAGS_RELEASE "-O3")
+set(CMAKE_CXX_FLAGS "-Wall")
+set(CMAKE_CXX_FLAGS_DEBUG "-O0 -ggdb")
+set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 
 # Set output directory
 set(CMAKE_BINARY_DIR "${CMAKE_BINARY_DIR}/bin")

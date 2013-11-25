@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <cfloat>
+#include <SDL/SDL.h>
 
 
 namespace Terrain {
@@ -65,7 +66,7 @@ void GeometryChunk::computeNormalsFromVertices(float chunkSize)
 			normal.normalize();
 			
 			// write into normals array
-			addToVector(normals, (char) (127*normal.x), (char) (127*normal.y), (char) (127*normal.z));
+			addNormal(normal);
 		}
 	}
 }	
@@ -82,12 +83,9 @@ void GeometryChunk::getSurfaceIntensities(float x1, float y1, float chunkSize, c
 			float posY = y1 + (float)j * tileSize;
 			
 			// get height and normal
-			float height = vertices[offset + 2];
-			RlhUtil::Vec3 normal;
-			normal.x = normals[offset + 0] / 127.f;
-			normal.y = normals[offset + 1] / 127.f;
-			normal.z = normals[offset + 2] / 127.f;
-			offset += 3;
+			float height = vertices[3 * offset + 2];
+			RlhUtil::Vec3 normal = getNormal<float>(offset);
+			offset++;
 			
 			// get surface intensities
 			SurfaceIntensities ints;
@@ -106,8 +104,8 @@ void GeometryChunk::computeRuggedness()
 	std::vector<RlhUtil::Vec3d> allNormals;
 	
 	// gather all normals, find mean
-	for (int i = 0; i < (SIZE+1)*(SIZE+1)*3; i += 3) {
-		RlhUtil::Vec3d normal(normals[i] / 127.f, normals[i+1] / 127.f, normals[i+2] / 127.f);
+	for (int i = 0; i < (SIZE+1)*(SIZE+1); i ++) {
+		RlhUtil::Vec3d normal = getNormal<double>(i);
 		normalSum += normal;
 		allNormals.push_back(normal);
 	}
@@ -129,6 +127,8 @@ void GeometryChunk::computeRuggedness()
 GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, const SurfaceClassifier *sc)
 	: Chunk(k, lUsed)
 {
+	int startTime = SDL_GetTicks();
+	
 	// reserve enough space
 	vertices.reserve((SIZE+1) * (SIZE+5) * 3);
 	normals.reserve((SIZE+1) * (SIZE+5) * 3);
@@ -163,15 +163,19 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, 
 			
 			// only if the normals are already available, add it to vector
 			if (haveNormals) {
-				addToVector<char>(normals, 127*normal.x, 127*normal.y, 127*normal.z);
+				addNormal(normal);
 			}
 		}
 	}
+	
+	int timeVertexCreate = SDL_GetTicks() - startTime;
 	
 	// create normals ourself?
 	if (!haveNormals) {
 		computeNormalsFromVertices(totalSize);
 	}
+	
+	int timeNormalsCompute = SDL_GetTicks() - startTime - timeVertexCreate;
 	
 	getSurfaceIntensities(x1, y1, totalSize, sc);
 	
@@ -250,7 +254,12 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, 
 			wireframeIndices.push_back(j + (SIZE+1) * i);
 	}
 	
+	int timeStuff = SDL_GetTicks() - startTime - timeVertexCreate - timeNormalsCompute;
+	
 	computeRuggedness();
+	
+	int timeRuggedness = SDL_GetTicks() - startTime - timeVertexCreate - timeNormalsCompute - timeStuff;
+	int timeTotal = SDL_GetTicks() - startTime;
 }
 
 
