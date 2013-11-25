@@ -42,6 +42,7 @@ class HeightMapRenderer {
 		};
 		
 		void traverse(TerrainNode *node, RenderInfo *renderInfo);
+		bool shouldRenderNodeChildren(TerrainNode *node, float size, float dist);
 		void doRenderNode(TerrainNode *node);
 		
 		// base

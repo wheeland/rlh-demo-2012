@@ -12,6 +12,8 @@ layout (location = 0) out vec4 color;
 uniform bool showWireframe;
 uniform vec4 wireframeColor;
 
+uniform float TerrainRuggedness;
+
 uniform int SurfaceCount;
 uniform int BiomeCount;
 uniform sampler2D BiomeIntensities[];
@@ -20,6 +22,14 @@ uniform sampler2D BiomeSurfaces[16];
 float snoise2(vec2);
 
 #define surfaceNoiseScaling 0.05
+
+vec3 mapToColor(float val) {
+	val = clamp(4*val, 0, 4);
+	if (val < 1) return mix(vec3(0,0,1), vec3(0,1,0), val);
+	if (val < 2) return mix(vec3(0,1,0), vec3(1,1,0), val-1);
+	if (val < 3) return mix(vec3(1,1,0), vec3(1,0,0), val-2);
+	return mix(vec3(1,0,0), vec3(1,1,1), val-3);
+}
 
 int getSurface()
 {
@@ -93,4 +103,7 @@ void main()
 	
 		color = vec4(scolor * normal.z, 1.0);
 	}
+	
+	float rval = TerrainRuggedness;
+	color = vec4(mapToColor(rval), 1.0);
 }

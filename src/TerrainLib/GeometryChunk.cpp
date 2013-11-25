@@ -100,6 +100,32 @@ void GeometryChunk::getSurfaceIntensities(float x1, float y1, float chunkSize, c
 }
 
 
+void GeometryChunk::computeRuggedness()
+{
+	RlhUtil::Vec3d normalSum;
+	std::vector<RlhUtil::Vec3d> allNormals;
+	
+	// gather all normals, find mean
+	for (int i = 0; i < (SIZE+1)*(SIZE+1)*3; i += 3) {
+		RlhUtil::Vec3d normal(normals[i] / 127.f, normals[i+1] / 127.f, normals[i+2] / 127.f);
+		normalSum += normal;
+		allNormals.push_back(normal);
+	}
+	
+	normalSum.normalize();
+	
+	// stddev
+	float variance = 0.0f;
+	for (int i = 0; i < allNormals.size(); i++) {
+		float diff = 1.0 - fabs(allNormals[i] * normalSum);
+		variance += pow(diff, 8.0f);
+	}
+	variance /= allNormals.size();
+	
+	ruggedness = pow(variance, 1.0f / 8.0f);
+}
+
+
 GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, const SurfaceClassifier *sc)
 	: Chunk(k, lUsed)
 {
@@ -223,6 +249,8 @@ GeometryChunk::GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed, 
 		for (int i = start; i != stop; i += step)
 			wireframeIndices.push_back(j + (SIZE+1) * i);
 	}
+	
+	computeRuggedness();
 }
 
 

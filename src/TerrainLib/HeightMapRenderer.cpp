@@ -69,7 +69,7 @@ HeightMapRenderer::HeightMapRenderer(
 	: backend(rb)
 	, _heightMap(hm)
 	, _chunkDB(chunkDB)
-	, _detailThreshold(0.01f)
+	, _detailThreshold(1.0f)
 	, _lowestChunkSize(GeometryChunk::SIZE)
 	, _showWireframe(false)
 {
@@ -78,6 +78,27 @@ HeightMapRenderer::HeightMapRenderer(
 
 HeightMapRenderer::~HeightMapRenderer() {
 	delete rootNode;
+}
+
+bool HeightMapRenderer::shouldRenderNodeChildren(TerrainNode *node, float size, float dist)
+{
+	if (size <= _lowestChunkSize || !node->canRenderChildren())
+		return false;
+		
+	// we could render children, so if we cant render THIS node, render them instead!
+	if (!node->getChunks(false))
+		return true;
+	
+	// render small levels
+	if (node->level() < 2)
+		return true;
+	
+	// check ruggedness
+	float ruggedFactor = 0.001f + node->geometryChunk->ruggedness * 8;
+	float relSize = size / _heightMap->size();
+	float relDist = dist / _heightMap->size();
+	float detail = ruggedFactor * relSize / sqrt(relDist);
+	return (detail > _detailThreshold);
 }
 
 void HeightMapRenderer::traverse(HeightMapRenderer::TerrainNode *node, RenderInfo *renderInfo) {
@@ -92,20 +113,14 @@ void HeightMapRenderer::traverse(HeightMapRenderer::TerrainNode *node, RenderInf
 	float dist = MathUtil::dist(nearx, neary, nearz, renderInfo->eye[0], renderInfo->eye[1], renderInfo->eye[2]);
 	
 	// should node be rendered directly?
-	float detail = size / (dist * GeometryChunk::SIZE);
-	bool renderChildren = (size > _lowestChunkSize) && (detail > _detailThreshold);
-	
-	if (renderChildren && node->canRenderChildren()) {
+	if (shouldRenderNodeChildren(node, size, dist)) {
 		for (int i = 0; i < 4; i++)
 			traverse(node->children[i], renderInfo);
-		return;
 	}
-	
-	// render this node
-	if (node->getChunks(true)) {
-		if (!renderChildren) {
-			node->destroyChildren();
-		}
+	else {
+		// render this node
+		node->getChunks(true);
+		node->destroyChildren();
 		node->geometryChunk->touch(renderInfo->frame);
 		doRenderNode(node);
 	}
@@ -118,6 +133,7 @@ void HeightMapRenderer::createUniforms() {
 	backend->createUniformVec2("TerrainVertexOffset");
 	backend->createUniformFloat("TerrainVertexMultiplier");
 	backend->createUniformInt("SurfaceCount");
+	backend->createUniformFloat("TerrainRuggedness");
 }
 
 void HeightMapRenderer::addGlobalTextures(const std::string &name, const RenderBackend::TextureList &textures)
@@ -157,6 +173,7 @@ void HeightMapRenderer::doRenderNode(TerrainNode *node) {
 	// set position/scale uniforms
 	backend->setUniform("TerrainVertexMultiplier", size / GeometryChunk::SIZE);
 	backend->setUniform("TerrainVertexOffset", x, y);
+	backend->setUniform("TerrainRuggedness", node->geometryChunk->ruggedness);
 	
 	// make sure geometry is buffered
 	if (node->bufferedGeom == NULL)

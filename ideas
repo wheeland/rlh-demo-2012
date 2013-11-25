@@ -118,3 +118,7 @@ bei den übergängen ranzige sachen entstehen. also lieber als hochaufgelöstere
 weiteres todo: temperatur und feuchtigkeit in die surface-auswahl mit einbeziehen. feuchte gebiete haben mehr pflanzen drauf.
 
 ansonsten: weiter biome implementieren!
+
+BufferedGeom objekte auch löschen wenn quadtree-element deleted wird!
+
+an der ruggedness-metrik feilen! eine pyramide hat die gleiche ruggedness wie 64 pyramiden. das ist falsch.

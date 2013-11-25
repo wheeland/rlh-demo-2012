@@ -19,6 +19,8 @@ class GeometryChunk : public Chunk {
 		std::vector<unsigned short> terrainIndices;
 		std::vector<unsigned short> ribbonIndices;
 		std::vector<unsigned short> wireframeIndices;
+		
+		float ruggedness;
 	
 		GeometryChunk(const HeightMap *hm, const ChunkKey &k, int lUsed = 0, const SurfaceClassifier *sc = 0);
 		virtual ~GeometryChunk() {};
@@ -40,6 +42,7 @@ class GeometryChunk : public Chunk {
 		
 		void computeNormalsFromVertices(float chunkSize);
 		void getSurfaceIntensities(float x1, float y1, float chunkSize, const SurfaceClassifier *sc);
+		void computeRuggedness();
 };
 
 }
